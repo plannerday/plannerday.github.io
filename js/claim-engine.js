@@ -175,6 +175,9 @@
       case 'hospital': return S.hospital;
       case 'diagnosis': return S.diagnosis;
       case 'bank': return S.bank;
+      case 'bank_short':
+        /* '은행' 글자가 미리 인쇄된 서식(DB생명) — 은행명 끝의 '은행'을 떼고 찍습니다 */
+        return String(S.bank || '').replace(/\s*은행$/, '').trim();
       case 'account': return S.account;
       case 'holder': return S.holder;
       case 'agent_contact_line':

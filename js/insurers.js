@@ -227,6 +227,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.metlife.co.kr"
  },
  {
+  "id": "dblife",
+  "name": "DB생명",
+  "short": "DB생명",
+  "group": "생명보험",
+  "fax": "0505-129-3134",
+  "tel": "1588-3131",
+  "incall": "02-6470-7663",
+  "help": "02-2119-5151",
+  "portal": "https://etopia.idblife.com/",
+  "terms": "https://www.idblife.com",
+  "claim": "https://www.idblife.com/support/guide/acbf_clm",
+  "home": "https://www.idblife.com"
+ },
+ {
   "id": "kyobo",
   "name": "교보생명",
   "short": "교보생명",
