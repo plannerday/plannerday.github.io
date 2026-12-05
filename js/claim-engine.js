@@ -1,0 +1,874 @@
+/* ─────────────────────────────────────────────────────────────
+   청구서 실시간 미리보기 엔진 (0원 포털 · 서버 없음)
+   왼쪽 입력 → 오른쪽 A4 서식에 SVG 로 바로 찍기 → 인쇄(A4 6장)
+
+   · 좌표/서식은 js/claim-forms.js 의 보험사 정의를 그대로 씁니다.
+     (삼성화재 좌표 = 2026-12-03 PC 검수 통과값)
+   · 입력값은 이 브라우저(localStorage)에만 남습니다.
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+
+  var root = document.getElementById('view-claim');
+  if (!root) return;
+
+  var $ = function (s, r) { return (r || root).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || root).querySelectorAll(s)); };
+
+  var META = window.CLAIM_META || { pageW: 595.276, pageH: 841.89 };
+  var FORMS = (window.CLAIM_FORMS || []).slice();
+  var READY = FORMS.filter(function (f) { return f.ready && f.pages && f.ops; });
+  var FORM = READY[0] || null;
+
+  var PAGES = FORM ? FORM.pages : [];
+  var OPS = FORM ? FORM.ops : {};
+
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var XLINK = 'http://www.w3.org/1999/xlink';
+  var FF = 'Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+
+  function pad2(n) { return String(n).length < 2 ? '0' + n : String(n); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+
+  /* ---------- 상태 ---------- */
+  var DEF = {
+    agent_name: '', agent_phone: '',
+    name: '', job: '', rrn: '', phone: '', addr: '',
+    contractor_same: true, cname: '', crrn: '',
+    claim_type: 'disease', additional: false, other_ins: false,
+    acc_y: '', acc_m: '', acc_d: '', place: '', hospital: '', diagnosis: '', desc: '',
+    coverages: ['실손', '입원', '진단'],
+    med: false,
+    bank: '', account: '', holder: '', hrrn: '',
+    sign_date: today(), claimant: '',
+    consent_req: true, consent_opt: true
+  };
+  var S = {};
+  function sk(k) { return k.indexOf('agent_') === 0 ? 'sf.' + k : 'claim_' + k; }
+  function recentKey() { return (FORM && FORM.recentsKey) || 'sf.recents'; }
+
+  function loadState() {
+    for (var k in DEF) {
+      var raw = null;
+      try { raw = localStorage.getItem(sk(k)); } catch (e) { raw = null; }
+      if (raw === null) { S[k] = DEF[k]; continue; }
+      if (typeof DEF[k] === 'boolean') S[k] = (raw === 'true');
+      else if (Array.isArray(DEF[k])) { try { S[k] = JSON.parse(raw) || []; } catch (e) { S[k] = []; } }
+      else S[k] = raw;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(S.sign_date || '')) S.sign_date = today();
+  }
+  function put(k, v) {
+    try {
+      localStorage.setItem(sk(k), typeof v === 'boolean' ? String(v) : (Array.isArray(v) ? JSON.stringify(v) : v));
+    } catch (e) {}
+  }
+
+  var SIG = null;
+  try { SIG = localStorage.getItem('claim_signature') || null; } catch (e) { SIG = null; }
+
+  /* ---------- 값 계산 ---------- */
+  /* 치료병원 한 칸에 "OO병원 정형외과"처럼 같이 적은 경우 → 병원명 / 진료과로 나눠 찍기
+     (한화 서식은 '병원' '과' 글자가 미리 인쇄되어 있어서 끝 글자는 떼고 찍습니다) */
+  function hospitalParts() {
+    var s = String(S.hospital || '').trim();
+    if (!s) return ['', '', ''];
+    var name = s, dept = '';
+    var m = s.match(/^(\S.*?)\s+(\S*과)$/);
+    if (m && m[1]) { name = m[1]; dept = m[2]; }
+    var full = name;                       /* ‘병원’ 글자가 미리 안 찍힌 서식(KB 등)은 전체 이름 */
+    var n2 = name.replace(/\s*병원$/, '');
+    if (n2) name = n2;
+    var d2 = dept.replace(/\s*과$/, '');
+    if (dept && d2) dept = d2;
+    return [name, dept, full];
+  }
+  function fieldVal(k) {
+    switch (k) {
+      case 'insured_name': return S.name;
+      case 'addr': return S.addr;
+      case 'holder_rrn':
+        return String(S.hrrn || '').replace(/\D/g, '') || S.rrn;
+      case 'holder_rrn_text':
+        /* 예금주 주민번호를 칸 구분 없는 한 줄 칸에 찍을 때 (000000-0000000) */
+        var hd = String(S.hrrn || '').replace(/\D/g, '') || String(S.rrn || '').replace(/\D/g, '');
+        return hd.length > 6 ? hd.slice(0, 6) + '-' + hd.slice(6) : hd;
+      case 'hospital_only': return hospitalParts()[0];
+      case 'hospital_full': return hospitalParts()[2];
+      case 'hospital_dept': return hospitalParts()[1];
+      case 'hospital_dept_full':
+        /* 진료과목 칸에 '과'를 떼지 않고 그대로 (예별손해보험처럼 라벨이 '진료과목'인 서식) */
+        var hd = String(S.hospital || '').trim();
+        var md = hd.match(/^(\S.*?)\s+(\S*과)$/);
+        return md && md[2] ? md[2] : '';
+      case 'insured_job': return S.job;
+      case 'insured_phone': return S.phone;
+      case 'insured_rrn': return S.rrn;
+      case 'insured_birth6':
+        /* 동의서 머리 '생년월일/성별' 칸 — 주민번호 앞 6자리 + 성별 한 자리 */
+        var b6 = String(S.rrn || '').replace(/\D/g, '');
+        if (b6.length < 7) return b6;
+        return b6.slice(0, 6) + '-' + b6.charAt(6);
+      case 'sign_year': return String(S.sign_date || '').slice(0, 4);
+      case 'sign_month': return String(S.sign_date || '').slice(5, 7);
+      case 'sign_day': return String(S.sign_date || '').slice(8, 10);
+      case 'contractor_name': return S.contractor_same ? S.name : S.cname;
+      case 'contractor_rrn': return S.contractor_same ? S.rrn : S.crrn;
+      case 'claimant_rrn':
+        /* 보험금 수익자(청구권자)가 피보험자와 같을 때만 그 주민번호를 찍습니다 (AIG 서식) */
+        return (!S.claimant || S.claimant === S.name) ? S.rrn : '';
+      case 'claimant': return S.claimant || S.name;
+      case 'acc_y': return S.acc_y;
+      case 'acc_m': return S.acc_m;
+      case 'acc_d': return S.acc_d;
+      case 'acc_date_kr':
+        /* 사고일시가 한 칸으로 뚫린 서식(흥국화재) — '2026년 11월 28일' 한 줄로 */
+        var ay = String(S.acc_y || '').trim(), am = String(S.acc_m || '').trim(), ad = String(S.acc_d || '').trim();
+        if (!ay && !am && !ad) return '';
+        var kr = [];
+        if (ay) kr.push(ay + '년');
+        if (am) kr.push(parseInt(am, 10) + '월');
+        if (ad) kr.push(parseInt(ad, 10) + '일');
+        return kr.join(' ');
+      case 'accident_place': return S.place;
+      case 'accident_desc': return S.desc;
+      case 'hospital': return S.hospital;
+      case 'diagnosis': return S.diagnosis;
+      case 'bank': return S.bank;
+      case 'account': return S.account;
+      case 'holder': return S.holder;
+      case 'agent_contact_line':
+        var t = [S.agent_name, S.agent_phone].filter(function (v) { return v && String(v).trim(); }).join(' ');
+        return t ? '청구관련연락처 : ' + t : '';
+      case 'agent_contact_label':
+        /* 제목 옆 여백에 두 줄로 넣을 때 — 첫 줄: '청구관련연락처 : 이름' */
+        var an = String(S.agent_name || '').trim(), ap = String(S.agent_phone || '').trim();
+        if (!an && !ap) return '';
+        return an ? '청구관련연락처 : ' + an : '청구관련연락처';
+      case 'agent_contact_tel':
+        return String(S.agent_phone || '').trim();
+    }
+    return '';
+  }
+
+  function cond(c) {
+    if (!c) return true;
+    for (var k in c) {
+      var v = c[k];
+      if (k === 'claim' && S.claim_type !== v) return false;
+      if (k === 'cv' && S.coverages.indexOf(v) < 0) return false;
+      if (k === 'med' && !!S.med !== !!v) return false;
+      if (k === 'additional' && !!S.additional !== !!v) return false;
+      if (k === 'other_ins' && !!S.other_ins !== !!v) return false;
+      if (k === 'same' && !!S.contractor_same !== !!v) return false;
+      if (k === 'traffic' && (S.claim_type === 'traffic') !== !!v) return false;
+      if (k === 'consent' && !(v === 'req' ? S.consent_req : S.consent_opt)) return false;
+    }
+    return true;
+  }
+
+  /* ---------- 글자 폭 재기 (canvas) ---------- */
+  var measCtx = null;
+  function measure(text, sz) {
+    if (!measCtx) { var c = document.createElement('canvas'); measCtx = c.getContext('2d'); }
+    measCtx.font = '100px ' + FF;
+    return measCtx.measureText(text).width * sz / 100;
+  }
+
+  /* ---------- 페이지 그리기 ---------- */
+  var REF = [];
+
+  function mkText(x, y, sz, bg, bw, fill) {
+    var t = document.createElementNS(SVGNS, 'text');
+    t.setAttribute('x', x);
+    t.setAttribute('y', y);
+    t.setAttribute('font-size', sz);
+    if (fill) t.style.fill = fill;   /* op.fill: 남색 띠 위 흰 글씨처럼 서식 배경에 맞춰 찍을 때 */
+    t.textContent = '';
+    var box = null;
+    if (bg) {
+      /* 서식에 미리 인쇄된 안내문/예시 위에 쓸 때: 글자 뒤만 흰색으로 덮어 깔끔하게
+         (bw 를 주면 그 폭만큼 고정으로 덮습니다 — '성명' 같은 회색 안내글 가리기) */
+      box = document.createElementNS(SVGNS, 'rect');
+      box.setAttribute('fill', '#ffffff');
+    }
+    return { el: t, sz: sz, bg: box, bgw: bw || 0 };
+  }
+  function setText(node, text, sz, maxW) {
+    if (text == null) text = '';
+    text = String(text);
+    if (!text) { node.el.textContent = ''; node.el.style.display = 'none'; if (node.bg) node.bg.style.display = 'none'; return; }
+    node.el.style.display = '';
+    if (node.el.textContent !== text) node.el.textContent = text;
+    var s = sz;
+    if (maxW) {
+      var w = measure(text, sz);
+      if (w > maxW) s = Math.max(5, Math.round(sz * maxW / w * 100) / 100);
+    }
+    if (node.el.getAttribute('font-size') !== String(s)) node.el.setAttribute('font-size', s);
+    if (node.bg) {
+      var bw = node.bgw || measure(text, s);
+      node.bg.style.display = '';
+      node.bg.setAttribute('x', parseFloat(node.el.getAttribute('x')) - 0.8);
+      node.bg.setAttribute('y', parseFloat(node.el.getAttribute('y')) - s * 1.05);
+      node.bg.setAttribute('width', bw + 1.6);
+      node.bg.setAttribute('height', s * 1.3);
+    }
+  }
+
+  /* 긴 문장을 정해진 폭에 맞춰 여러 줄로 나눔 (넓지 않은 서식 칸용) */
+  function wrapText(text, maxW, sz, maxLines) {
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    var lines = [], cur = '';
+    for (var i = 0; i < t.length; i++) {
+      var ch = t.charAt(i);
+      var next = cur + ch;
+      if (cur && measure(next, sz) > maxW) {
+        lines.push(cur);
+        if (lines.length >= maxLines - 1) {
+          lines.push(t.slice(i).replace(/^\s+/, ''));
+          return lines;
+        }
+        cur = (ch === ' ') ? '' : ch;
+      } else {
+        cur = next;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  /* 마지막 줄이 칸 폭을 넘을 때: …를 붙여 잘라 냄 (op.clip 전용) */
+  function fitLine(text, maxW, sz) {
+    if (measure(text, sz) <= maxW) return text;
+    var t = text;
+    while (t.length > 1 && measure(t + '…', sz) > maxW) t = t.slice(0, -1);
+    return t + '…';
+  }
+
+  function buildPages() {
+    var host = $('#claim-pages');
+    host.innerHTML = '';
+    REF = [];
+    PAGES.forEach(function (meta, idx) {
+      var block = document.createElement('div');
+      block.className = 'pgblock';
+
+      var cap = document.createElement('div');
+      cap.className = 'cap';
+      var no = document.createElement('span');
+      no.className = 'no';
+      no.textContent = (idx + 1) + ' / ' + PAGES.length;
+      var capText = document.createElement('span');
+      capText.textContent = meta.cap;
+      cap.appendChild(no);
+      cap.appendChild(capText);
+      block.appendChild(cap);
+
+      var box = document.createElement('div');
+      box.className = 'pageBox';
+
+      var img = document.createElement('img');
+      img.className = 'bg';
+      img.src = meta.src;
+      img.alt = '';
+      box.appendChild(img);
+
+      var svg = document.createElementNS(SVGNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + META.pageW + ' ' + META.pageH);
+      svg.setAttribute('preserveAspectRatio', 'none');
+      box.appendChild(svg);
+      block.appendChild(box);
+      host.appendChild(block);
+
+      var ops = OPS[String(idx)] || [];
+      ops.forEach(function (op) { buildOp(svg, op); });
+    });
+  }
+
+  function buildOp(svg, op) {
+    if (op.t === 'wipe') {
+      /* 서식에 미리 인쇄된 안내문/예시를 통째로 가릴 때 (흰 사각형) */
+      var w = document.createElementNS(SVGNS, 'rect');
+      w.setAttribute('x', op.x);
+      w.setAttribute('y', op.y);
+      w.setAttribute('width', op.w);
+      w.setAttribute('height', op.h);
+      w.setAttribute('fill', '#ffffff');
+      svg.appendChild(w);
+      REF.push({ op: op, kind: 'wipe', el: w });
+      return;
+    }
+    if (op.t === 'txt' || op.t === 'date') {
+      var n = mkText(op.x, op.y, op.sz, op.bg, op.bw, op.fill);
+      if (op.fw) n.el.setAttribute('font-weight', op.fw);
+      if (n.bg) svg.appendChild(n.bg);
+      svg.appendChild(n.el);
+      REF.push({ op: op, kind: op.t, node: n });
+      return;
+    }
+    if (op.t === 'para') {
+      /* 여러 줄로 나눠 찍기 (좁은 칸에 긴 사고경위를 적는 서식) */
+      var ns2 = [];
+      var cnt = op.lines || 2;
+      for (var li = 0; li < cnt; li++) {
+        var nl = mkText(op.x, op.y + li * (op.lh || op.sz * 1.25), op.sz, op.bg, op.bw, op.fill);
+        if (op.fw) nl.el.setAttribute('font-weight', op.fw);
+        if (nl.bg) svg.appendChild(nl.bg);
+        svg.appendChild(nl.el);
+        ns2.push(nl);
+      }
+      REF.push({ op: op, kind: 'para', nodes: ns2 });
+      return;
+    }
+    if (op.t === 'digits') {
+      /* 한 칸에 한 글자씩 (주민번호·휴대전화·계좌번호처럼 네모칸이 나뉜 서식) */
+      var ns = [];
+      (op.xs || []).forEach(function (cx) {
+        var n = mkText(cx, op.y, op.sz);
+        n.el.setAttribute('text-anchor', 'middle');
+        svg.appendChild(n.el);
+        ns.push(n);
+      });
+      REF.push({ op: op, kind: 'digits', nodes: ns });
+      return;
+    }
+    if (op.t === 'rrn' || op.t === 'rrn2') {
+      var a = mkText(op.x1, op.y, op.sz);
+      var b = mkText(op.x2, op.y, op.sz, op.w2 || 52);
+      svg.appendChild(a.el); svg.appendChild(b.el);
+      REF.push({ op: op, kind: 'rrn', a: a, b: b });
+      return;
+    }
+    if (op.t === 'chk') {
+      var sz = op.sz || 9;
+      var th = Math.max(0.9, sz * 0.12);
+      var d = 'M' + op.x + ' ' + (op.y - sz * 0.38) +
+              ' L' + (op.x + sz * 0.30) + ' ' + op.y +
+              ' L' + (op.x + sz * 0.92) + ' ' + (op.y - sz * 0.92);
+      var p = document.createElementNS(SVGNS, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('class', 'ck');
+      p.setAttribute('stroke-width', th);
+      svg.appendChild(p);
+      REF.push({ op: op, kind: 'chk', el: p });
+      return;
+    }
+    if (op.t === 'sig') {
+      var im = document.createElementNS(SVGNS, 'image');
+      im.setAttribute('x', op.x);
+      im.setAttribute('y', op.y);
+      im.setAttribute('width', op.w);
+      im.setAttribute('height', op.h);
+      im.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svg.appendChild(im);
+      REF.push({ op: op, kind: 'sig', el: im });
+      return;
+    }
+  }
+
+  function render() {
+    for (var i = 0; i < REF.length; i++) {
+      var r = REF[i], op = r.op, ok = cond(op.if);
+      if (r.kind === 'chk' || r.kind === 'wipe') { r.el.style.display = ok ? '' : 'none'; continue; }
+      if (r.kind === 'para') {
+        var pv = ok ? String(fieldVal(op.k) == null ? '' : fieldVal(op.k)).replace(/\s+/g, ' ').trim() : '';
+        var pl = pv ? wrapText(pv, op.w, op.sz, r.nodes.length) : [];
+        var psz = op.sz;
+        if (op.clip && pl.length) {
+          /* 좁은 칸(사고경위)에서 긴 글이 옆 칸으로 넘치지 않게: 글자를 줄여 맞추고,
+             최소 크기로도 안 들어가면 마지막 줄을 …로 자릅니다. */
+          while (psz > 5.2 && measure(pl[pl.length - 1], psz) > op.w) {
+            psz = Math.round((psz - 0.3) * 10) / 10;
+            pl = wrapText(pv, op.w, psz, r.nodes.length);
+          }
+          if (measure(pl[pl.length - 1], psz) > op.w) pl[pl.length - 1] = fitLine(pl[pl.length - 1], op.w, psz);
+        }
+        for (var pi = 0; pi < r.nodes.length; pi++) setText(r.nodes[pi], pl[pi] || '', psz, op.w);
+        continue;
+      }
+      if (r.kind === 'digits') {
+        var dg = ok ? String(fieldVal(op.k) || '').replace(/\D/g, '') : '';
+        for (var d = 0; d < r.nodes.length; d++) {
+          var n = r.nodes[d];
+          if (d < dg.length) {
+            n.el.style.display = '';
+            if (n.el.textContent !== dg[d]) n.el.textContent = dg[d];
+          } else {
+            n.el.style.display = 'none';
+          }
+        }
+        continue;
+      }
+      if (r.kind === 'sig') {
+        if (ok && SIG) {
+          r.el.setAttribute('href', SIG);
+          r.el.setAttributeNS(XLINK, 'xlink:href', SIG);
+          r.el.style.display = '';
+        } else {
+          r.el.style.display = 'none';
+        }
+        continue;
+      }
+      if (!ok) {
+        if (r.kind === 'rrn') { r.a.el.style.display = 'none'; r.b.el.style.display = 'none'; }
+        else r.node.el.style.display = 'none';
+        continue;
+      }
+      if (r.kind === 'date') {
+        var parts = (S.sign_date || '').split('-');
+        var idx = op.part === 'y' ? 0 : (op.part === 'm' ? 1 : 2);
+        var v = parts[idx] || '';
+        if (op.yy && v.length > 2) v = v.slice(-2);
+        setText(r.node, v, op.sz, op.w);
+        continue;
+      }
+      if (r.kind === 'rrn') {
+        var digits = String(fieldVal(op.k) || '').replace(/\D/g, '');
+        if (digits.length < 13) { r.a.el.style.display = 'none'; r.b.el.style.display = 'none'; continue; }
+        setText(r.a, digits.slice(0, 6), op.sz, 26);
+        setText(r.b, digits.slice(6, 13), op.sz, op.w2 || 52);
+        continue;
+      }
+      var text = (op.lit != null) ? op.lit : fieldVal(op.k);   /* lit = 입력값이 아니라 서식에 늘 찍는 고정 글자 */
+      if (op.yy && text && text.length > 2) text = text.slice(-2);
+      setText(r.node, text, op.sz, op.w);
+    }
+    syncForm();
+  }
+
+  /* ---------- 폼 값 <-> 상태 ---------- */
+  function syncForm() {
+    $$('input[type=text],input[type=tel],input[type=date],textarea').forEach(function (el) {
+      var k = el.getAttribute('data-k');
+      if (!k) return;
+      if (document.activeElement === el) return;
+      var v = S[k] == null ? '' : S[k];
+      if (el.value !== String(v)) el.value = v;
+    });
+    $$('input[type=checkbox][data-k]').forEach(function (el) {
+      el.checked = !!S[el.getAttribute('data-k')];
+    });
+    $$('[data-radio]').forEach(function (g) {
+      var k = g.getAttribute('data-k');
+      $$('button', g).forEach(function (b) {
+        var on = String(S[k]) === b.getAttribute('data-v');
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+    $$('[data-multi]').forEach(function (g) {
+      var k = g.getAttribute('data-k');
+      var list = S[k] || [];
+      $$('button', g).forEach(function (b) { b.classList.toggle('on', list.indexOf(b.getAttribute('data-v')) >= 0); });
+    });
+    var cbox = $('#claim-cbox');
+    if (cbox) cbox.style.display = S.contractor_same ? 'none' : '';
+    $('#claim-agentTag').textContent = (S.agent_name || S.agent_phone) ? '저장됨' : '';
+    $('#claim-sighint').style.display = SIG ? 'none' : '';
+    $('#claim-sigmsg').textContent = SIG ? '서명 들어갔습니다' : '';
+  }
+
+  /* ---------- 입력 포맷 ---------- */
+  function fmt(el) {
+    var f = el.getAttribute('data-fmt');
+    if (!f) return;
+    var v = el.value;
+    if (f === 'rrn') {
+      var d = v.replace(/\D/g, '').slice(0, 13);
+      el.value = d.length > 6 ? d.slice(0, 6) + '-' + d.slice(6) : d;
+    } else if (f === 'phone') {
+      var p = v.replace(/\D/g, '').slice(0, 11);
+      if (p.length > 7) el.value = p.slice(0, 3) + '-' + p.slice(3, 7) + '-' + p.slice(7);
+      else if (p.length > 3) el.value = p.slice(0, 3) + '-' + p.slice(3);
+      else el.value = p;
+    } else if (f === 'account') {
+      el.value = v.replace(/[^\d-]/g, '');
+    } else if (f === 'digits2') {
+      el.value = v.replace(/\D/g, '').slice(0, 2);
+    } else if (f === 'digits4') {
+      el.value = v.replace(/\D/g, '').slice(0, 4);
+    }
+  }
+
+  /* ---------- 서명 패드 ---------- */
+  var pad = { c: null, ctx: null, dpr: 1, w: 0, h: 0, drawing: false, last: null };
+
+  function padSetup() {
+    pad.c = $('#claim-sigpad');
+    pad.ctx = pad.c.getContext('2d');
+    padResize();
+    window.addEventListener('resize', padResize);
+  }
+  function padResize() {
+    var c = pad.c, r = c.getBoundingClientRect();
+    if (!r.width) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.round(r.width), h = Math.round(r.height);
+    if (w === pad.w && h === pad.h && pad.ctx) return;
+    pad.w = w; pad.h = h; pad.dpr = dpr;
+    c.width = w * dpr; c.height = h * dpr;
+    pad.ctx = c.getContext('2d');
+    pad.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pad.ctx.lineWidth = 2.1;
+    pad.ctx.lineCap = 'round';
+    pad.ctx.lineJoin = 'round';
+    pad.ctx.strokeStyle = '#101828';
+    if (SIG) padDrawSig(SIG);
+  }
+  function padDrawSig(dataUrl) {
+    var img = new Image();
+    img.onload = function () {
+      pad.ctx.clearRect(0, 0, pad.w, pad.h);
+      var iw = img.width, ih = img.height;
+      if (!iw || !ih) return;
+      var sc = Math.min(pad.w * 0.92 / iw, pad.h * 0.88 / ih);
+      var dw = iw * sc, dh = ih * sc;
+      pad.ctx.drawImage(img, (pad.w - dw) / 2, (pad.h - dh) / 2, dw, dh);
+    };
+    img.src = dataUrl;
+  }
+  function padPos(e) {
+    var r = pad.c.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function padStart(e) {
+    e.preventDefault();
+    pad.drawing = true;
+    pad.last = padPos(e);
+    try { pad.c.setPointerCapture(e.pointerId); } catch (err) {}
+    pad.ctx.beginPath();
+    pad.ctx.moveTo(pad.last.x, pad.last.y);
+    pad.ctx.lineTo(pad.last.x + 0.1, pad.last.y + 0.1);
+    pad.ctx.stroke();
+  }
+  function padMove(e) {
+    if (!pad.drawing) return;
+    e.preventDefault();
+    var p = padPos(e);
+    pad.ctx.beginPath();
+    pad.ctx.moveTo(pad.last.x, pad.last.y);
+    pad.ctx.lineTo(p.x, p.y);
+    pad.ctx.stroke();
+    pad.last = p;
+  }
+  function padEnd(e) {
+    if (!pad.drawing) return;
+    pad.drawing = false;
+    try { pad.c.releasePointerCapture(e.pointerId); } catch (err) {}
+    commitSig();
+  }
+  function trimmedSig() {
+    var c = pad.c, w = c.width, h = c.height;
+    if (!w || !h) return null;
+    var data;
+    try { data = pad.ctx.getImageData(0, 0, w, h).data; } catch (e) { return null; }
+    var minX = w, minY = h, maxX = -1, maxY = -1;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        if (data[(y * w + x) * 4 + 3] > 12) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    var pd = Math.max(4, Math.round(w * 0.012));
+    minX = Math.max(0, minX - pd); minY = Math.max(0, minY - pd);
+    maxX = Math.min(w - 1, maxX + pd); maxY = Math.min(h - 1, maxY + pd);
+    var out = document.createElement('canvas');
+    out.width = maxX - minX + 1; out.height = maxY - minY + 1;
+    out.getContext('2d').drawImage(c, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
+    return out.toDataURL('image/png');
+  }
+  function commitSig() {
+    var d = trimmedSig();
+    if (!d) return;
+    SIG = d;
+    try { localStorage.setItem('claim_signature', d); } catch (e) {}
+    render();
+  }
+  function clearSig() {
+    SIG = null;
+    try { localStorage.removeItem('claim_signature'); } catch (e) {}
+    if (pad.ctx) pad.ctx.clearRect(0, 0, pad.w, pad.h);
+    render();
+  }
+
+  /* ---------- 최근 고객 ---------- */
+  function recents() {
+    try { return JSON.parse(localStorage.getItem(recentKey()) || '[]'); } catch (e) { return []; }
+  }
+  function saveRecent() {
+    var list = recents();
+    var entry = { name: S.name || '(이름 없음)', date: today(), at: Date.now(), state: JSON.parse(JSON.stringify(S)), sig: SIG };
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].name === entry.name && list[i].date === entry.date) { idx = i; break; }
+    if (idx >= 0) list[idx] = entry; else list.unshift(entry);
+    list = list.slice(0, 15);
+    try { localStorage.setItem(recentKey(), JSON.stringify(list)); } catch (e) {}
+    renderRecents();
+  }
+  function renderRecents() {
+    var ul = $('#claim-recents'), list = recents();
+    ul.innerHTML = '';
+    $('#claim-recTag').textContent = list.length ? list.length + '명' : '';
+    if (!list.length) {
+      var p = document.createElement('li');
+      p.className = 'empty';
+      p.textContent = '아직 저장된 고객이 없습니다.';
+      ul.appendChild(p);
+      return;
+    }
+    list.forEach(function (ent, i) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rc-main';
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = ent.name;
+      var dt = document.createElement('span'); dt.className = 'dt'; dt.textContent = ent.date;
+      b.appendChild(nm); b.appendChild(dt);
+      b.addEventListener('click', function () { loadRecent(i); });
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'rc-del'; del.textContent = '×';
+      del.setAttribute('aria-label', ent.name + ' 삭제');
+      del.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var cur = recents();
+        cur.splice(i, 1);
+        try { localStorage.setItem(recentKey(), JSON.stringify(cur)); } catch (e) {}
+        renderRecents();
+      });
+      li.appendChild(b); li.appendChild(del);
+      ul.appendChild(li);
+    });
+  }
+  function loadRecent(i) {
+    var ent = recents()[i];
+    if (!ent) return;
+    var st = ent.state || {};
+    for (var k in DEF) if (Object.prototype.hasOwnProperty.call(st, k)) S[k] = st[k];
+    for (var k2 in DEF) put(k2, S[k2]);
+    SIG = ent.sig || null;
+    try {
+      if (SIG) localStorage.setItem('claim_signature', SIG);
+      else localStorage.removeItem('claim_signature');
+    } catch (e) {}
+    if (pad.w) { pad.ctx.clearRect(0, 0, pad.w, pad.h); if (SIG) padDrawSig(SIG); }
+    render();
+    root.setAttribute('data-view', 'form');
+    $$('.claim-tabs button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-view') === 'form'); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- 초기화 ---------- */
+  function resetAll() {
+    /* 설계사 본인 정보는 고객을 바꿔도 남깁니다 (서명은 고객마다 새로) */
+    var keepAgent = { agent_name: S.agent_name, agent_phone: S.agent_phone };
+    Object.keys(DEF).forEach(function (k) {
+      S[k] = Array.isArray(DEF[k]) ? DEF[k].slice() : DEF[k];
+    });
+    S.sign_date = today();
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf('claim_') === 0) localStorage.removeItem(k);
+      });
+    } catch (e) {}
+    S.agent_name = keepAgent.agent_name;
+    S.agent_phone = keepAgent.agent_phone;
+    put('agent_name', S.agent_name);
+    put('agent_phone', S.agent_phone);
+    SIG = null;
+    if (pad.w) pad.ctx.clearRect(0, 0, pad.w, pad.h);
+    $('#claim-confirm').classList.remove('show');
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- 보험사 줄 ---------- */
+  function renderInsurers() {
+    var box = $('#claim-insPills');
+    if (!box) return;
+    box.innerHTML = '';   /* 보험사를 바꿀 때마다 다시 그리므로 기존 버튼을 먼저 지웁니다 */
+    var soon = [];
+    FORMS.forEach(function (f) {
+      if (f.ready) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = f.name;
+        b.className = (FORM && f.id === FORM.id) ? 'on' : '';
+        b.addEventListener('click', function () { selectForm(f.id); });
+        box.appendChild(b);
+      } else {
+        soon.push(f.name);
+      }
+    });
+    var btn = $('#claim-insSoonBtn'), list = $('#claim-insSoonList');
+    if (!btn || !list) return;
+    list.innerHTML = '';
+    btn.textContent = '준비 중 ' + soon.length + '개사';
+    list.hidden = true;
+    if (!soon.length) { btn.hidden = true; return; }
+    btn.hidden = false;
+    soon.forEach(function (name) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.disabled = true;
+      b.title = '서식 검수 후 순차 추가됩니다';
+      b.textContent = name;
+      list.appendChild(b);
+    });
+    btn.onclick = function () {
+      list.hidden = !list.hidden;
+      btn.textContent = list.hidden ? '준비 중 ' + soon.length + '개사' : '접기';
+    };
+  }
+
+  function selectForm(id) {
+    var f = FORMS.filter(function (x) { return x.id === id && x.ready; })[0];
+    if (!f || f === FORM) return;
+    FORM = f;
+    PAGES = f.pages;
+    OPS = f.ops;
+    renderInsurers();
+    buildPages();
+    render();
+    updateHead();
+  }
+
+  function updateHead() {
+    var h = $('#claim-title');
+    if (!h || !FORM) return;
+    h.innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = FORM.name;
+    h.appendChild(b);
+    h.appendChild(document.createTextNode(' 보험금 청구서'));
+    var sub = $('#claim-subline');
+    if (sub) {
+      sub.innerHTML = '<span>왼쪽에 입력하면 오른쪽 서류에 바로 찍힙니다</span>' +
+        '<span class="hide-sm"> · 인쇄하면 A4 ' + PAGES.length + '장</span>';
+    }
+    var pc = $('#claim-print-pages');
+    if (pc) pc.textContent = 'A4 ' + PAGES.length + '장';
+    var rq = $('#claim-reqNote');
+    if (rq) rq.textContent = FORM.consentReq || '';
+    var opn = $('#claim-optNote');
+    if (opn) opn.textContent = FORM.consentOpt || '';
+    var orow = $('#claim-optRow');
+    if (orow) orow.style.display = FORM.consentOpt ? '' : 'none';
+    document.title = '설계사데이 · ' + FORM.name + ' 보험금 청구서';
+  }
+
+  /* ---------- 이벤트 ---------- */
+  var printFired = false;
+  window.addEventListener('beforeprint', function () { printFired = true; });
+
+  function bind() {
+    $$('input[data-k],textarea[data-k]').forEach(function (el) {
+      var k = el.getAttribute('data-k');
+      var isChk = el.type === 'checkbox';
+      el.addEventListener('input', function () {
+        if (!isChk) fmt(el);
+        S[k] = isChk ? el.checked : el.value;
+        put(k, S[k]);
+        render();
+      });
+      if (isChk) el.addEventListener('change', function () { S[k] = el.checked; put(k, S[k]); render(); });
+    });
+
+    $$('[data-radio]').forEach(function (g) {
+      var k = g.getAttribute('data-k');
+      g.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        var v = b.getAttribute('data-v');
+        S[k] = (v === 'true') ? true : (v === 'false' ? false : v);
+        put(k, S[k]);
+        render();
+      });
+    });
+
+    $$('[data-multi]').forEach(function (g) {
+      var k = g.getAttribute('data-k');
+      g.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        var v = b.getAttribute('data-v');
+        var list = (S[k] || []).slice();
+        var i = list.indexOf(v);
+        if (i >= 0) list.splice(i, 1); else list.push(v);
+        S[k] = list;
+        put(k, list);
+        render();
+      });
+    });
+
+    var c = $('#claim-sigpad');
+    c.addEventListener('pointerdown', padStart);
+    c.addEventListener('pointermove', padMove);
+    c.addEventListener('pointerup', padEnd);
+    c.addEventListener('pointercancel', padEnd);
+    c.addEventListener('pointerleave', function (e) { if (pad.drawing && e.buttons === 0) padEnd(e); });
+
+    $('#claim-sigclear').addEventListener('click', clearSig);
+
+    $('#claim-reset').addEventListener('click', function () {
+      if (window.matchMedia('(max-width: 999px)').matches) {
+        root.setAttribute('data-view', 'form');
+        $$('.claim-tabs button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-view') === 'form'); });
+      }
+      $('#claim-confirm').classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    $('#claim-cfNo').addEventListener('click', function () { $('#claim-confirm').classList.remove('show'); });
+    $('#claim-cfYes').addEventListener('click', resetAll);
+
+    $('#claim-print').addEventListener('click', function () {
+      printFired = false;
+      saveRecent();
+      setTimeout(function () { try { window.print(); } catch (e) {} }, 60);
+      setTimeout(function () {
+        if (!printFired) {
+          $('#claim-pnote').classList.add('show');
+          setTimeout(function () { $('#claim-pnote').classList.remove('show'); }, 12000);
+        }
+      }, 1500);
+    });
+
+    $$('.claim-tabs button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-view');
+        root.setAttribute('data-view', v);
+        $$('.claim-tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+    });
+  }
+
+  /* ---------- 시작 ---------- */
+  function boot() {
+    if (!FORM) {
+      var f = $('#claim-formbox');
+      if (f) {
+        f.innerHTML = '<div class="card"><h2>준비 중</h2><p class="hint">청구서 서식이 아직 등록되지 않았습니다.</p></div>';
+      }
+      return;
+    }
+    updateHead();
+    renderInsurers();
+    loadState();
+    buildPages();
+    bind();
+    padSetup();
+    render();
+    renderRecents();
+    if (SIG) padDrawSig(SIG);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

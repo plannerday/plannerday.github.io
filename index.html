@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko" data-tab="portal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>설계사데이 · 보험전산 바로가기 &amp; 청구서 자동입력</title>
+<meta name="description" content="설계사데이 — 13개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄를 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
+<meta name="keywords" content="설계사데이, 보험전산 바로가기, 보험금 청구서 자동입력, 보험설계사 포털, 보험사 전산, 보험금청구서 양식">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://yjm870323-jmly.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="설계사데이">
+<meta property="og:title" content="설계사데이 · 보험전산 바로가기 &amp; 청구서 자동입력">
+<meta property="og:description" content="13개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄를 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
+<meta property="og:url" content="https://yjm870323-jmly.github.io/">
+<meta property="og:locale" content="ko_KR">
+<link rel="stylesheet" href="css/style.css?v=20261205">
+<link rel="stylesheet" href="css/claim.css?v=20261205">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#portal" data-tab="portal">
+      <span class="brand-mark">설</span>
+      <span class="brand-text">설계사데이<small>보험전산 바로가기 · 청구서 자동입력</small></span>
+    </a>
+    <nav class="nav">
+      <a href="#portal" class="nav-link active" data-tab="portal">전산 바로가기</a>
+      <a href="#claim" class="nav-link" data-tab="claim">청구서 작성</a>
+    </nav>
+    <div class="top-actions">
+      <span class="chip-chip" id="todayChip"></span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════ 청구서 작성 (실시간 미리보기) ══════════════════════ -->
+<main id="view-claim" data-view="form">
+  <div class="claim-sub">
+    <div>
+      <h1 id="claim-title"><b>삼성화재</b> 보험금 청구서</h1>
+      <p id="claim-subline"><span>왼쪽에 입력하면 오른쪽 서류에 바로 찍힙니다</span><span class="hide-sm"> · 인쇄하면 A4 6장</span></p>
+    </div>
+    <div class="claim-tabs" role="tablist" aria-label="화면 전환">
+      <button type="button" data-view="form" class="on" role="tab">입력</button>
+      <button type="button" data-view="preview" role="tab">미리보기</button>
+    </div>
+  </div>
+
+  <div class="claim-app">
+    <!-- ============ 왼쪽: 입력 ============ -->
+    <div class="claim-form" id="claim-formbox">
+
+      <div class="ins-strip">
+        <span class="lb">보험사</span>
+        <div class="ins-pills" id="claim-insPills"></div>
+        <button type="button" class="ins-toggle" id="claim-insSoonBtn" hidden>준비 중</button>
+        <div class="ins-pills ins-soon" id="claim-insSoonList" hidden></div>
+      </div>
+
+      <section class="card">
+        <h2><span class="n">1</span>설계사 정보<span class="tag" id="claim-agentTag"></span></h2>
+        <div class="row2">
+          <div class="f">
+            <label class="lb" for="cl-agent_name">이름</label>
+            <input id="cl-agent_name" type="text" data-k="agent_name" placeholder="김설계" autocomplete="off">
+          </div>
+          <div class="f">
+            <label class="lb" for="cl-agent_phone">연락처</label>
+            <input id="cl-agent_phone" type="tel" inputmode="tel" data-k="agent_phone" data-fmt="phone" placeholder="010-0000-0000" autocomplete="off">
+          </div>
+        </div>
+        <p class="hint">청구서 오른쪽 위에 <b>청구관련연락처 : 이름 연락처</b> 로 찍힙니다. 한 번 넣으면 다음에도 그대로 남아 있어요.</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">2</span>피보험자 · 계약자</h2>
+        <div class="row2">
+          <div class="f">
+            <label class="lb" for="cl-name">피보험자 성명</label>
+            <input id="cl-name" type="text" data-k="name" placeholder="홍길동" autocomplete="off">
+          </div>
+          <div class="f">
+            <label class="lb" for="cl-job">직장명 / 하시는 일</label>
+            <input id="cl-job" type="text" data-k="job" placeholder="회사원" autocomplete="off">
+          </div>
+        </div>
+        <div class="f">
+          <label class="lb" for="cl-rrn">주민등록번호</label>
+          <input id="cl-rrn" type="text" inputmode="numeric" data-k="rrn" data-fmt="rrn" placeholder="000000-0000000" autocomplete="off">
+        </div>
+        <div class="f">
+          <label class="lb" for="cl-phone">휴대폰</label>
+          <input id="cl-phone" type="tel" inputmode="tel" data-k="phone" data-fmt="phone" placeholder="010-0000-0000" autocomplete="off">
+        </div>
+        <div class="f">
+          <label class="lb" for="cl-addr">주소 <span style="font-weight:500">(한화·KB·흥국 서식에 필요)</span></label>
+          <input id="cl-addr" type="text" data-k="addr" placeholder="서울시 강남구 테헤란로 1" autocomplete="off">
+        </div>
+        <div class="sep"></div>
+        <label class="chk" for="cl-csame">
+          <input type="checkbox" id="cl-csame" data-k="contractor_same">
+          <span>보험계약자가 피보험자와 같음</span>
+        </label>
+        <div id="claim-cbox" style="margin-top:9px;">
+          <div class="row2">
+            <div class="f">
+              <label class="lb" for="cl-cname">계약자 성명</label>
+              <input id="cl-cname" type="text" data-k="cname" placeholder="계약자 성명" autocomplete="off">
+            </div>
+            <div class="f">
+              <label class="lb" for="cl-crrn">계약자 주민번호</label>
+              <input id="cl-crrn" type="text" inputmode="numeric" data-k="crrn" data-fmt="rrn" placeholder="000000-0000000" autocomplete="off">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">3</span>사고 · 청구 내용</h2>
+        <div class="f">
+          <label class="lb">사고 구분</label>
+          <div class="pills" data-radio data-k="claim_type">
+            <button type="button" data-v="disease">질병</button>
+            <button type="button" data-v="injury">상해</button>
+            <button type="button" data-v="traffic">교통사고</button>
+          </div>
+        </div>
+        <div class="f">
+          <label class="lb">청구 구분</label>
+          <div class="pills" data-radio data-k="additional">
+            <button type="button" data-v="false">최초 청구</button>
+            <button type="button" data-v="true">동일사고 추가접수</button>
+          </div>
+        </div>
+        <div class="f">
+          <label class="chk" for="cl-other_ins">
+            <input type="checkbox" id="cl-other_ins" data-k="other_ins">
+            <span>다른 보험사에 같은 사고 계약이 있음 <span class="m">(KB 서식 ‘다른 보험사 계약사항’)</span></span>
+          </label>
+        </div>
+        <div class="row3 f">
+          <div>
+            <label class="lb" for="cl-acc_y">사고 연도</label>
+            <input id="cl-acc_y" type="text" inputmode="numeric" data-k="acc_y" data-fmt="digits4" placeholder="2026" autocomplete="off">
+          </div>
+          <div>
+            <label class="lb" for="cl-acc_m">월</label>
+            <input id="cl-acc_m" type="text" inputmode="numeric" data-k="acc_m" data-fmt="digits2" placeholder="12" autocomplete="off">
+          </div>
+          <div>
+            <label class="lb" for="cl-acc_d">일</label>
+            <input id="cl-acc_d" type="text" inputmode="numeric" data-k="acc_d" data-fmt="digits2" placeholder="03" autocomplete="off">
+          </div>
+        </div>
+        <div class="f">
+          <label class="lb" for="cl-place">사고 장소 <span style="font-weight:500">(질병은 비워도 됩니다)</span></label>
+          <input id="cl-place" type="text" data-k="place" placeholder="자택 / 도로 등" autocomplete="off">
+        </div>
+        <div class="f">
+          <label class="lb" for="cl-hospital">병원명 (진료과)</label>
+          <input id="cl-hospital" type="text" data-k="hospital" placeholder="OO병원 정형외과" autocomplete="off">
+        </div>
+        <div class="f">
+          <label class="lb" for="cl-diagnosis">진단명</label>
+          <input id="cl-diagnosis" type="text" data-k="diagnosis" placeholder="요추 염좌" autocomplete="off">
+        </div>
+        <div class="f">
+          <label class="lb" for="cl-desc">사고(내원) 경위</label>
+          <textarea id="cl-desc" data-k="desc" placeholder="예: 계단에서 넘어져 허리 통증으로 내원"></textarea>
+        </div>
+        <div class="f">
+          <label class="lb">청구 담보</label>
+          <div class="pills" data-multi data-k="coverages">
+            <button type="button" data-v="실손">실손의료비</button>
+            <button type="button" data-v="입원">입원일당</button>
+            <button type="button" data-v="통원">통원</button>
+            <button type="button" data-v="진단">진단비</button>
+            <button type="button" data-v="수술">수술비</button>
+            <button type="button" data-v="사망">사망</button>
+            <button type="button" data-v="장해">후유장해</button>
+          </div>
+        </div>
+        <div class="f">
+          <label class="lb">의료급여 수급권자</label>
+          <div class="pills" data-radio data-k="med">
+            <button type="button" data-v="false">아니요</button>
+            <button type="button" data-v="true">예</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">4</span>보험금 수령 계좌</h2>
+        <div class="row3">
+          <div class="f">
+            <label class="lb" for="cl-bank">은행</label>
+            <input id="cl-bank" type="text" data-k="bank" placeholder="국민은행" autocomplete="off">
+          </div>
+          <div class="f" style="grid-column: span 2;">
+            <label class="lb" for="cl-account">계좌번호</label>
+            <input id="cl-account" type="text" inputmode="numeric" data-k="account" data-fmt="account" placeholder="000000-00-000000" autocomplete="off">
+          </div>
+        </div>
+        <div class="f">
+          <label class="lb" for="cl-holder">예금주</label>
+          <input id="cl-holder" type="text" data-k="holder" placeholder="홍길동" autocomplete="off">
+        </div>
+        <div class="f">
+          <label class="lb" for="cl-hrrn">예금주 주민번호 <span style="font-weight:500">(비우면 피보험자 주민번호로 찍힙니다)</span></label>
+          <input id="cl-hrrn" type="text" inputmode="numeric" data-k="hrrn" data-fmt="rrn" placeholder="000000-0000000" autocomplete="off">
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">5</span>작성 · 동의 · 서명</h2>
+        <div class="row2">
+          <div class="f">
+            <label class="lb" for="cl-sign_date">작성일 · 동의일</label>
+            <input id="cl-sign_date" type="date" data-k="sign_date">
+          </div>
+          <div class="f">
+            <label class="lb" for="cl-claimant">청구자 성명</label>
+            <input id="cl-claimant" type="text" data-k="claimant" placeholder="피보험자와 같으면 비워두세요" autocomplete="off">
+          </div>
+        </div>
+        <div class="f">
+          <label class="chk" for="cl-consent_req">
+            <input type="checkbox" id="cl-consent_req" data-k="consent_req">
+            <span>필수 동의서 모두 동의 <span class="m" id="claim-reqNote">(2·4·5쪽 · 10개)</span></span>
+          </label>
+        </div>
+        <div class="f" id="claim-optRow">
+          <label class="chk" for="cl-consent_opt">
+            <input type="checkbox" id="cl-consent_opt" data-k="consent_opt">
+            <span>[선택] 진료비 이상여부 확인 동의 <span class="m" id="claim-optNote">(6쪽 · 2개)</span></span>
+          </label>
+        </div>
+        <div class="sep"></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label class="lb" style="margin:0;">서명</label>
+          <span id="claim-sigmsg" style="font-size:11px;color:var(--cl-muted);margin-left:auto;"></span>
+        </div>
+        <div class="sigwrap">
+          <canvas id="claim-sigpad" aria-label="서명 입력"></canvas>
+          <div class="sighint" id="claim-sighint">손가락이나 마우스로 서명해 주세요</div>
+        </div>
+        <div class="sigrow">
+          <button type="button" class="btn-mini" id="claim-sigclear">서명 지우기</button>
+          <span class="hint" style="margin:0;">청구서 작성란과 동의서 서명란에 함께 찍힙니다.</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">6</span>최근 고객<span class="tag" id="claim-recTag"></span></h2>
+        <ul class="recents" id="claim-recents"></ul>
+        <p class="hint">‘바로 인쇄’를 누르면 그 고객이 여기에 저장됩니다. 이름을 누르면 다시 불러옵니다.</p>
+      </section>
+
+      <div class="confirm" id="claim-confirm">
+        <span>입력한 내용을 모두 지울까요?</span>
+        <div class="btns">
+          <button type="button" class="no" id="claim-cfNo">취소</button>
+          <button type="button" class="ok" id="claim-cfYes">비우기</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============ 오른쪽: A4 실시간 미리보기 ============ -->
+    <div class="claim-preview">
+      <div class="pages" id="claim-pages"></div>
+    </div>
+  </div>
+
+  <div class="claim-bar">
+    <div class="bar-in">
+      <button type="button" class="btn-reset" id="claim-reset">새 고객 초기화</button>
+      <button type="button" class="btn-print" id="claim-print">바로 인쇄 <span id="claim-print-pages" style="font-weight:600;font-size:12px;opacity:.75">A4 6장</span></button>
+    </div>
+  </div>
+
+  <div class="pnote" id="claim-pnote">
+    <span>인쇄 창이 열리지 않았어요. <b>Ctrl+P</b> (맥은 <b>⌘P</b>) 를 눌러 주세요.</span>
+  </div>
+</main>
+
+<!-- ══════════════════════ 전산 바로가기 ══════════════════════ -->
+<main id="view-portal" class="layout single" hidden>
+  <section class="content">
+    <div class="page-head">
+      <h1>전산 바로가기</h1>
+      <p class="page-sub">손해보험 13개사 · 생명보험 2개사(준비 중). 권장 브라우저: <b>Edge / Chrome</b></p>
+    </div>
+    <section class="card">
+      <div class="card-head">
+        <h2>보험사 전산</h2>
+        <div class="head-right">
+          <input type="search" id="portalSearch" class="search sm" placeholder="보험사 검색">
+          <button class="btn ghost sm" id="favOnly" type="button" aria-pressed="false">★ 즐겨찾기</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="portal-groups" id="portalGrid"></div>
+      </div>
+    </section>
+    <p class="hint">※ 전산 주소·팩스·고객센터는 각 사 공식 안내 기준입니다. 번호는 수시로 바뀌니 발송 전 고객센터로 접수 여부를 확인하세요.</p>
+  </section>
+</main>
+
+<dialog id="insDialog" class="ins-dialog">
+  <div class="dialog-head">
+    <strong id="insDlgTitle">보험사 상세정보</strong>
+    <button class="btn ghost sm" id="closeInsDialog" type="button">닫기</button>
+  </div>
+  <div class="dialog-body" id="insDlgBody"></div>
+</dialog>
+
+<footer class="foot">
+  <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
+</footer>
+
+<script src="js/insurers.js?v=20261205"></script>
+<script src="js/claim-forms.js?v=20261205"></script>
+<script src="js/claim-engine.js?v=20261205"></script>
+<script src="js/app.js?v=20261205"></script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+/* ─────────────────────────────────────────────────────────────
+   청구서 작성 (실시간 미리보기) — 삼성화재 미니앱·PC용 파일과 동일한 화면
+   왼쪽 424px 입력 + 오른쪽 A4 라이브 미리보기 + 아래 인쇄 바
+   모든 규칙은 #view-claim 안에서만 적용됩니다(전산 바로가기 탭 영향 없음).
+   ───────────────────────────────────────────────────────────── */
+
+#view-claim{
+  --cl-bg:#f3f5f7; --cl-card:#ffffff; --cl-text:#111827; --cl-muted:#6b7280; --cl-line:#e2e6ea;
+  --cl-accent:#f59e0b; --cl-accent-d:#b45309; --cl-accent-soft:#fff6e3; --cl-field:#f8f9fb;
+  --cl-preview-bg:#e8ecf1; --cl-danger:#dc2626; --cl-danger-soft:#fee2e2;
+  --cl-shadow:0 1px 2px rgba(16,24,40,.08),0 1px 3px rgba(16,24,40,.06);
+  display:flex; flex-direction:column;
+}
+
+/* ---------- 머리줄 (삼성화재 · 입력/미리보기 탭) ---------- */
+#view-claim .claim-sub{
+  flex:0 0 auto; display:flex; align-items:center; gap:12px; justify-content:space-between;
+  padding:9px 18px; background:var(--cl-card); border-bottom:1px solid var(--cl-line);
+}
+#view-claim .claim-sub > div:first-child{min-width:0; overflow:hidden}
+#view-claim .claim-sub h1{margin:0; font-size:15.5px; letter-spacing:-.02em; white-space:nowrap; color:var(--cl-text)}
+#view-claim .claim-sub h1 b{color:var(--cl-accent-d)}
+#view-claim .claim-sub p{margin:1px 0 0; font-size:11.5px; color:var(--cl-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#view-claim .claim-sub p span{white-space:nowrap}
+@media (max-width:520px){ #view-claim .claim-sub .hide-sm{display:none} }
+
+#view-claim .claim-tabs{display:flex; gap:4px; background:var(--cl-field); border:1px solid var(--cl-line); border-radius:10px; padding:3px; flex:none}
+#view-claim .claim-tabs button{
+  border:0; background:transparent; color:var(--cl-muted); font:inherit; font-size:13px; font-weight:600;
+  padding:6px 12px; border-radius:8px; cursor:pointer;
+}
+#view-claim .claim-tabs button.on{background:var(--cl-card); color:var(--cl-text); box-shadow:var(--cl-shadow)}
+
+/* ---------- 2단 본문 ---------- */
+#view-claim .claim-app{
+  display:grid; grid-template-columns:minmax(0,1fr); gap:14px;
+  width:100%; max-width:1600px; margin:0 auto; padding:14px 16px 8px;
+}
+
+/* ---------- 왼쪽 입력 ---------- */
+#view-claim .claim-form{display:flex; flex-direction:column; gap:12px; min-width:0}
+#view-claim .card{
+  background:var(--cl-card); border:1px solid var(--cl-line); border-radius:14px;
+  padding:14px; box-shadow:var(--cl-shadow);
+}
+#view-claim .card > h2{
+  margin:0 0 10px; font-size:13px; font-weight:700; letter-spacing:-.01em;
+  display:flex; align-items:center; gap:6px; color:var(--cl-text);
+}
+#view-claim .card > h2 .n{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:18px; height:18px; border-radius:6px; background:var(--cl-accent-soft); color:var(--cl-accent-d);
+  font-size:11px; font-weight:800;
+}
+#view-claim .card > h2 .tag{margin-left:auto; font-weight:600; font-size:11px; color:var(--cl-muted)}
+#view-claim .f{margin-bottom:9px}
+#view-claim .f:last-child{margin-bottom:0}
+#view-claim label.lb{display:block; font-size:11.5px; font-weight:700; color:var(--cl-muted); margin-bottom:4px; letter-spacing:-.01em}
+#view-claim input[type=text],
+#view-claim input[type=tel],
+#view-claim input[type=date],
+#view-claim textarea{
+  width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--cl-line);
+  background:var(--cl-field); color:var(--cl-text); font-family:inherit; font-size:14px; line-height:1.3;
+  -webkit-appearance:none; appearance:none;
+}
+#view-claim input::placeholder, #view-claim textarea::placeholder{color:var(--cl-muted); opacity:.65}
+#view-claim input:focus, #view-claim textarea:focus{outline:2px solid var(--cl-accent); outline-offset:-1px; border-color:var(--cl-accent)}
+#view-claim textarea{min-height:58px; resize:vertical}
+#view-claim .row2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+#view-claim .row3{display:grid; grid-template-columns:1.3fr .9fr .9fr; gap:8px}
+#view-claim .pills{display:flex; flex-wrap:wrap; gap:6px}
+#view-claim .pills button{
+  border:1px solid var(--cl-line); background:var(--cl-field); color:var(--cl-text);
+  font:inherit; font-size:12.5px; padding:6px 11px; border-radius:8px; cursor:pointer; white-space:nowrap;
+}
+#view-claim .pills button.on{background:var(--cl-accent-soft); border-color:var(--cl-accent); color:var(--cl-accent-d); font-weight:700}
+#view-claim .chk{
+  display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;
+  padding:8px 10px; border:1px solid var(--cl-line); border-radius:9px; background:var(--cl-field); cursor:pointer;
+}
+#view-claim .chk input{width:17px; height:17px; accent-color:var(--cl-accent); margin:0; flex:none}
+#view-claim .chk span.m{font-weight:500; color:var(--cl-muted); font-size:12px}
+#view-claim .hint{margin:9px 0 0; font-size:11.5px; line-height:1.5; color:var(--cl-muted)}
+#view-claim .hint b{color:var(--cl-text); font-weight:700}
+#view-claim .sep{height:1px; background:var(--cl-line); margin:11px 0}
+
+/* 보험사 선택 줄 */
+#view-claim .ins-strip{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:2px 2px 0}
+#view-claim .ins-strip .lb{font-size:11.5px; font-weight:800; color:var(--cl-muted); letter-spacing:-.01em}
+#view-claim .ins-strip .ins-pills{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+#view-claim .ins-strip button{
+  border:1px solid var(--cl-line); background:var(--cl-field); color:var(--cl-text);
+  font:inherit; font-size:12.5px; font-weight:600; padding:5px 11px; border-radius:8px; cursor:pointer;
+}
+#view-claim .ins-strip button.on{background:var(--cl-accent-soft); border-color:var(--cl-accent); color:var(--cl-accent-d); font-weight:800}
+#view-claim .ins-strip button:disabled{opacity:.5; cursor:not-allowed}
+#view-claim .ins-strip button.ins-toggle{
+  border:1px dashed var(--cl-line); background:transparent; color:var(--cl-muted);
+  font-size:11.5px; font-weight:600; padding:5px 9px;
+}
+#view-claim .ins-strip button.ins-toggle:hover{background:var(--cl-field)}
+#view-claim .ins-strip .ins-soon{flex:0 0 100%; margin-top:2px}
+
+/* 서명 */
+#view-claim .sigwrap{position:relative; margin-top:6px}
+#claim-sigpad{
+  display:block; width:100%; height:132px; border-radius:10px;
+  border:1px dashed var(--cl-line); background:#fff; touch-action:none; cursor:crosshair;
+}
+#view-claim .sighint{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:12px; color:#9aa3af; pointer-events:none;
+}
+#view-claim .sigrow{display:flex; align-items:center; gap:8px; margin-top:8px}
+#view-claim .btn-mini{
+  border:1px solid var(--cl-line); background:var(--cl-field); color:var(--cl-text); font:inherit; font-size:12px;
+  font-weight:600; padding:6px 10px; border-radius:8px; cursor:pointer;
+}
+
+/* 최근 고객 */
+#view-claim .recents{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+#view-claim .recents li{display:flex; align-items:center; gap:8px}
+#view-claim .rc-main{
+  flex:1; display:flex; align-items:baseline; gap:8px; text-align:left;
+  border:1px solid var(--cl-line); background:var(--cl-field); color:var(--cl-text);
+  font:inherit; padding:8px 10px; border-radius:9px; cursor:pointer; min-width:0;
+}
+#view-claim .rc-main .nm{font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#view-claim .rc-main .dt{margin-left:auto; font-size:11px; color:var(--cl-muted); white-space:nowrap}
+#view-claim .rc-del{
+  flex:none; width:30px; height:34px; border-radius:9px; border:1px solid var(--cl-line); background:var(--cl-field);
+  color:var(--cl-muted); font-size:15px; line-height:1; cursor:pointer;
+}
+#view-claim .empty{font-size:12px; color:var(--cl-muted); padding:2px 0}
+
+/* 초기화 확인 */
+#view-claim .confirm{
+  display:none; align-items:center; gap:8px; justify-content:space-between;
+  position:fixed; z-index:40; left:16px; right:16px; max-width:720px; margin:0 auto;
+  bottom:calc(78px + env(safe-area-inset-bottom));
+  background:var(--cl-danger-soft); color:var(--cl-danger); border-radius:12px; padding:11px 12px;
+  font-size:13px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,.18);
+}
+#view-claim .confirm.show{display:flex}
+#view-claim .confirm .btns{display:flex; gap:6px}
+#view-claim .confirm button{
+  font:inherit; font-size:12px; font-weight:700; border-radius:7px; padding:5px 9px; cursor:pointer;
+  border:1px solid transparent;
+}
+#view-claim .confirm .ok{background:var(--cl-danger); color:#fff}
+#view-claim .confirm .no{background:transparent; color:var(--cl-danger); border-color:currentColor}
+
+/* ---------- 오른쪽 미리보기 ---------- */
+#view-claim .claim-preview{min-width:0}
+#view-claim .pages{display:flex; flex-direction:column; gap:16px; width:100%; max-width:1060px; margin:0 auto}
+#view-claim .pgblock{display:flex; flex-direction:column; gap:6px}
+#view-claim .cap{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--cl-muted); font-weight:600}
+#view-claim .cap .no{
+  display:inline-flex; align-items:center; justify-content:center; min-width:30px; padding:1px 6px;
+  border-radius:999px; background:var(--cl-accent-soft); color:var(--cl-accent-d); font-size:10.5px; font-weight:800;
+}
+#view-claim .pageBox{
+  position:relative; width:100%; height:0; padding-bottom:141.428%;
+  background:#fff; border-radius:3px; overflow:hidden;
+  box-shadow:0 1px 2px rgba(16,24,40,.16), 0 6px 18px rgba(16,24,40,.10);
+}
+#view-claim .pageBox > img.bg{position:absolute; left:0; top:0; right:0; bottom:0; width:100%; height:100%; display:block}
+#view-claim .pageBox > svg{position:absolute; left:0; top:0; right:0; bottom:0; width:100%; height:100%; display:block}
+#view-claim .pageBox svg text{fill:#141a29; font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; white-space:pre}
+#view-claim .pageBox svg path.ck{fill:none; stroke:#1a2673; stroke-linecap:round; stroke-linejoin:round}
+
+/* ---------- 아래 인쇄 바 ---------- */
+#view-claim .claim-bar{
+  position:fixed; left:0; right:0; bottom:0; z-index:30;
+  background:var(--cl-card); border-top:1px solid var(--cl-line);
+  padding:8px 16px calc(8px + env(safe-area-inset-bottom));
+}
+#view-claim .bar-in{max-width:1600px; margin:0 auto; display:flex; gap:9px; align-items:center}
+#view-claim .btn-reset{
+  flex:none; border:1px solid var(--cl-line); background:var(--cl-field); color:var(--cl-text);
+  font:inherit; font-size:13px; font-weight:700; padding:12px 14px; border-radius:11px; cursor:pointer; white-space:nowrap;
+}
+#view-claim .btn-print{
+  flex:1; border:0; background:var(--cl-accent); color:#1b1206; font:inherit; font-size:15px; font-weight:800;
+  padding:12px 16px; border-radius:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px;
+}
+#view-claim .btn-print:active{transform:translateY(1px)}
+
+/* 인쇄 안내 쪽지 */
+#view-claim .pnote{
+  display:none; position:fixed; z-index:45; left:16px; right:16px; max-width:720px; margin:0 auto;
+  bottom:calc(78px + env(safe-area-inset-bottom)); align-items:center; gap:10px; justify-content:space-between;
+  background:var(--cl-accent-soft); color:var(--cl-accent-d); border:1px solid var(--cl-accent);
+  border-radius:12px; padding:10px 12px; font-size:12.5px; font-weight:700;
+  box-shadow:0 6px 20px rgba(0,0,0,.18); line-height:1.4;
+}
+#view-claim .pnote.show{display:flex}
+
+/* ---------- 좁은 화면: 입력 / 미리보기 전환 ---------- */
+@media (max-width:999px){
+  #view-claim[data-view="form"] .claim-preview{display:none}
+  #view-claim[data-view="preview"] .claim-form{display:none}
+  html[data-tab="claim"] body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+
+/* ---------- 넓은 화면: 화면 전체를 쓰는 2단 (왼쪽 424px 고정 + 오른쪽 A4) ---------- */
+@media (min-width:1000px){
+  html[data-tab="claim"] body{overflow:hidden}
+  #view-claim{height:calc(100vh - 61px); height:calc(100dvh - 61px); min-height:0}
+  #view-claim .claim-app{
+    flex:1 1 auto; min-height:0; align-self:stretch;
+    width:100%; max-width:none; margin:0; padding:0; gap:0;
+    grid-template-columns:424px minmax(0,1fr); align-items:stretch;
+  }
+  #view-claim .claim-form{
+    overflow-y:auto; min-height:0; padding:16px 18px 28px;
+    background:var(--cl-bg); border-right:1px solid var(--cl-line);
+  }
+  #view-claim .claim-preview{overflow-y:auto; min-height:0; padding:22px 28px 36px; background:var(--cl-preview-bg)}
+  #view-claim .claim-tabs{display:none}
+  #view-claim .claim-bar{position:static; flex:0 0 auto; padding:8px 16px 8px}
+  #view-claim .bar-in{max-width:none}
+  #view-claim .confirm{bottom:72px}
+  #view-claim .pnote{bottom:72px}
+}
+
+/* ---------- 인쇄: A4 6장 ---------- */
+@page{size:A4; margin:0}
+@media print{
+  html,body{height:auto!important; overflow:visible!important; display:block!important; background:#fff!important; padding:0!important; margin:0!important}
+  .topbar, .foot, #view-portal{display:none!important}
+  #view-claim{display:block!important; height:auto!important; min-height:0!important; padding:0!important; margin:0!important; overflow:visible!important; border:0!important}
+  #view-claim .claim-sub,
+  #view-claim .claim-form,
+  #view-claim .claim-bar,
+  #view-claim .claim-tabs,
+  #view-claim .confirm,
+  #view-claim .pnote{display:none!important}
+  #view-claim .claim-app{display:block!important; padding:0!important; margin:0!important; max-width:none!important; height:auto!important}
+  #view-claim .claim-preview{display:block!important; overflow:visible!important; padding:0!important; margin:0!important; background:#fff!important}
+  #view-claim .pages{display:block!important; gap:0!important; max-width:none!important}
+  #view-claim .pgblock{display:block!important; gap:0!important; break-after:page; page-break-after:always}
+  #view-claim .pgblock:last-child{break-after:auto; page-break-after:auto}
+  #view-claim .cap{display:none!important}
+  #view-claim .pageBox{
+    position:relative!important;
+    width:595pt!important; height:841.5pt!important; padding-bottom:0!important;
+    border-radius:0!important; box-shadow:none!important;
+    margin:0!important; overflow:hidden!important;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  #view-claim .pageBox > img.bg,
+  #view-claim .pageBox > svg{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  #view-claim .pageBox > img.bg{position:absolute; left:0; top:0; right:0; bottom:0; width:100%; height:100%}
+}

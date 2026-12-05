@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yjm870323-jmly.github.io/sitemap.xml
