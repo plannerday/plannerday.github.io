@@ -239,6 +239,11 @@
   #view-claim .pnote{bottom:72px}
 }
 
+/* ---------- 중간 화면(노트북 1024~1279): 입력 폭을 조금 줄여 A4 미리보기를 지킴 ---------- */
+@media (min-width:1000px) and (max-width:1279px){
+  #view-claim .claim-app{grid-template-columns:448px minmax(0,1fr)}
+}
+
 /* ---------- 인쇄: A4 6장 ---------- */
 @page{size:A4; margin:0}
 @media print{
