@@ -7775,7 +7775,10 @@ window.CLAIM_FORMS = [
     "x": 378,
     "y": 342.6,
     "sz": 9.5,
-    "w": 88
+    "w": 88,
+    "if": {
+     "claimantDiff": false
+    }
    },
    {
     "t": "chk",
