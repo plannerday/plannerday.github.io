@@ -213,6 +213,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.hanwhalife.com"
  },
  {
+  "id": "metlife",
+  "name": "메트라이프생명",
+  "short": "메트라이프",
+  "group": "생명보험",
+  "fax": "고객센터 발급(가상팩스)",
+  "tel": "1588-9600",
+  "incall": "1588-9609",
+  "help": "1899-0751",
+  "portal": "https://metplus.metlife.co.kr/",
+  "terms": "https://brand.metlife.co.kr/pn/mcvrgProd/retrieveMcvrgProdMain.do",
+  "claim": "https://cyber.metlife.co.kr",
+  "home": "https://www.metlife.co.kr"
+ },
+ {
   "id": "kyobo",
   "name": "교보생명",
   "short": "교보생명",

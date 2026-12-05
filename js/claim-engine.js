@@ -141,6 +141,9 @@
         return S.id_type === '운전면허증' ? S.id_license_no : '';
       case 'id_license_serial':
         return S.id_type === '운전면허증' ? S.id_license_serial : '';
+      case 'id_issue_text':
+        /* 신원확인증 발급일을 '년 월 일' 구분 없는 한 칸에 찍을 때 (메트라이프생명) */
+        return String(S.id_issue_date || '');
       case 'id_issue_y':
       case 'id_issue_m':
       case 'id_issue_d':
