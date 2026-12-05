@@ -7519,7 +7519,7 @@ window.CLAIM_FORMS = [
     "k": "agent_contact_line",
     "x": 186,
     "y": 60.5,
-    "sz": 12.5,
+    "sz": 13.5,
     "w": 272,
     "fw": 700,
     "fill": "#ffffff"
