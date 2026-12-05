@@ -534,7 +534,7 @@
       bNote.innerHTML = same
         ? '체크를 풀면 수익자 성명·주민번호·연락처를 직접 적을 수 있고, 그 값이 서식의 수익자·청구인 칸에 찍힙니다.'
         : (diff
-          ? '서식에 수익자·청구인 칸이 있는 보험사는 위에 적은 이름으로 찍히고, 서명은 아래 <b>수익자(청구자) 서명</b>이 들어갑니다.'
+          ? '서식에 수익자·청구인 칸이 있는 보험사는 위에 적은 이름으로 찍히고, 서명은 아래 <b>수익자(청구자) 서명</b>이 들어갑니다. 주민번호·연락처 칸이 있는 보험사(AIG·라이나·삼성생명·한화생명)는 그 값도 찍히니 함께 적어 주세요.'
           : '수익자 이름을 적으면 피보험자와 다른 사람으로 처리됩니다. 주민번호·연락처는 그 칸이 있는 보험사에만 찍힙니다.');
     }
     var sig2box = $('#claim-sig2box');
@@ -979,9 +979,9 @@
         S.claimant_same = sameChk.checked;
         put('claimant_same', S.claimant_same);
         if (!S.claimant_same) {
+          /* 체크를 풀면 이름만 피보험자 값으로 채워 둡니다 — 주민번호·연락처는 수익자 것으로 직접 적어야
+             엉뚱한 번호가 남지 않습니다. (이름을 고치기 전에는 같은 사람으로 처리) */
           if (!String(S.claimant || '').trim()) { S.claimant = S.name || ''; put('claimant', S.claimant); }
-          if (!String(S.claimant_rrn || '').trim()) { S.claimant_rrn = S.rrn || ''; put('claimant_rrn', S.claimant_rrn); }
-          if (!String(S.claimant_phone || '').trim()) { S.claimant_phone = S.phone || ''; put('claimant_phone', S.claimant_phone); }
         }
         render();
         pads.forEach(function (p) { p.resize(); });
