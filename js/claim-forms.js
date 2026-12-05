@@ -9814,10 +9814,10 @@ window.CLAIM_FORMS = [
    {
     "t": "txt",
     "k": "agent_contact_line",
-    "x": 334,
+    "x": 322,
     "y": 121,
-    "sz": 9.5,
-    "w": 158,
+    "sz": 10,
+    "w": 170,
     "fw": 700
    },
    {
