@@ -40,7 +40,7 @@
     coverages: ['실손', '입원', '진단'],
     med: false,
     bank: '', account: '', holder: '', hrrn: '',
-    sign_date: today(), claimant: '', claimant_rrn: '', claimant_phone: '',
+    sign_date: today(), claimant_same: true, claimant: '', claimant_rrn: '', claimant_phone: '',
     id_type: '', id_issue_date: '', id_license_no: '', id_license_serial: '',
     consent_req: true, consent_opt: true
   };
@@ -71,8 +71,12 @@
     SIG2 = localStorage.getItem('claim_signature2') || null;
   } catch (e) { SIG = null; SIG2 = null; }
 
-  /* 수익자(청구자)가 피보험자와 다른 사람인가 — 다를 때만 수익자 칸·서명이 따로 필요합니다 */
+  /* 수익자(청구자)가 피보험자와 다른 사람인가 — 다를 때만 수익자 칸·서명이 따로 필요합니다
+     · ‘피보험자와 같음’ 체크(claimant_same)가 켜져 있으면 무조건 같은 사람
+     · 체크를 풀고 다른 이름을 적었을 때만 다른 사람으로 봅니다 (이름을 안 적으면 피보험자로 처리) */
+  function isSame() { return S.claimant_same !== false; }
   function isDiff() {
+    if (isSame()) return false;
     var c = String(S.claimant || '').trim();
     return !!c && c !== String(S.name || '').trim();
   }
@@ -130,6 +134,9 @@
         return isDiff() ? (S.claimant_rrn || '') : S.rrn;
       case 'claimant_phone':
         return isDiff() ? (S.claimant_phone || '') : S.phone;
+      case 'insured_name_echo':
+        /* 작성자·피보험자 칸에는 늘 피보험자 이름 (수익자가 달라도 섞이지 않게) */
+        return S.name;
       case 'id_license_no':
         return S.id_type === '운전면허증' ? S.id_license_no : '';
       case 'id_license_serial':
@@ -143,7 +150,7 @@
         var idi = k === 'id_issue_y' ? 0 : (k === 'id_issue_m' ? 1 : 2);
         var idv = (idp[idi] || '').replace(/^0+(?=\d)/, '');
         return idv;
-      case 'claimant': return S.claimant || S.name;
+      case 'claimant': return isDiff() ? S.claimant : S.name;
       case 'acc_y': return S.acc_y;
       case 'acc_m': return S.acc_m;
       case 'acc_d': return S.acc_d;
@@ -505,12 +512,42 @@
     if (cbox) cbox.style.display = S.contractor_same ? 'none' : '';
     $('#claim-agentTag').textContent = (S.agent_name || S.agent_phone) ? '저장됨' : '';
 
-    /* 수익자가 피보험자와 다를 때만: 수익자 추가 칸 + 서명 패드 2개 */
-    var diff = isDiff();
-    var claBox = $('#claim-claBox');
-    if (claBox) claBox.hidden = !diff;
+    /* 수익자(청구자) — 처음부터 항상 보이는 칸. ‘피보험자와 같음’이면 피보험자 값을 그대로 비춥니다 */
+    var diff = isDiff(), same = isSame();
+    [['cl-claimant', 'name', 'claimant'], ['cl-cla_rrn', 'rrn', 'claimant_rrn'], ['cl-cla_phone', 'phone', 'claimant_phone']]
+      .forEach(function (p) {
+        var el = document.getElementById(p[0]);
+        if (!el) return;
+        el.readOnly = same;
+        el.classList.toggle('auto', same);
+        if (document.activeElement === el) return;
+        var v = same ? (S[p[1]] || '') : (S[p[2]] || '');
+        if (el.value !== String(v)) el.value = v;
+      });
+    var bTag = $('#claim-benefTag');
+    if (bTag) {
+      bTag.textContent = same ? '피보험자와 같음' : (diff ? '다른 사람' : '직접 입력');
+      bTag.classList.toggle('on', !same);
+    }
+    var bNote = $('#claim-benefNote');
+    if (bNote) {
+      bNote.innerHTML = same
+        ? '체크를 풀면 수익자 성명·주민번호·연락처를 직접 적을 수 있고, 그 값이 서식의 수익자·청구인 칸에 찍힙니다.'
+        : (diff
+          ? '서식에 수익자·청구인 칸이 있는 보험사는 위에 적은 이름으로 찍히고, 서명은 아래 <b>수익자(청구자) 서명</b>이 들어갑니다.'
+          : '수익자 이름을 적으면 피보험자와 다른 사람으로 처리됩니다. 주민번호·연락처는 그 칸이 있는 보험사에만 찍힙니다.');
+    }
     var sig2box = $('#claim-sig2box');
-    if (sig2box) sig2box.hidden = !diff;
+    if (sig2box) {
+      sig2box.hidden = false;
+      sig2box.classList.toggle('auto', same);
+    }
+    var auto2 = $('#claim-sigauto2');
+    if (auto2) auto2.hidden = !same;
+    var sig2Note = $('#claim-sig2Note');
+    if (sig2Note) sig2Note.textContent = same
+      ? '피보험자 서명이 수익자(청구인) 서명란에도 그대로 찍힙니다.'
+      : '수익자·대리인 서명란에 이 서명이 찍힙니다.';
     var sigLab = $('#claim-sigLabel');
     if (sigLab) sigLab.textContent = diff ? '피보험자 서명' : '피보험자(청구인) 서명';
     var sigNote = $('#claim-sighintNote');
@@ -535,8 +572,8 @@
     $('#claim-sighint').style.display = SIG ? 'none' : '';
     $('#claim-sigmsg').textContent = SIG ? '서명 들어갔습니다' : '';
     var h2 = $('#claim-sighint2'), m2 = $('#claim-sigmsg2');
-    if (h2) h2.style.display = SIG2 ? 'none' : '';
-    if (m2) m2.textContent = SIG2 ? '서명 들어갔습니다' : '';
+    if (h2) h2.style.display = (!same && !SIG2) ? '' : 'none';
+    if (m2) m2.textContent = same ? '피보험자 서명 자동 적용' : (SIG2 ? '서명 들어갔습니다' : '');
     /* 숨어 있다가 방금 펼쳐진 패드는 폭을 다시 재야 그릴 수 있습니다 */
     pads.forEach(function (p) { p.resize(); });
   }
@@ -934,6 +971,22 @@
     $('#claim-sigclear').addEventListener('click', function () { if (pads[0]) pads[0].clear(); });
     var sc2 = $('#claim-sigclear2');
     if (sc2) sc2.addEventListener('click', function () { if (pads[1]) pads[1].clear(); });
+
+    /* ‘피보험자와 같음’ 체크 — 풀면 피보험자 값을 수익자 칸에 채워 바로 고칠 수 있게 */
+    var sameChk = $('#cl-csame2');
+    if (sameChk) {
+      sameChk.addEventListener('change', function () {
+        S.claimant_same = sameChk.checked;
+        put('claimant_same', S.claimant_same);
+        if (!S.claimant_same) {
+          if (!String(S.claimant || '').trim()) { S.claimant = S.name || ''; put('claimant', S.claimant); }
+          if (!String(S.claimant_rrn || '').trim()) { S.claimant_rrn = S.rrn || ''; put('claimant_rrn', S.claimant_rrn); }
+          if (!String(S.claimant_phone || '').trim()) { S.claimant_phone = S.phone || ''; put('claimant_phone', S.claimant_phone); }
+        }
+        render();
+        pads.forEach(function (p) { p.resize(); });
+      });
+    }
 
     $('#claim-reset').addEventListener('click', function () {
       if (window.matchMedia('(max-width: 999px)').matches) {

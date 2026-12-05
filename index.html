@@ -16,8 +16,8 @@
 <meta property="og:description" content="15개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄를 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
 <meta property="og:url" content="https://plannerday.github.io/">
 <meta property="og:locale" content="ko_KR">
-<link rel="stylesheet" href="css/style.css?v=20261206c">
-<link rel="stylesheet" href="css/claim.css?v=20261206c">
+<link rel="stylesheet" href="css/style.css?v=20261206d">
+<link rel="stylesheet" href="css/claim.css?v=20261206d">
 </head>
 <body>
 <header class="topbar">
@@ -76,7 +76,7 @@
       </section>
 
       <section class="card">
-        <h2><span class="n">2</span>피보험자 · 계약자</h2>
+        <h2><span class="n">2</span>피보험자</h2>
         <div class="row2">
           <div class="f">
             <label class="lb" for="cl-name">피보험자 성명</label>
@@ -118,8 +118,31 @@
         </div>
       </section>
 
+      <section class="card" id="claim-benefCard">
+        <h2><span class="n">3</span>수익자(청구자)<span class="tag" id="claim-benefTag">피보험자와 같음</span></h2>
+        <label class="chk" for="cl-csame2" style="margin-bottom:9px">
+          <input type="checkbox" id="cl-csame2" data-k="claimant_same">
+          <span>피보험자와 같음 <span class="m">— 보험금 받는 사람이 본인이면 체크</span></span>
+        </label>
+        <div class="f">
+          <label class="lb" for="cl-claimant">수익자(청구자) 성명</label>
+          <input id="cl-claimant" type="text" data-k="claimant" placeholder="피보험자와 다를 때 성명" autocomplete="off">
+        </div>
+        <div class="row2">
+          <div class="f">
+            <label class="lb" for="cl-cla_rrn">수익자 주민번호</label>
+            <input id="cl-cla_rrn" type="text" inputmode="numeric" data-k="claimant_rrn" data-fmt="rrn" placeholder="000000-0000000" autocomplete="off">
+          </div>
+          <div class="f">
+            <label class="lb" for="cl-cla_phone">수익자 연락처</label>
+            <input id="cl-cla_phone" type="tel" inputmode="tel" data-k="claimant_phone" data-fmt="phone" placeholder="010-0000-0000" autocomplete="off">
+          </div>
+        </div>
+        <p class="hint" id="claim-benefNote"></p>
+      </section>
+
       <section class="card">
-        <h2><span class="n">3</span>사고 · 청구 내용</h2>
+        <h2><span class="n">4</span>사고 · 청구 내용</h2>
         <div class="f">
           <label class="lb">사고 구분</label>
           <div class="pills" data-radio data-k="claim_type">
@@ -193,7 +216,7 @@
       </section>
 
       <section class="card">
-        <h2><span class="n">4</span>보험금 수령 계좌</h2>
+        <h2><span class="n">5</span>보험금 수령 계좌</h2>
         <div class="row3">
           <div class="f">
             <label class="lb" for="cl-bank">은행</label>
@@ -215,28 +238,11 @@
       </section>
 
       <section class="card">
-        <h2><span class="n">5</span>작성 · 동의 · 서명</h2>
+        <h2><span class="n">6</span>작성 · 동의 · 서명</h2>
         <div class="row2">
           <div class="f">
             <label class="lb" for="cl-sign_date">작성일 · 동의일</label>
             <input id="cl-sign_date" type="date" data-k="sign_date">
-          </div>
-        </div>
-        <div class="f">
-          <label class="lb" for="cl-claimant">수익자(청구자) 성명</label>
-          <input id="cl-claimant" type="text" data-k="claimant" placeholder="피보험자와 같으면 비워두세요" autocomplete="off">
-        </div>
-        <div class="subbox" id="claim-claBox" hidden>
-          <div class="subhead">수익자가 피보험자와 다를 때 <span class="m">아래를 적으면 서식의 수익자 칸에 함께 찍힙니다</span></div>
-          <div class="row2">
-            <div class="f">
-              <label class="lb" for="cl-cla_rrn">수익자 주민번호</label>
-              <input id="cl-cla_rrn" type="text" inputmode="numeric" data-k="claimant_rrn" data-fmt="rrn" placeholder="000000-0000000" autocomplete="off">
-            </div>
-            <div class="f">
-              <label class="lb" for="cl-cla_phone">수익자 연락처</label>
-              <input id="cl-cla_phone" type="tel" inputmode="tel" data-k="claimant_phone" data-fmt="phone" placeholder="010-0000-0000" autocomplete="off">
-            </div>
           </div>
         </div>
         <div class="subbox" id="claim-idBox" hidden>
@@ -290,24 +296,28 @@
             <span class="hint" style="margin:0;" id="claim-sighintNote">청구서 작성란과 동의서 서명란에 함께 찍힙니다.</span>
           </div>
         </div>
-        <div class="sigblock" id="claim-sig2box" hidden>
+        <div class="sigblock" id="claim-sig2box">
           <div class="sighead">
-            <label class="lb" style="margin:0;">수익자(청구자) 서명</label>
+            <label class="lb" style="margin:0;" id="claim-sig2Label">수익자(청구자) 서명</label>
             <span class="sigmsg" id="claim-sigmsg2"></span>
           </div>
-          <div class="sigwrap">
+          <div class="sigwrap" id="claim-sigwrap2">
             <canvas id="claim-sigpad2" aria-label="수익자 서명 입력"></canvas>
             <div class="sighint" id="claim-sighint2">손가락이나 마우스로 서명해 주세요</div>
+            <div class="sigauto" id="claim-sigauto2" hidden>
+              <span class="ico">✓</span>
+              <span>피보험자 서명이 그대로 들어갑니다<br><small>다른 사람이면 위 ‘피보험자와 같음’ 체크를 풀어 주세요</small></span>
+            </div>
           </div>
-          <div class="sigrow">
+          <div class="sigrow" id="claim-sigrow2">
             <button type="button" class="btn-mini" id="claim-sigclear2">서명 지우기</button>
-            <span class="hint" style="margin:0;">수익자·대리인 서명란에 찍힙니다.</span>
+            <span class="hint" style="margin:0;" id="claim-sig2Note">수익자·대리인 서명란에 찍힙니다.</span>
           </div>
         </div>
       </section>
 
       <section class="card">
-        <h2><span class="n">6</span>최근 고객<span class="tag" id="claim-recTag"></span></h2>
+        <h2><span class="n">7</span>최근 고객<span class="tag" id="claim-recTag"></span></h2>
         <ul class="recents" id="claim-recents"></ul>
         <p class="hint">‘바로 인쇄’를 누르면 그 고객이 여기에 저장됩니다. 이름을 누르면 다시 불러옵니다.</p>
       </section>
@@ -375,9 +385,9 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261206c"></script>
-<script src="js/claim-forms.js?v=20261206c"></script>
-<script src="js/claim-engine.js?v=20261206c"></script>
-<script src="js/app.js?v=20261206c"></script>
+<script src="js/insurers.js?v=20261206d"></script>
+<script src="js/claim-forms.js?v=20261206d"></script>
+<script src="js/claim-engine.js?v=20261206d"></script>
+<script src="js/app.js?v=20261206d"></script>
 </body>
 </html>

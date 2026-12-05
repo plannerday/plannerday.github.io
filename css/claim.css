@@ -127,6 +127,23 @@
   font-size:12px; color:#9aa3af; pointer-events:none;
 }
 #view-claim .sigrow{display:flex; align-items:center; gap:8px; margin-top:8px}
+/* 피보험자와 같음 — 자동으로 채워진 칸 */
+#view-claim input.auto{
+  background:#f2f7ff; border-color:#d7e3f5; color:#3b4a61; font-weight:600;
+}
+#view-claim .card .tag.on{background:var(--cl-accent-soft); color:var(--cl-accent-d); border-color:#f3d9a4}
+#view-claim .sigblock.auto #claim-sigpad2{opacity:.25; pointer-events:none}
+#view-claim .sigauto{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:9px;
+  text-align:left; font-size:12.5px; line-height:1.45; font-weight:700; color:var(--cl-accent-d);
+  background:rgba(255,250,240,.86); border-radius:10px;
+}
+#view-claim .sigauto .ico{
+  flex:none; width:24px; height:24px; border-radius:50%; background:var(--cl-accent);
+  color:#fff; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center;
+}
+#view-claim .sigauto small{font-weight:500; color:var(--cl-muted); font-size:11px}
+#view-claim .sigblock.auto #claim-sigclear2{display:none}
 #view-claim .btn-mini{
   border:1px solid var(--cl-line); background:var(--cl-field); color:var(--cl-text); font:inherit; font-size:12px;
   font-weight:600; padding:6px 10px; border-radius:8px; cursor:pointer; white-space:nowrap; flex:none;
