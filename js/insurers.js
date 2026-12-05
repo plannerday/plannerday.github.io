@@ -199,6 +199,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.samsunglife.com"
  },
  {
+  "id": "hanhwalife",
+  "name": "한화생명",
+  "short": "한화생명",
+  "group": "생명보험",
+  "fax": "고객센터 확인 후 안내",
+  "tel": "1588-6363",
+  "incall": "-",
+  "help": "1522-6379",
+  "portal": "https://hmp.hanwhalife.com/online/ga",
+  "terms": "https://www.hanwhalife.com",
+  "claim": "https://www.hanwhalife.com",
+  "home": "https://www.hanwhalife.com"
+ },
+ {
   "id": "kyobo",
   "name": "교보생명",
   "short": "교보생명",
