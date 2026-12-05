@@ -86,6 +86,7 @@
   function fieldVal(k) {
     switch (k) {
       case 'insured_name': return S.name;
+      case 'agent_name': return S.agent_name;
       case 'addr': return S.addr;
       case 'holder_rrn':
         return String(S.hrrn || '').replace(/\D/g, '') || S.rrn;
@@ -131,6 +132,10 @@
         if (ad) kr.push(parseInt(ad, 10) + '일');
         return kr.join(' ');
       case 'accident_place': return S.place;
+      case 'place_desc':
+        /* 사고장소와 경위를 한 칸에 같이 적는 서식(삼성생명) — '장소 / 경위' */
+        var pp = String(S.place || '').trim(), dd = String(S.desc || '').trim();
+        return [pp, dd].filter(function (v) { return v; }).join(' / ');
       case 'accident_desc': return S.desc;
       case 'hospital': return S.hospital;
       case 'diagnosis': return S.diagnosis;
@@ -157,6 +162,11 @@
       var v = c[k];
       if (k === 'claim' && S.claim_type !== v) return false;
       if (k === 'cv' && S.coverages.indexOf(v) < 0) return false;
+      /* cvAny: 담보 목록 중 하나라도 / cvNone: 담보 목록 중 아무것도 (삼성생명 실손입원·실손통원 구분) */
+      if (k === 'cvAny' && !(v || []).some(function (x) { return S.coverages.indexOf(x) >= 0; })) return false;
+      if (k === 'cvNone' && (v || []).some(function (x) { return S.coverages.indexOf(x) >= 0; })) return false;
+      /* claimantDiff: 보험금 수익자가 피보험자와 다른 사람일 때만 (동의서 수익자 칸·서명란) */
+      if (k === 'claimantDiff' && (!!(S.claimant && S.claimant !== S.name)) !== !!v) return false;
       if (k === 'med' && !!S.med !== !!v) return false;
       if (k === 'additional' && !!S.additional !== !!v) return false;
       if (k === 'other_ins' && !!S.other_ins !== !!v) return false;
