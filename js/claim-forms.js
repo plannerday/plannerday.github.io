@@ -9264,7 +9264,7 @@ window.CLAIM_FORMS = [
    {
     "t": "date",
     "part": "m",
-    "x": 303,
+    "x": 304.8,
     "y": 170.3,
     "sz": 9.5,
     "w": 10
@@ -9272,7 +9272,7 @@ window.CLAIM_FORMS = [
    {
     "t": "date",
     "part": "d",
-    "x": 324,
+    "x": 325.8,
     "y": 170.3,
     "sz": 9.5,
     "w": 10
