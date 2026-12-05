@@ -7485,6 +7485,8 @@ window.CLAIM_FORMS = [
  "title": "삼성생명 보험금 청구서",
  "consentReq": "(2·3·4·5·6쪽 · 18개)",
  "consentOpt": null,
+ "idcard": true,
+ "idcardNote": "주민등록증은 발급일자, 운전면허증은 면허번호를 적습니다",
  "recentsKey": "sl.recents",
  "pages": [
   {
@@ -7781,6 +7783,17 @@ window.CLAIM_FORMS = [
     }
    },
    {
+    "t": "txt",
+    "k": "claimant_phone",
+    "x": 378,
+    "y": 342.6,
+    "sz": 9.5,
+    "w": 88,
+    "if": {
+     "claimantDiff": true
+    }
+   },
+   {
     "t": "chk",
     "x": 526.7,
     "y": 334.2,
@@ -7793,6 +7806,46 @@ window.CLAIM_FORMS = [
     "y": 376.6,
     "sz": 8.8,
     "w": 206
+   },
+   {
+    "t": "txt",
+    "k": "id_issue_y",
+    "x": 230,
+    "y": 402.1,
+    "sz": 9,
+    "w": 26
+   },
+   {
+    "t": "txt",
+    "k": "id_issue_m",
+    "x": 274,
+    "y": 402.1,
+    "sz": 9,
+    "w": 16
+   },
+   {
+    "t": "txt",
+    "k": "id_issue_d",
+    "x": 307,
+    "y": 402.1,
+    "sz": 9,
+    "w": 16
+   },
+   {
+    "t": "txt",
+    "k": "id_license_no",
+    "x": 218,
+    "y": 419.1,
+    "sz": 9,
+    "w": 116
+   },
+   {
+    "t": "txt",
+    "k": "id_license_serial",
+    "x": 437,
+    "y": 419.1,
+    "sz": 9,
+    "w": 118
    },
    {
     "t": "txt",
@@ -7889,7 +7942,8 @@ window.CLAIM_FORMS = [
     "x": 517.5,
     "y": 718.0,
     "w": 44.0,
-    "h": 14.5
+    "h": 14.5,
+    "who": "claimant"
    },
    {
     "t": "txt",
@@ -8096,10 +8150,7 @@ window.CLAIM_FORMS = [
     "x": 174,
     "y": 657.5,
     "w": 42,
-    "h": 17.5,
-    "if": {
-     "claimantDiff": false
-    }
+    "h": 17.5
    },
    {
     "t": "txt",
@@ -8120,7 +8171,8 @@ window.CLAIM_FORMS = [
     "h": 17.5,
     "if": {
      "claimantDiff": true
-    }
+    },
+    "who": "claimant"
    },
    {
     "t": "date",
@@ -8336,10 +8388,7 @@ window.CLAIM_FORMS = [
     "x": 174,
     "y": 622.8,
     "w": 42,
-    "h": 17.5,
-    "if": {
-     "claimantDiff": false
-    }
+    "h": 17.5
    },
    {
     "t": "txt",
@@ -8360,7 +8409,8 @@ window.CLAIM_FORMS = [
     "h": 17.5,
     "if": {
      "claimantDiff": true
-    }
+    },
+    "who": "claimant"
    },
    {
     "t": "date",

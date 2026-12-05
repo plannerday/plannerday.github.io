@@ -16,8 +16,8 @@
 <meta property="og:description" content="14개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄를 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
 <meta property="og:url" content="https://plannerday.github.io/">
 <meta property="og:locale" content="ko_KR">
-<link rel="stylesheet" href="css/style.css?v=20261206">
-<link rel="stylesheet" href="css/claim.css?v=20261206">
+<link rel="stylesheet" href="css/style.css?v=20261206b">
+<link rel="stylesheet" href="css/claim.css?v=20261206b">
 </head>
 <body>
 <header class="topbar">
@@ -221,9 +221,46 @@
             <label class="lb" for="cl-sign_date">작성일 · 동의일</label>
             <input id="cl-sign_date" type="date" data-k="sign_date">
           </div>
-          <div class="f">
-            <label class="lb" for="cl-claimant">청구자 성명</label>
-            <input id="cl-claimant" type="text" data-k="claimant" placeholder="피보험자와 같으면 비워두세요" autocomplete="off">
+        </div>
+        <div class="f">
+          <label class="lb" for="cl-claimant">수익자(청구자) 성명</label>
+          <input id="cl-claimant" type="text" data-k="claimant" placeholder="피보험자와 같으면 비워두세요" autocomplete="off">
+        </div>
+        <div class="subbox" id="claim-claBox" hidden>
+          <div class="subhead">수익자가 피보험자와 다를 때 <span class="m">아래를 적으면 서식의 수익자 칸에 함께 찍힙니다</span></div>
+          <div class="row2">
+            <div class="f">
+              <label class="lb" for="cl-cla_rrn">수익자 주민번호</label>
+              <input id="cl-cla_rrn" type="text" inputmode="numeric" data-k="claimant_rrn" data-fmt="rrn" placeholder="000000-0000000" autocomplete="off">
+            </div>
+            <div class="f">
+              <label class="lb" for="cl-cla_phone">수익자 연락처</label>
+              <input id="cl-cla_phone" type="tel" inputmode="tel" data-k="claimant_phone" data-fmt="phone" placeholder="010-0000-0000" autocomplete="off">
+            </div>
+          </div>
+        </div>
+        <div class="subbox" id="claim-idBox" hidden>
+          <div class="subhead">신원확인증 <span class="m" id="claim-idNote">주민등록증은 발급일자, 운전면허증은 면허번호를 적습니다</span></div>
+          <div class="pills" data-radio data-k="id_type">
+            <button type="button" data-v="">선택 안 함</button>
+            <button type="button" data-v="주민등록증">주민등록증</button>
+            <button type="button" data-v="운전면허증">운전면허증</button>
+          </div>
+          <div class="f" id="claim-idReg" style="margin-top:9px" hidden>
+            <label class="lb" for="cl-id_date">주민등록증 발급일자</label>
+            <input id="cl-id_date" type="date" data-k="id_issue_date">
+          </div>
+          <div id="claim-idLic" style="margin-top:9px" hidden>
+            <div class="row2">
+              <div class="f">
+                <label class="lb" for="cl-id_no">운전면허번호</label>
+                <input id="cl-id_no" type="text" inputmode="numeric" data-k="id_license_no" data-fmt="license" placeholder="11-22-333333-44" autocomplete="off">
+              </div>
+              <div class="f">
+                <label class="lb" for="cl-id_serial">일련번호 <span style="font-weight:500">(선택)</span></label>
+                <input id="cl-id_serial" type="text" inputmode="numeric" data-k="id_license_serial" placeholder="00-00-000000-00" autocomplete="off">
+              </div>
+            </div>
           </div>
         </div>
         <div class="f">
@@ -239,17 +276,33 @@
           </label>
         </div>
         <div class="sep"></div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <label class="lb" style="margin:0;">서명</label>
-          <span id="claim-sigmsg" style="font-size:11px;color:var(--cl-muted);margin-left:auto;"></span>
+        <div class="sigblock">
+          <div class="sighead">
+            <label class="lb" style="margin:0;" id="claim-sigLabel">피보험자(청구인) 서명</label>
+            <span class="sigmsg" id="claim-sigmsg"></span>
+          </div>
+          <div class="sigwrap">
+            <canvas id="claim-sigpad" aria-label="피보험자 서명 입력"></canvas>
+            <div class="sighint" id="claim-sighint">손가락이나 마우스로 서명해 주세요</div>
+          </div>
+          <div class="sigrow">
+            <button type="button" class="btn-mini" id="claim-sigclear">서명 지우기</button>
+            <span class="hint" style="margin:0;" id="claim-sighintNote">청구서 작성란과 동의서 서명란에 함께 찍힙니다.</span>
+          </div>
         </div>
-        <div class="sigwrap">
-          <canvas id="claim-sigpad" aria-label="서명 입력"></canvas>
-          <div class="sighint" id="claim-sighint">손가락이나 마우스로 서명해 주세요</div>
-        </div>
-        <div class="sigrow">
-          <button type="button" class="btn-mini" id="claim-sigclear">서명 지우기</button>
-          <span class="hint" style="margin:0;">청구서 작성란과 동의서 서명란에 함께 찍힙니다.</span>
+        <div class="sigblock" id="claim-sig2box" hidden>
+          <div class="sighead">
+            <label class="lb" style="margin:0;">수익자(청구자) 서명</label>
+            <span class="sigmsg" id="claim-sigmsg2"></span>
+          </div>
+          <div class="sigwrap">
+            <canvas id="claim-sigpad2" aria-label="수익자 서명 입력"></canvas>
+            <div class="sighint" id="claim-sighint2">손가락이나 마우스로 서명해 주세요</div>
+          </div>
+          <div class="sigrow">
+            <button type="button" class="btn-mini" id="claim-sigclear2">서명 지우기</button>
+            <span class="hint" style="margin:0;">수익자·대리인 서명란에 찍힙니다.</span>
+          </div>
         </div>
       </section>
 
@@ -322,9 +375,9 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261206"></script>
-<script src="js/claim-forms.js?v=20261206"></script>
-<script src="js/claim-engine.js?v=20261206"></script>
-<script src="js/app.js?v=20261206"></script>
+<script src="js/insurers.js?v=20261206b"></script>
+<script src="js/claim-forms.js?v=20261206b"></script>
+<script src="js/claim-engine.js?v=20261206b"></script>
+<script src="js/app.js?v=20261206b"></script>
 </body>
 </html>

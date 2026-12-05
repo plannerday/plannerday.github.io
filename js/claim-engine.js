@@ -40,7 +40,8 @@
     coverages: ['실손', '입원', '진단'],
     med: false,
     bank: '', account: '', holder: '', hrrn: '',
-    sign_date: today(), claimant: '',
+    sign_date: today(), claimant: '', claimant_rrn: '', claimant_phone: '',
+    id_type: '', id_issue_date: '', id_license_no: '', id_license_serial: '',
     consent_req: true, consent_opt: true
   };
   var S = {};
@@ -64,8 +65,17 @@
     } catch (e) {}
   }
 
-  var SIG = null;
-  try { SIG = localStorage.getItem('claim_signature') || null; } catch (e) { SIG = null; }
+  var SIG = null, SIG2 = null;
+  try {
+    SIG = localStorage.getItem('claim_signature') || null;
+    SIG2 = localStorage.getItem('claim_signature2') || null;
+  } catch (e) { SIG = null; SIG2 = null; }
+
+  /* 수익자(청구자)가 피보험자와 다른 사람인가 — 다를 때만 수익자 칸·서명이 따로 필요합니다 */
+  function isDiff() {
+    var c = String(S.claimant || '').trim();
+    return !!c && c !== String(S.name || '').trim();
+  }
 
   /* ---------- 값 계산 ---------- */
   /* 치료병원 한 칸에 "OO병원 정형외과"처럼 같이 적은 경우 → 병원명 / 진료과로 나눠 찍기
@@ -116,8 +126,23 @@
       case 'contractor_name': return S.contractor_same ? S.name : S.cname;
       case 'contractor_rrn': return S.contractor_same ? S.rrn : S.crrn;
       case 'claimant_rrn':
-        /* 보험금 수익자(청구권자)가 피보험자와 같을 때만 그 주민번호를 찍습니다 (AIG 서식) */
-        return (!S.claimant || S.claimant === S.name) ? S.rrn : '';
+        /* 수익자(청구권자) 주민번호 — 다를 때는 수익자 칸 값을, 본인 청구면 피보험자 주민번호를 찍습니다 */
+        return isDiff() ? (S.claimant_rrn || '') : S.rrn;
+      case 'claimant_phone':
+        return isDiff() ? (S.claimant_phone || '') : S.phone;
+      case 'id_license_no':
+        return S.id_type === '운전면허증' ? S.id_license_no : '';
+      case 'id_license_serial':
+        return S.id_type === '운전면허증' ? S.id_license_serial : '';
+      case 'id_issue_y':
+      case 'id_issue_m':
+      case 'id_issue_d':
+        /* 신원확인증(주민등록증) 발급일자 — '2020 년 5 월 12 일' 처럼 앞 0 없이 */
+        if (S.id_type !== '주민등록증') return '';
+        var idp = String(S.id_issue_date || '').split('-');
+        var idi = k === 'id_issue_y' ? 0 : (k === 'id_issue_m' ? 1 : 2);
+        var idv = (idp[idi] || '').replace(/^0+(?=\d)/, '');
+        return idv;
       case 'claimant': return S.claimant || S.name;
       case 'acc_y': return S.acc_y;
       case 'acc_m': return S.acc_m;
@@ -166,7 +191,7 @@
       if (k === 'cvAny' && !(v || []).some(function (x) { return S.coverages.indexOf(x) >= 0; })) return false;
       if (k === 'cvNone' && (v || []).some(function (x) { return S.coverages.indexOf(x) >= 0; })) return false;
       /* claimantDiff: 보험금 수익자가 피보험자와 다른 사람일 때만 (동의서 수익자 칸·서명란) */
-      if (k === 'claimantDiff' && (!!(S.claimant && S.claimant !== S.name)) !== !!v) return false;
+      if (k === 'claimantDiff' && isDiff() !== !!v) return false;
       if (k === 'med' && !!S.med !== !!v) return false;
       if (k === 'additional' && !!S.additional !== !!v) return false;
       if (k === 'other_ins' && !!S.other_ins !== !!v) return false;
@@ -412,9 +437,11 @@
         continue;
       }
       if (r.kind === 'sig') {
-        if (ok && SIG) {
-          r.el.setAttribute('href', SIG);
-          r.el.setAttributeNS(XLINK, 'xlink:href', SIG);
+        /* who:'claimant' = 수익자(대리인) 서명란 → 수익자 서명. 본인 청구면 피보험자 서명을 그대로 씁니다 */
+        var sigImg = (op.who === 'claimant' && isDiff()) ? SIG2 : SIG;
+        if (ok && sigImg) {
+          r.el.setAttribute('href', sigImg);
+          r.el.setAttributeNS(XLINK, 'xlink:href', sigImg);
           r.el.style.display = '';
         } else {
           r.el.style.display = 'none';
@@ -427,7 +454,8 @@
         continue;
       }
       if (r.kind === 'date') {
-        var parts = (S.sign_date || '').split('-');
+        var dstr = op.src === 'id_issue' ? (S.id_type === '주민등록증' ? (S.id_issue_date || '') : '') : (S.sign_date || '');
+        var parts = dstr.split('-');
         var idx = op.part === 'y' ? 0 : (op.part === 'm' ? 1 : 2);
         var v = parts[idx] || '';
         if (op.yy && v.length > 2) v = v.slice(-2);
@@ -476,8 +504,41 @@
     var cbox = $('#claim-cbox');
     if (cbox) cbox.style.display = S.contractor_same ? 'none' : '';
     $('#claim-agentTag').textContent = (S.agent_name || S.agent_phone) ? '저장됨' : '';
+
+    /* 수익자가 피보험자와 다를 때만: 수익자 추가 칸 + 서명 패드 2개 */
+    var diff = isDiff();
+    var claBox = $('#claim-claBox');
+    if (claBox) claBox.hidden = !diff;
+    var sig2box = $('#claim-sig2box');
+    if (sig2box) sig2box.hidden = !diff;
+    var sigLab = $('#claim-sigLabel');
+    if (sigLab) sigLab.textContent = diff ? '피보험자 서명' : '피보험자(청구인) 서명';
+    var sigNote = $('#claim-sighintNote');
+    if (sigNote) sigNote.textContent = diff
+      ? '청구서 작성란과 동의서 피보험자 서명란에 찍힙니다.'
+      : '청구서 작성란과 동의서 서명란에 함께 찍힙니다.';
+
+    /* 신원확인증 — 이 칸을 쓰는 서식(삼성생명)에서만 보입니다 */
+    var idBox = $('#claim-idBox');
+    if (idBox) {
+      var useId = !!(FORM && FORM.idcard);
+      idBox.hidden = !useId;
+      if (useId) {
+        var reg = $('#claim-idReg'), lic = $('#claim-idLic');
+        if (reg) reg.hidden = S.id_type !== '주민등록증';
+        if (lic) lic.hidden = S.id_type !== '운전면허증';
+        var note = $('#claim-idNote');
+        if (note) note.textContent = FORM.idcardNote || '주민등록증은 발급일자, 운전면허증은 면허번호를 적습니다';
+      }
+    }
+
     $('#claim-sighint').style.display = SIG ? 'none' : '';
     $('#claim-sigmsg').textContent = SIG ? '서명 들어갔습니다' : '';
+    var h2 = $('#claim-sighint2'), m2 = $('#claim-sigmsg2');
+    if (h2) h2.style.display = SIG2 ? 'none' : '';
+    if (m2) m2.textContent = SIG2 ? '서명 들어갔습니다' : '';
+    /* 숨어 있다가 방금 펼쳐진 패드는 폭을 다시 재야 그릴 수 있습니다 */
+    pads.forEach(function (p) { p.resize(); });
   }
 
   /* ---------- 입력 포맷 ---------- */
@@ -495,6 +556,16 @@
       else el.value = p;
     } else if (f === 'account') {
       el.value = v.replace(/[^\d-]/g, '');
+    } else if (f === 'license') {
+      /* 운전면허번호 11-22-333333-44 */
+      var dl = v.replace(/\D/g, '').slice(0, 12);
+      var lim = [2, 4, 10, 12], out = [], prev = 0;
+      for (var li = 0; li < lim.length; li++) {
+        if (dl.length <= prev) break;
+        out.push(dl.slice(prev, lim[li]));
+        prev = lim[li];
+      }
+      el.value = out.join('-');
     } else if (f === 'digits2') {
       el.value = v.replace(/\D/g, '').slice(0, 2);
     } else if (f === 'digits4') {
@@ -502,78 +573,14 @@
     }
   }
 
-  /* ---------- 서명 패드 ---------- */
-  var pad = { c: null, ctx: null, dpr: 1, w: 0, h: 0, drawing: false, last: null };
+  /* ---------- 서명 패드 (피보험자 / 수익자 2개) ---------- */
+  var pads = [];
 
-  function padSetup() {
-    pad.c = $('#claim-sigpad');
-    pad.ctx = pad.c.getContext('2d');
-    padResize();
-    window.addEventListener('resize', padResize);
-  }
-  function padResize() {
-    var c = pad.c, r = c.getBoundingClientRect();
-    if (!r.width) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = Math.round(r.width), h = Math.round(r.height);
-    if (w === pad.w && h === pad.h && pad.ctx) return;
-    pad.w = w; pad.h = h; pad.dpr = dpr;
-    c.width = w * dpr; c.height = h * dpr;
-    pad.ctx = c.getContext('2d');
-    pad.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    pad.ctx.lineWidth = 2.1;
-    pad.ctx.lineCap = 'round';
-    pad.ctx.lineJoin = 'round';
-    pad.ctx.strokeStyle = '#101828';
-    if (SIG) padDrawSig(SIG);
-  }
-  function padDrawSig(dataUrl) {
-    var img = new Image();
-    img.onload = function () {
-      pad.ctx.clearRect(0, 0, pad.w, pad.h);
-      var iw = img.width, ih = img.height;
-      if (!iw || !ih) return;
-      var sc = Math.min(pad.w * 0.92 / iw, pad.h * 0.88 / ih);
-      var dw = iw * sc, dh = ih * sc;
-      pad.ctx.drawImage(img, (pad.w - dw) / 2, (pad.h - dh) / 2, dw, dh);
-    };
-    img.src = dataUrl;
-  }
-  function padPos(e) {
-    var r = pad.c.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  }
-  function padStart(e) {
-    e.preventDefault();
-    pad.drawing = true;
-    pad.last = padPos(e);
-    try { pad.c.setPointerCapture(e.pointerId); } catch (err) {}
-    pad.ctx.beginPath();
-    pad.ctx.moveTo(pad.last.x, pad.last.y);
-    pad.ctx.lineTo(pad.last.x + 0.1, pad.last.y + 0.1);
-    pad.ctx.stroke();
-  }
-  function padMove(e) {
-    if (!pad.drawing) return;
-    e.preventDefault();
-    var p = padPos(e);
-    pad.ctx.beginPath();
-    pad.ctx.moveTo(pad.last.x, pad.last.y);
-    pad.ctx.lineTo(p.x, p.y);
-    pad.ctx.stroke();
-    pad.last = p;
-  }
-  function padEnd(e) {
-    if (!pad.drawing) return;
-    pad.drawing = false;
-    try { pad.c.releasePointerCapture(e.pointerId); } catch (err) {}
-    commitSig();
-  }
-  function trimmedSig() {
-    var c = pad.c, w = c.width, h = c.height;
+  function trimmedSig(p) {
+    var c = p.c, w = c.width, h = c.height;
     if (!w || !h) return null;
     var data;
-    try { data = pad.ctx.getImageData(0, 0, w, h).data; } catch (e) { return null; }
+    try { data = p.ctx.getImageData(0, 0, w, h).data; } catch (e) { return null; }
     var minX = w, minY = h, maxX = -1, maxY = -1;
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
@@ -594,18 +601,120 @@
     out.getContext('2d').drawImage(c, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
     return out.toDataURL('image/png');
   }
-  function commitSig() {
-    var d = trimmedSig();
-    if (!d) return;
-    SIG = d;
-    try { localStorage.setItem('claim_signature', d); } catch (e) {}
-    render();
+
+  function makePad(canvasId, hintId, msgId, getSig, setSig) {
+    var c = document.getElementById(canvasId);
+    if (!c) return null;
+    var p = {
+      c: c, ctx: null, dpr: 1, w: 0, h: 0, drawing: false, last: null,
+      hint: document.getElementById(hintId), msg: document.getElementById(msgId),
+      get: getSig, set: setSig
+    };
+
+    p.resize = function () {
+      var r = p.c.getBoundingClientRect();
+      if (!r.width) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.round(r.width), h = Math.round(r.height);
+      if (w === p.w && h === p.h && p.ctx) return;
+      p.w = w; p.h = h; p.dpr = dpr;
+      p.c.width = w * dpr; p.c.height = h * dpr;
+      p.ctx = p.c.getContext('2d');
+      p.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      p.ctx.lineWidth = 2.1;
+      p.ctx.lineCap = 'round';
+      p.ctx.lineJoin = 'round';
+      p.ctx.strokeStyle = '#101828';
+      var s = p.get();
+      if (s) p.draw(s);
+    };
+    p.draw = function (dataUrl) {
+      var img = new Image();
+      img.onload = function () {
+        if (!p.ctx) return;
+        p.ctx.clearRect(0, 0, p.w, p.h);
+        var iw = img.width, ih = img.height;
+        if (!iw || !ih) return;
+        var sc = Math.min(p.w * 0.92 / iw, p.h * 0.88 / ih);
+        var dw = iw * sc, dh = ih * sc;
+        p.ctx.drawImage(img, (p.w - dw) / 2, (p.h - dh) / 2, dw, dh);
+      };
+      img.src = dataUrl;
+    };
+    p.pos = function (e) {
+      var r = p.c.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    p.start = function (e) {
+      if (!p.ctx) p.resize();
+      if (!p.ctx) return;
+      e.preventDefault();
+      p.drawing = true;
+      p.last = p.pos(e);
+      try { p.c.setPointerCapture(e.pointerId); } catch (err) {}
+      p.ctx.beginPath();
+      p.ctx.moveTo(p.last.x, p.last.y);
+      p.ctx.lineTo(p.last.x + 0.1, p.last.y + 0.1);
+      p.ctx.stroke();
+    };
+    p.move = function (e) {
+      if (!p.drawing || !p.ctx) return;
+      e.preventDefault();
+      var q = p.pos(e);
+      p.ctx.beginPath();
+      p.ctx.moveTo(p.last.x, p.last.y);
+      p.ctx.lineTo(q.x, q.y);
+      p.ctx.stroke();
+      p.last = q;
+    };
+    p.end = function (e) {
+      if (!p.drawing) return;
+      p.drawing = false;
+      try { p.c.releasePointerCapture(e.pointerId); } catch (err) {}
+      var d = trimmedSig(p);
+      if (!d) return;
+      p.set(d);
+      render();
+    };
+    p.clear = function () {
+      p.set(null);
+      if (p.ctx) p.ctx.clearRect(0, 0, p.w, p.h);
+      render();
+    };
+    /* 저장된 서명을 패드에 다시 그립니다(최근 고객 불러오기 등) */
+    p.redraw = function () {
+      if (!p.ctx) p.resize();
+      if (!p.ctx) return;
+      p.ctx.clearRect(0, 0, p.w, p.h);
+      var s = p.get();
+      if (s) p.draw(s);
+    };
+
+    p.c.addEventListener('pointerdown', p.start);
+    p.c.addEventListener('pointermove', p.move);
+    p.c.addEventListener('pointerup', p.end);
+    p.c.addEventListener('pointercancel', p.end);
+    p.c.addEventListener('pointerleave', function (e) { if (p.drawing && e.buttons === 0) p.end(e); });
+
+    pads.push(p);
+    p.resize();
+    return p;
   }
-  function clearSig() {
-    SIG = null;
-    try { localStorage.removeItem('claim_signature'); } catch (e) {}
-    if (pad.ctx) pad.ctx.clearRect(0, 0, pad.w, pad.h);
-    render();
+
+  function padSetup() {
+    makePad('claim-sigpad', 'claim-sighint', 'claim-sigmsg',
+      function () { return SIG; },
+      function (v) {
+        SIG = v;
+        try { if (v) localStorage.setItem('claim_signature', v); else localStorage.removeItem('claim_signature'); } catch (e) {}
+      });
+    makePad('claim-sigpad2', 'claim-sighint2', 'claim-sigmsg2',
+      function () { return SIG2; },
+      function (v) {
+        SIG2 = v;
+        try { if (v) localStorage.setItem('claim_signature2', v); else localStorage.removeItem('claim_signature2'); } catch (e) {}
+      });
+    window.addEventListener('resize', function () { pads.forEach(function (p) { p.resize(); }); });
   }
 
   /* ---------- 최근 고객 ---------- */
@@ -614,7 +723,7 @@
   }
   function saveRecent() {
     var list = recents();
-    var entry = { name: S.name || '(이름 없음)', date: today(), at: Date.now(), state: JSON.parse(JSON.stringify(S)), sig: SIG };
+    var entry = { name: S.name || '(이름 없음)', date: today(), at: Date.now(), state: JSON.parse(JSON.stringify(S)), sig: SIG, sig2: SIG2 };
     var idx = -1;
     for (var i = 0; i < list.length; i++) if (list[i].name === entry.name && list[i].date === entry.date) { idx = i; break; }
     if (idx >= 0) list[idx] = entry; else list.unshift(entry);
@@ -663,12 +772,15 @@
     for (var k in DEF) if (Object.prototype.hasOwnProperty.call(st, k)) S[k] = st[k];
     for (var k2 in DEF) put(k2, S[k2]);
     SIG = ent.sig || null;
+    SIG2 = ent.sig2 || null;
     try {
       if (SIG) localStorage.setItem('claim_signature', SIG);
       else localStorage.removeItem('claim_signature');
+      if (SIG2) localStorage.setItem('claim_signature2', SIG2);
+      else localStorage.removeItem('claim_signature2');
     } catch (e) {}
-    if (pad.w) { pad.ctx.clearRect(0, 0, pad.w, pad.h); if (SIG) padDrawSig(SIG); }
     render();
+    pads.forEach(function (p) { p.resize(); p.redraw(); });
     root.setAttribute('data-view', 'form');
     $$('.claim-tabs button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-view') === 'form'); });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -692,7 +804,8 @@
     put('agent_name', S.agent_name);
     put('agent_phone', S.agent_phone);
     SIG = null;
-    if (pad.w) pad.ctx.clearRect(0, 0, pad.w, pad.h);
+    SIG2 = null;
+    pads.forEach(function (p) { if (p.ctx) p.ctx.clearRect(0, 0, p.w, p.h); });
     $('#claim-confirm').classList.remove('show');
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -817,14 +930,10 @@
       });
     });
 
-    var c = $('#claim-sigpad');
-    c.addEventListener('pointerdown', padStart);
-    c.addEventListener('pointermove', padMove);
-    c.addEventListener('pointerup', padEnd);
-    c.addEventListener('pointercancel', padEnd);
-    c.addEventListener('pointerleave', function (e) { if (pad.drawing && e.buttons === 0) padEnd(e); });
-
-    $('#claim-sigclear').addEventListener('click', clearSig);
+    /* 서명 패드 이벤트는 makePad 안에서 이미 묶었습니다 — 여기서는 지우기 버튼만 */
+    $('#claim-sigclear').addEventListener('click', function () { if (pads[0]) pads[0].clear(); });
+    var sc2 = $('#claim-sigclear2');
+    if (sc2) sc2.addEventListener('click', function () { if (pads[1]) pads[1].clear(); });
 
     $('#claim-reset').addEventListener('click', function () {
       if (window.matchMedia('(max-width: 999px)').matches) {
@@ -876,7 +985,6 @@
     padSetup();
     render();
     renderRecents();
-    if (SIG) padDrawSig(SIG);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
