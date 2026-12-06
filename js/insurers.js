@@ -1,5 +1,6 @@
 /* 보험사 연락처·전산 주소 (전산 바로가기 탭)
    · file:// 로 열어도 fetch 없이 동작하도록 JS 상수로 넣었습니다.
+   · group: 손해보험 / 생명보험 / 기타(우체국보험 — 공제조합 성격)
    · 청구서 작성에 쓰는 좌표는 js/claim-forms.js 에 있습니다. */
 window.PORTAL_INSURERS = [
  {
@@ -253,5 +254,19 @@ window.PORTAL_INSURERS = [
   "terms": "https://www.kyobo.com/",
   "claim": "https://www.kyobo.com/",
   "home": "https://www.kyobo.com"
+ },
+ {
+  "id": "epost",
+  "name": "우체국보험",
+  "short": "우체국",
+  "group": "기타",
+  "fax": "지역 지급센터(1599-0100 안내)",
+  "tel": "1599-0100",
+  "incall": "-",
+  "help": "-",
+  "portal": "https://postfc.go.kr/",
+  "terms": "https://www.epostlife.go.kr/ASDSGD0101.do",
+  "claim": "https://m.epostlife.go.kr/PYIMRD0002.do",
+  "home": "https://www.epostlife.go.kr"
  }
 ];

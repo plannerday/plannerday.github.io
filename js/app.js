@@ -37,8 +37,8 @@
     showTab(start === 'claim' ? 'claim' : 'portal');   /* 첫 화면 = 전산 바로가기 */
   }
 
-  /* ---------------- 전산 바로가기 (손해보험 / 생명보험 구분) ---------------- */
-  const GROUPS = ['손해보험', '생명보험'];
+  /* ---------------- 전산 바로가기 (손해보험 / 생명보험 / 기타 구분) ---------------- */
+  const GROUPS = ['손해보험', '생명보험', '기타'];
 
   function buildCard(f, favs) {
     const card = document.createElement('article');

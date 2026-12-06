@@ -864,8 +864,8 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* ---------- 보험사 줄 (손해보험 / 생명보험 두 묶음) ---------- */
-  var INS_GROUPS = ['손해보험', '생명보험'];
+  /* ---------- 보험사 줄 (손해보험 / 생명보험 / 기타 세 묶음) ---------- */
+  var INS_GROUPS = ['손해보험', '생명보험', '기타'];
   function renderInsurers() {
     var box = $('#claim-insPills');
     if (!box) return;
