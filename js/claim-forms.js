@@ -1292,33 +1292,22 @@ window.CLAIM_FORMS = [
      }
     },
     {
-     "t": "wipe",
-     "x": 281,
-     "y": 499.4,
-     "w": 36,
-     "h": 15.6,
-     "if": {
-      "consent": "req"
-     }
-    },
-    {
      "t": "txt",
-     "k": "claimant",
-     "x": 284,
-     "y": 510.2,
+     "k": "insured_name",
+     "x": 320,
+     "y": 510.6,
      "sz": 9.5,
-     "w": 110,
+     "w": 50,
      "if": {
       "consent": "req"
      }
     },
     {
      "t": "sig",
-     "who": "claimant",
      "x": 452.2,
-     "y": 493.4,
-     "w": 77,
-     "h": 26.5,
+     "y": 493.2,
+     "w": 78.2,
+     "h": 27.7,
      "if": {
       "consent": "req"
      }
