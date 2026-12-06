@@ -16,8 +16,8 @@
 <meta property="og:description" content="17개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄를 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
 <meta property="og:url" content="https://plannerday.github.io/">
 <meta property="og:locale" content="ko_KR">
-<link rel="stylesheet" href="css/style.css?v=20261206l">
-<link rel="stylesheet" href="css/claim.css?v=20261206l">
+<link rel="stylesheet" href="css/style.css?v=20261206m">
+<link rel="stylesheet" href="css/claim.css?v=20261206m">
 </head>
 <body>
 <header class="topbar">
@@ -54,10 +54,11 @@
     <div class="claim-form" id="claim-formbox">
 
       <div class="ins-strip">
-        <span class="lb">보험사</span>
-        <div class="ins-pills" id="claim-insPills"></div>
-        <button type="button" class="ins-toggle" id="claim-insSoonBtn" hidden>준비 중</button>
-        <div class="ins-pills ins-soon" id="claim-insSoonList" hidden></div>
+        <div class="ins-groups" id="claim-insPills"></div>
+        <div class="ins-more">
+          <button type="button" class="ins-toggle" id="claim-insSoonBtn" hidden>준비 중</button>
+          <div class="ins-pills ins-soon" id="claim-insSoonList" hidden></div>
+        </div>
       </div>
 
       <section class="card">
@@ -385,9 +386,9 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261206l"></script>
-<script src="js/claim-forms.js?v=20261206l"></script>
-<script src="js/claim-engine.js?v=20261206l"></script>
-<script src="js/app.js?v=20261206l"></script>
+<script src="js/insurers.js?v=20261206m"></script>
+<script src="js/claim-forms.js?v=20261206m"></script>
+<script src="js/claim-engine.js?v=20261206m"></script>
+<script src="js/app.js?v=20261206m"></script>
 </body>
 </html>

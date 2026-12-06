@@ -85,9 +85,18 @@
 #view-claim .hint b{color:var(--cl-text); font-weight:700}
 #view-claim .sep{height:1px; background:var(--cl-line); margin:11px 0}
 
-/* 보험사 선택 줄 */
-#view-claim .ins-strip{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:2px 2px 0}
+/* 보험사 선택 줄 — 손해보험 / 생명보험 두 묶음 */
+#view-claim .ins-strip{display:block; padding:2px 2px 0}
 #view-claim .ins-strip .lb{font-size:11.5px; font-weight:800; color:var(--cl-muted); letter-spacing:-.01em}
+#view-claim .ins-groups{display:flex; flex-direction:column; gap:7px}
+#view-claim .ins-group{display:flex; align-items:flex-start; gap:9px}
+#view-claim .ins-group .ins-glb{
+  flex:0 0 54px; padding-top:6px; white-space:nowrap;
+  font-size:11.5px; font-weight:800; color:var(--cl-muted); letter-spacing:-.01em;
+}
+#view-claim .ins-group[data-group="생명보험"] .ins-glb{color:#0e7490}
+#view-claim .ins-group .ins-pills{flex:1 1 auto; display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+#view-claim .ins-more{display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-left:63px; margin-top:6px}
 #view-claim .ins-strip .ins-pills{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
 #view-claim .ins-strip button{
   border:1px solid var(--cl-line); background:var(--cl-field); color:var(--cl-text);
@@ -100,7 +109,12 @@
   font-size:11.5px; font-weight:600; padding:5px 9px;
 }
 #view-claim .ins-strip button.ins-toggle:hover{background:var(--cl-field)}
-#view-claim .ins-strip .ins-soon{flex:0 0 100%; margin-top:2px}
+#view-claim .ins-strip .ins-soon{flex:0 0 auto; margin-top:0}
+@media (max-width:520px){
+  #view-claim .ins-group{gap:7px}
+  #view-claim .ins-group .ins-glb{flex:0 0 46px; font-size:11px}
+  #view-claim .ins-more{padding-left:53px}
+}
 
 /* 수익자 추가 입력 · 신원확인증 (자동으로 펼쳐지는 칸) */
 #view-claim .subbox{

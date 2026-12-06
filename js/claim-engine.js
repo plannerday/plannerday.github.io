@@ -854,24 +854,38 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* ---------- 보험사 줄 ---------- */
+  /* ---------- 보험사 줄 (손해보험 / 생명보험 두 묶음) ---------- */
+  var INS_GROUPS = ['손해보험', '생명보험'];
   function renderInsurers() {
     var box = $('#claim-insPills');
     if (!box) return;
     box.innerHTML = '';   /* 보험사를 바꿀 때마다 다시 그리므로 기존 버튼을 먼저 지웁니다 */
     var soon = [];
-    FORMS.forEach(function (f) {
-      if (f.ready) {
+    INS_GROUPS.forEach(function (group) {
+      var list = FORMS.filter(function (f) { return f.ready && (f.group || '손해보험') === group; });
+      if (!list.length) return;
+      var row = document.createElement('div');
+      row.className = 'ins-group';
+      row.setAttribute('data-group', group);
+      var lb = document.createElement('span');
+      lb.className = 'ins-glb';
+      lb.textContent = group;
+      var pills = document.createElement('div');
+      pills.className = 'ins-pills';
+      list.forEach(function (f) {
         var b = document.createElement('button');
         b.type = 'button';
         b.textContent = f.name;
+        b.setAttribute('data-id', f.id);
         b.className = (FORM && f.id === FORM.id) ? 'on' : '';
         b.addEventListener('click', function () { selectForm(f.id); });
-        box.appendChild(b);
-      } else {
-        soon.push(f.name);
-      }
+        pills.appendChild(b);
+      });
+      row.appendChild(lb);
+      row.appendChild(pills);
+      box.appendChild(row);
     });
+    FORMS.forEach(function (f) { if (!f.ready) soon.push(f.name); });
     var btn = $('#claim-insSoonBtn'), list = $('#claim-insSoonList');
     if (!btn || !list) return;
     list.innerHTML = '';
