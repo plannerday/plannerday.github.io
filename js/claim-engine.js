@@ -58,6 +58,11 @@
       else S[k] = raw;
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(S.sign_date || '')) S.sign_date = today();
+    /* 입력 버튼 이름은 '후유장해', 서식 조건 이름은 '장해' — 같은 담보라 예전에 저장된 '후유장해'를 '장해'로 맞춥니다 */
+    if (S.coverages.indexOf('후유장해') >= 0) {
+      S.coverages = S.coverages.map(function (v) { return v === '후유장해' ? '장해' : v; });
+      put('coverages', S.coverages);
+    }
   }
   function put(k, v) {
     try {
@@ -194,15 +199,20 @@
     return '';
   }
 
+  /* 담보 선택 여부 — '장해' 조건은 화면의 '후유장해' 선택도 같은 담보로 봅니다 */
+  function covOn(x) {
+    return S.coverages.indexOf(x) >= 0 || (x === '장해' && S.coverages.indexOf('후유장해') >= 0);
+  }
+
   function cond(c) {
     if (!c) return true;
     for (var k in c) {
       var v = c[k];
       if (k === 'claim' && S.claim_type !== v) return false;
-      if (k === 'cv' && S.coverages.indexOf(v) < 0) return false;
+      if (k === 'cv' && !covOn(v)) return false;
       /* cvAny: 담보 목록 중 하나라도 / cvNone: 담보 목록 중 아무것도 (삼성생명 실손입원·실손통원 구분) */
-      if (k === 'cvAny' && !(v || []).some(function (x) { return S.coverages.indexOf(x) >= 0; })) return false;
-      if (k === 'cvNone' && (v || []).some(function (x) { return S.coverages.indexOf(x) >= 0; })) return false;
+      if (k === 'cvAny' && !(v || []).some(covOn)) return false;
+      if (k === 'cvNone' && (v || []).some(covOn)) return false;
       /* claimantDiff: 보험금 수익자가 피보험자와 다른 사람일 때만 (동의서 수익자 칸·서명란) */
       if (k === 'claimantDiff' && isDiff() !== !!v) return false;
       if (k === 'med' && !!S.med !== !!v) return false;
