@@ -1,7 +1,9 @@
 /* 보험사 연락처·전산 주소 (전산 바로가기 탭)
    · file:// 로 열어도 fetch 없이 동작하도록 JS 상수로 넣었습니다.
-   · group: 손해보험 / 생명보험 / 기타(우체국보험 — 공제조합 성격)
-   · 청구서 작성에 쓰는 좌표는 js/claim-forms.js 에 있습니다. */
+   · group: 손해보험 / 생명보험 / 기타(카카오페이손해보험·우체국보험)
+   · 청구서 작성에 쓰는 좌표는 js/claim-forms.js 에 있습니다.
+   · 카카오페이손해보험 — 설계사 전산(영업포털) 주소는 공개 자료에서 확인되지 않아
+     전산 버튼이 공식 홈페이지로 연결됩니다. 청구는 카카오톡 채널·고객센터 접수. */
 window.PORTAL_INSURERS = [
  {
   "id": "samsungfire",
@@ -268,6 +270,20 @@ window.PORTAL_INSURERS = [
   "terms": "https://life.miraeasset.com",
   "claim": "https://life.miraeasset.com/Cmmn/lifePage.do?cp=MNT-CC-012",
   "home": "https://life.miraeasset.com"
+ },
+ {
+  "id": "kakaopay",
+  "name": "카카오페이손해보험",
+  "short": "카카오페이",
+  "group": "기타",
+  "fax": "공식 안내 없음(고객센터 접수)",
+  "tel": "1544-0022",
+  "incall": "1544-0022",
+  "help": "-",
+  "portal": "https://kakaopayinscorp.co.kr",
+  "terms": "https://kakaopayinscorp.co.kr",
+  "claim": "https://kakaopayinscorp.co.kr/customer-center/claim-info",
+  "home": "https://kakaopayinscorp.co.kr"
  },
  {
   "id": "epost",
