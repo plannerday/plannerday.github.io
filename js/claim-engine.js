@@ -46,7 +46,13 @@
   };
   var S = {};
   function sk(k) { return k.indexOf('agent_') === 0 ? 'sf.' + k : 'claim_' + k; }
-  function recentKey() { return (FORM && FORM.recentsKey) || 'sf.recents'; }
+  /* 최근 고객은 보험사를 바꿔도 한 목록을 씁니다.
+     예전에는 보험사마다 다른 키(sf.recents, hd.recents …)에 저장해서
+     새로고침하면 첫 보험사(삼성화재) 목록만 보여 기록이 사라진 것처럼 보였습니다. */
+  var RECENTS_KEY = 'portal.recents';
+  var RECENTS_DONE = 'portal.recents.migrated';
+  var RECENTS_MAX = 30;
+  var LAST_FORM_KEY = 'portal.lastForm';
 
   function loadState() {
     for (var k in DEF) {
@@ -772,18 +778,81 @@
     window.addEventListener('resize', function () { pads.forEach(function (p) { p.resize(); }); });
   }
 
-  /* ---------- 최근 고객 ---------- */
-  function recents() {
-    try { return JSON.parse(localStorage.getItem(recentKey()) || '[]'); } catch (e) { return []; }
+  /* ---------- 최근 고객 (모든 보험사 공통 1개 목록) ---------- */
+  function readRecentList(key) {
+    try {
+      var v = JSON.parse(localStorage.getItem(key) || '[]');
+      return (v && v.length) ? v : [];
+    } catch (e) { return []; }
   }
+  function recents() { return readRecentList(RECENTS_KEY); }
+
+  /* 용량(localStorage) 초과 시 오래된 기록부터 줄여 다시 저장 — 서명 그림이 커서 넘칠 때 대비 */
+  function writeRecents(list) {
+    var arr = list.slice();
+    for (;;) {
+      try { localStorage.setItem(RECENTS_KEY, JSON.stringify(arr)); return arr; }
+      catch (e) { if (!arr.length) return arr; arr.pop(); }
+    }
+  }
+
+  function formOfRecentKey(key) {
+    for (var i = 0; i < FORMS.length; i++) if (FORMS[i].recentsKey === key) return FORMS[i];
+    return null;
+  }
+
+  /* 예전 보험사별 키(sf.recents, hd.recents …)의 기록을 통합 목록으로 한 번만 옮깁니다.
+     옮긴 뒤 통합 목록에서 지운 고객이 다시 살아나지 않도록 1회만 실행합니다. */
+  function migrateRecents() {
+    try { if (localStorage.getItem(RECENTS_DONE) === '1') return; } catch (e) { return; }
+    var keys = [];
+    FORMS.forEach(function (f) {
+      if (f.recentsKey && keys.indexOf(f.recentsKey) < 0) keys.push(f.recentsKey);
+    });
+    try {
+      for (var k in localStorage) {
+        if (typeof k === 'string' && /\.recents$/.test(k) && keys.indexOf(k) < 0) keys.push(k);
+      }
+    } catch (e) {}
+    var list = recents();
+    keys.forEach(function (key) {
+      var f = formOfRecentKey(key);
+      readRecentList(key).forEach(function (ent) {
+        if (!ent || typeof ent !== 'object') return;
+        var dup = list.some(function (x) {
+          return x && String(x.at) === String(ent.at) && x.name === ent.name && (x.date || '') === (ent.date || '');
+        });
+        if (dup) return;
+        if (f) {
+          if (!ent.insurerId) ent.insurerId = f.id;
+          if (!ent.insurerName) ent.insurerName = f.name;
+        }
+        list.push(ent);
+      });
+    });
+    list.sort(function (a, b) { return (Number(b && b.at) || 0) - (Number(a && a.at) || 0); });
+    writeRecents(list.slice(0, RECENTS_MAX));
+    try { localStorage.setItem(RECENTS_DONE, '1'); } catch (e) {}
+  }
+
   function saveRecent() {
     var list = recents();
-    var entry = { name: S.name || '(이름 없음)', date: today(), at: Date.now(), state: JSON.parse(JSON.stringify(S)), sig: SIG, sig2: SIG2 };
+    var entry = {
+      name: S.name || '(이름 없음)', date: today(), at: Date.now(),
+      insurerId: FORM ? FORM.id : '', insurerName: FORM ? FORM.name : '',
+      state: JSON.parse(JSON.stringify(S)), sig: SIG, sig2: SIG2
+    };
+    /* 같은 고객을 여러 보험사로 인쇄할 수 있으므로 이름 + 날짜 + 보험사가 같을 때만 덮어씁니다.
+       (보험사 정보가 없는 예전 기록은 이름 + 날짜가 같으면 갱신) */
     var idx = -1;
-    for (var i = 0; i < list.length; i++) if (list[i].name === entry.name && list[i].date === entry.date) { idx = i; break; }
-    if (idx >= 0) list[idx] = entry; else list.unshift(entry);
-    list = list.slice(0, 15);
-    try { localStorage.setItem(recentKey(), JSON.stringify(list)); } catch (e) {}
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i] || {};
+      if (e.name === entry.name && e.date === entry.date && (!e.insurerId || e.insurerId === entry.insurerId)) { idx = i; break; }
+    }
+    if (idx >= 0) list.splice(idx, 1);
+    list.unshift(entry);
+    list = list.slice(0, RECENTS_MAX);
+    writeRecents(list);
     renderRecents();
   }
   function renderRecents() {
@@ -803,8 +872,14 @@
       b.type = 'button';
       b.className = 'rc-main';
       var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = ent.name;
+      var meta = document.createElement('span'); meta.className = 'meta';
       var dt = document.createElement('span'); dt.className = 'dt'; dt.textContent = ent.date;
-      b.appendChild(nm); b.appendChild(dt);
+      meta.appendChild(dt);
+      if (ent.insurerName) {
+        var ins = document.createElement('span'); ins.className = 'ins'; ins.textContent = ent.insurerName;
+        meta.appendChild(ins);
+      }
+      b.appendChild(nm); b.appendChild(meta);
       b.addEventListener('click', function () { loadRecent(i); });
       var del = document.createElement('button');
       del.type = 'button'; del.className = 'rc-del'; del.textContent = '×';
@@ -813,7 +888,7 @@
         ev.stopPropagation();
         var cur = recents();
         cur.splice(i, 1);
-        try { localStorage.setItem(recentKey(), JSON.stringify(cur)); } catch (e) {}
+        writeRecents(cur);
         renderRecents();
       });
       li.appendChild(b); li.appendChild(del);
@@ -834,6 +909,15 @@
       if (SIG2) localStorage.setItem('claim_signature2', SIG2);
       else localStorage.removeItem('claim_signature2');
     } catch (e) {}
+    /* 입력칸에 커서가 남아 있으면 syncForm이 그 칸을 건너뛰므로 먼저 초점을 뺍니다
+       (고객 이름을 고치다가 바로 최근 고객을 눌렀을 때 예전 이름이 남는 것을 막음) */
+    var ae = document.activeElement;
+    if (ae && ae !== document.body && ae.blur) ae.blur();
+    /* 인쇄했던 보험사 서식으로 함께 열어 줍니다 (입력값·서명은 위에서 이미 이 고객 것으로 바뀐 상태) */
+    if (ent.insurerId && FORM && ent.insurerId !== FORM.id) {
+      var f = FORMS.filter(function (x) { return x.id === ent.insurerId && x.ready; })[0];
+      if (f) selectForm(f.id);
+    }
     render();
     pads.forEach(function (p) { p.resize(); p.redraw(); });
     root.setAttribute('data-view', 'form');
@@ -925,10 +1009,22 @@
     FORM = f;
     PAGES = f.pages;
     OPS = f.ops;
+    try { localStorage.setItem(LAST_FORM_KEY, f.id); } catch (e) {}
     renderInsurers();
     buildPages();
     render();
+    renderRecents();
     updateHead(true);
+  }
+
+  /* 새로고침해도 마지막에 고른 보험사로 돌아옵니다 (처음 방문은 삼성화재 기본) */
+  function restoreLastForm() {
+    var id = null;
+    try { id = localStorage.getItem(LAST_FORM_KEY); } catch (e) { id = null; }
+    if (!id) return;
+    var f = FORMS.filter(function (x) { return x.id === id && x.ready && x.pages && x.ops; })[0];
+    if (!f || f === FORM) return;
+    FORM = f; PAGES = f.pages; OPS = f.ops;
   }
 
   /* userPick: 사용자가 보험사 버튼을 직접 눌렀을 때만 브라우저 탭 제목을 바꿉니다.
@@ -1065,6 +1161,8 @@
       }
       return;
     }
+    restoreLastForm();
+    migrateRecents();
     updateHead();
     renderInsurers();
     loadState();

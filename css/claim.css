@@ -167,12 +167,14 @@
 #view-claim .recents{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
 #view-claim .recents li{display:flex; align-items:center; gap:8px}
 #view-claim .rc-main{
-  flex:1; display:flex; align-items:baseline; gap:8px; text-align:left;
+  flex:1; display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left;
   border:1px solid var(--cl-line); background:var(--cl-field); color:var(--cl-text);
-  font:inherit; padding:8px 10px; border-radius:9px; cursor:pointer; min-width:0;
+  font:inherit; padding:7px 10px; border-radius:9px; cursor:pointer; min-width:0;
 }
-#view-claim .rc-main .nm{font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-#view-claim .rc-main .dt{margin-left:auto; font-size:11px; color:var(--cl-muted); white-space:nowrap}
+#view-claim .rc-main .nm{width:100%; font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#view-claim .rc-main .meta{display:flex; align-items:center; gap:6px; min-width:0; max-width:100%; font-size:11px; color:var(--cl-muted); white-space:nowrap; overflow:hidden}
+#view-claim .rc-main .meta .dt{flex:none}
+#view-claim .rc-main .meta .ins{font-weight:600; color:var(--cl-accent-d); background:var(--cl-accent-soft); border-radius:5px; padding:0 5px; overflow:hidden; text-overflow:ellipsis}
 #view-claim .rc-del{
   flex:none; width:30px; height:34px; border-radius:9px; border:1px solid var(--cl-line); background:var(--cl-field);
   color:var(--cl-muted); font-size:15px; line-height:1; cursor:pointer;
