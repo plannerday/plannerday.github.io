@@ -246,13 +246,13 @@ window.PORTAL_INSURERS = [
   "name": "교보생명",
   "short": "교보생명",
   "group": "생명보험",
-  "fax": "고객센터 발급(가상팩스)",
+  "fax": "사고보험금센터 1588-1810 번호 발급",
   "tel": "1588-1001",
   "incall": "1588-1636",
   "help": "02-721-3130",
-  "portal": "https://sso.kyobo.com:5443/3rdParty/certLoginFormPage.jsp?NONCE=xcIiPGEIsAup%2BFpRC%2FUo%2FCbaqryQdETGHLSCkgNkc483gAvRlSDpQpqRvi04dBsoSojGPxxKOPfJze%2BKYuvJJg%3D%3D&UURL=https%3A%2F%2Fsso.kyobo.com%3A5443%2Fnls3%2Ffcs",
+  "portal": "https://ga.kyobo.com/",
   "terms": "https://www.kyobo.com/",
-  "claim": "https://www.kyobo.com/",
+  "claim": "https://www.kyobo.com/dgt/web/dti/insurance/accInq/findAccIsamInq",
   "home": "https://www.kyobo.com"
  },
  {
