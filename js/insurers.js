@@ -300,6 +300,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.heungkuklife.co.kr"
  },
  {
+  "id": "kblife",
+  "name": "KB라이프생명",
+  "short": "KB라이프",
+  "group": "생명보험",
+  "fax": "소속 Agency 확인(공식 고정번호 없음)",
+  "tel": "1588-3374",
+  "incall": "-",
+  "help": "-",
+  "portal": "https://sfa.kblife.co.kr/scr/m/sfa-login?request=sfaLogin",
+  "terms": "https://www.kblife.co.kr/",
+  "claim": "https://www.kblife.co.kr/customer-center/requiredDocumentFormat.do",
+  "home": "https://www.kblife.co.kr"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
