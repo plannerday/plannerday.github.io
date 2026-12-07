@@ -926,10 +926,13 @@
     renderInsurers();
     buildPages();
     render();
-    updateHead();
+    updateHead(true);
   }
 
-  function updateHead() {
+  /* userPick: 사용자가 보험사 버튼을 직접 눌렀을 때만 브라우저 탭 제목을 바꿉니다.
+     첫 화면(삼성화재 기본)에서 제목을 덮어쓰면 구글 검색 결과 제목이
+     '설계사데이 · 삼성화재 보험금 청구서' 로 잡히므로, 기본 제목은 그대로 둡니다. */
+  function updateHead(userPick) {
     var h = $('#claim-title');
     if (!h || !FORM) return;
     h.innerHTML = '';
@@ -950,7 +953,7 @@
     if (opn) opn.textContent = FORM.consentOpt || '';
     var orow = $('#claim-optRow');
     if (orow) orow.style.display = FORM.consentOpt ? '' : 'none';
-    document.title = '설계사데이 · ' + FORM.name + ' 보험금 청구서';
+    if (userPick) document.title = '설계사데이 · ' + FORM.name + ' 보험금 청구서';
   }
 
   /* ---------- 이벤트 ---------- */

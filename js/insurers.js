@@ -256,6 +256,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.kyobo.com"
  },
  {
+  "id": "miraeasset",
+  "name": "미래에셋생명",
+  "short": "미래에셋",
+  "group": "생명보험",
+  "fax": "고객센터 발급(가상팩스)",
+  "tel": "1588-0220",
+  "incall": "1588-0220",
+  "help": "02-3271-5108",
+  "portal": "https://www.loveageplan.com",
+  "terms": "https://life.miraeasset.com",
+  "claim": "https://life.miraeasset.com/Cmmn/lifePage.do?cp=MNT-CC-012",
+  "home": "https://life.miraeasset.com"
+ },
+ {
   "id": "epost",
   "name": "우체국보험",
   "short": "우체국",
