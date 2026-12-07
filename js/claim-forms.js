@@ -11730,14 +11730,12 @@ window.CLAIM_FORMS = [
      "w": 188
     },
     {
-     "t": "para",
+     "t": "txt",
      "k": "accident_desc",
      "x": 232,
      "y": 181.0,
      "sz": 8.6,
-     "w": 230,
-     "lines": 1,
-     "clip": true
+     "w": 230
     },
     {
      "t": "chk",
