@@ -286,6 +286,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.nhlife.co.kr"
  },
  {
+  "id": "heungkuklife",
+  "name": "흥국생명",
+  "short": "흥국생명",
+  "group": "생명보험",
+  "fax": "1588-2288 → 9→3→2번 (가상팩스)",
+  "tel": "1588-2288",
+  "incall": "-",
+  "help": "031-786-8088",
+  "portal": "https://sales.heungkuklife.co.kr",
+  "terms": "https://www.heungkuklife.co.kr/front/public/manageList.do",
+  "claim": "https://www.heungkuklife.co.kr/jsps/front/help/customer_require_tab.jsp",
+  "home": "https://www.heungkuklife.co.kr"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",

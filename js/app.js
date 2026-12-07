@@ -114,7 +114,10 @@
 
   function numRow(label, num) {
     if (!num || num === '-') return '';
-    const d = digits(num);
+    /* '1588-2288 → 9→3→2번(가상팩스)'처럼 설명이 섞인 값은 숫자만 모으면 엉뚱한 번호가 되므로
+       전화번호 모양(숫자·하이픈·괄호·공백)일 때만 tel: 링크를 겁니다. */
+    const plain = /^[\d\-\s()+]+$/.test(String(num));
+    const d = plain ? digits(num) : '';
     return '<div class="num-row"><span class="lb">' + esc(label) + '</span>' +
       '<span class="nm">' + (d ? '<a href="tel:' + d + '">' + esc(num) + '</a>' : esc(num)) + '</span>' +
       (d ? '<button class="copy" type="button" data-copy="' + esc(num) + '">복사</button>' : '') + '</div>';
