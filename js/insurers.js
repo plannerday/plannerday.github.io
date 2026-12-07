@@ -272,6 +272,20 @@ window.PORTAL_INSURERS = [
   "home": "https://life.miraeasset.com"
  },
  {
+  "id": "nhlife",
+  "name": "농협생명",
+  "short": "NH농협생명",
+  "group": "생명보험",
+  "fax": "02-6971-6040 (200만원 이하)",
+  "tel": "1544-4000",
+  "incall": "-",
+  "help": "1644-9940",
+  "portal": "https://sfa.nhlife.co.kr:8443/",
+  "terms": "https://www.nhlife.co.kr/ho/on/HOON0004M00.nhl",
+  "claim": "https://www.nhlife.co.kr/ho/cc/HOCC0042M00.nhl",
+  "home": "https://www.nhlife.co.kr"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",

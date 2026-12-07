@@ -221,6 +221,8 @@
       if (k === 'same' && !!S.contractor_same !== !!v) return false;
       if (k === 'traffic' && (S.claim_type === 'traffic') !== !!v) return false;
       if (k === 'consent' && !(v === 'req' ? S.consent_req : S.consent_opt)) return false;
+      /* idType: 신원확인증 종류(주민등록증/운전면허증)에 따라 칸을 나눌 때 (농협생명) */
+      if (k === 'idType' && S.id_type !== v) return false;
     }
     return true;
   }
