@@ -370,6 +370,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.kdblife.co.kr"
  },
  {
+  "id": "linalife",
+  "name": "라이나생명",
+  "short": "라이나생명",
+  "group": "생명보험",
+  "fax": "02-6944-1201 (GA 대리접수 · 고객은 고객센터 문의)",
+  "tel": "1588-0058",
+  "incall": "-",
+  "help": "1588-2215 (GA설계사 지원센터)",
+  "portal": "https://ga.lina.co.kr/webfw/html/nawstart.html",
+  "terms": "https://www.lina.co.kr/disclosure/product-public-announcement/product-guide",
+  "claim": "https://www.lina.co.kr/customer/required",
+  "home": "https://www.lina.co.kr"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
