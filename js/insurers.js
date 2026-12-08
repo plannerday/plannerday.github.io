@@ -328,6 +328,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.hanalife.co.kr"
  },
  {
+  "id": "shinhanlife",
+  "name": "신한라이프",
+  "short": "신한라이프",
+  "group": "생명보험",
+  "fax": "고객센터 1588-5580 → 가상팩스 발급 (1,000만원 이하 · 사망/진단/장해 제외)",
+  "tel": "1588-5580",
+  "incall": "1522-2285",
+  "help": "02-3455-4119",
+  "portal": "https://ga.shinhanlife.co.kr/",
+  "terms": "https://www.shinhanlife.co.kr/hp/cdhi0030.do",
+  "claim": "https://www.shinhanlife.co.kr/hp/cdhf0020t02.do",
+  "home": "https://www.shinhanlife.co.kr"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
