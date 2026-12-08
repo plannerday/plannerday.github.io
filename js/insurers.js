@@ -314,6 +314,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.kblife.co.kr"
  },
  {
+  "id": "hanalife",
+  "name": "하나생명",
+  "short": "하나생명",
+  "group": "생명보험",
+  "fax": "고객센터 1577-1112 → 4번 (가상팩스 발급 · 500만원 이하)",
+  "tel": "1577-1112",
+  "incall": "1577-1112",
+  "help": "02-3709-8602~3",
+  "portal": "https://ga.hanalife.co.kr/",
+  "terms": "https://www.hanalife.co.kr/anm/product/allProduct.do?status=on",
+  "claim": "https://www.hanalife.co.kr/csc/accidentGuideRenew/accidentReceipt_1.do",
+  "home": "https://www.hanalife.co.kr"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
