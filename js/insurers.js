@@ -70,7 +70,7 @@ window.PORTAL_INSURERS = [
   "tel": "1566-7711",
   "incall": "1577-7711",
   "help": "02-3786-2777",
-  "portal": "https://nsso.meritzfire.com/LoginServer/loginFormPageMulti.jsp",
+  "portal": "https://sales.meritzfire.com/",
   "terms": "https://www.meritzfire.com/disclosure/product-announcement/product-list.do",
   "claim": "https://www.meritzfire.com/compensation.do",
   "home": "https://www.meritzfire.com"
