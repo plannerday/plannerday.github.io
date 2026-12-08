@@ -1,8 +1,8 @@
 /* ─────────────────────────────────────────────────────────────
    보험사별 청구서 정의 (0원 포털 · 실시간 미리보기)
 
-   · 지금은 손해보험 13개사 · 생명보험 15개사 · 기타 2개사(카카오페이손해보험·우체국보험) = 30개사가
-     ready:true 로 동작합니다. (동양생명까지 서식 검수 완료)
+   · 지금은 손해보험 13개사 · 생명보험 13개사 · 기타 2개사(카카오페이손해보험·우체국보험) = 28개사가
+     ready:true 로 동작합니다. (KDB생명까지 서식 검수 완료)
    · 새 보험사는 검수 후 이 배열에 ready:true 로 하나씩 추가합니다.
      pages : 서식 이미지(A4 페이지) 목록  ← assets/pages/<id>0.jpg …
      ops   : 페이지별 인쇄 좌표(pt, y=글자 기준선)
@@ -17807,7 +17807,8 @@ window.CLAIM_FORMS = [
      "y": 291.4,
      "sz": 8,
      "if": {
-      "idType": "주민등록증"
+      "idType": "주민등록증",
+      "claimantDiff": false
      }
     },
     {
@@ -17816,7 +17817,10 @@ window.CLAIM_FORMS = [
      "x": 276,
      "y": 290.3,
      "sz": 9.0,
-     "w": 12
+     "w": 12,
+     "if": {
+      "claimantDiff": false
+     }
     },
     {
      "t": "txt",
@@ -17824,7 +17828,10 @@ window.CLAIM_FORMS = [
      "x": 303,
      "y": 290.3,
      "sz": 9.0,
-     "w": 12
+     "w": 12,
+     "if": {
+      "claimantDiff": false
+     }
     },
     {
      "t": "txt",
@@ -17832,7 +17839,10 @@ window.CLAIM_FORMS = [
      "x": 331,
      "y": 290.3,
      "sz": 9.0,
-     "w": 12
+     "w": 12,
+     "if": {
+      "claimantDiff": false
+     }
     },
     {
      "t": "chk",
@@ -17840,7 +17850,8 @@ window.CLAIM_FORMS = [
      "y": 302.5,
      "sz": 8,
      "if": {
-      "idType": "운전면허증"
+      "idType": "운전면허증",
+      "claimantDiff": false
      }
     },
     {
@@ -17849,7 +17860,10 @@ window.CLAIM_FORMS = [
      "x": 233,
      "y": 301.3,
      "sz": 9.0,
-     "w": 130
+     "w": 130,
+     "if": {
+      "claimantDiff": false
+     }
     },
     {
      "t": "txt",
@@ -17857,7 +17871,10 @@ window.CLAIM_FORMS = [
      "x": 271,
      "y": 312.3,
      "sz": 9.0,
-     "w": 92
+     "w": 92,
+     "if": {
+      "claimantDiff": false
+     }
     },
     {
      "t": "txt",
@@ -18242,7 +18259,7 @@ window.CLAIM_FORMS = [
    "5": [
     {
      "t": "txt",
-     "k": "insured_name",
+     "k": "claimant",
      "x": 180,
      "y": 218.0,
      "sz": 9.5,
@@ -18250,7 +18267,7 @@ window.CLAIM_FORMS = [
     },
     {
      "t": "txt",
-     "k": "insured_rrn",
+     "k": "claimant_rrn",
      "x": 348,
      "y": 218.0,
      "sz": 9.0,
@@ -18262,7 +18279,10 @@ window.CLAIM_FORMS = [
      "x": 180,
      "y": 255.0,
      "sz": 9.5,
-     "w": 86
+     "w": 86,
+     "if": {
+      "claimantDiff": false
+     }
     },
     {
      "t": "chk",
@@ -18270,7 +18290,8 @@ window.CLAIM_FORMS = [
      "y": 273.6,
      "sz": 8,
      "if": {
-      "idType": "주민등록증"
+      "idType": "주민등록증",
+      "claimantDiff": false
      }
     },
     {
@@ -18279,7 +18300,8 @@ window.CLAIM_FORMS = [
      "y": 273.6,
      "sz": 8,
      "if": {
-      "idType": "운전면허증"
+      "idType": "운전면허증",
+      "claimantDiff": false
      }
     },
     {
@@ -18288,11 +18310,14 @@ window.CLAIM_FORMS = [
      "x": 303,
      "y": 366.0,
      "sz": 9.0,
-     "w": 234
+     "w": 234,
+     "if": {
+      "claimantDiff": false
+     }
     },
     {
      "t": "txt",
-     "k": "insured_phone",
+     "k": "claimant_phone",
      "x": 453,
      "y": 384.0,
      "sz": 9.5,
