@@ -17799,7 +17799,11 @@ window.CLAIM_FORMS = [
      "t": "chk",
      "x": 228.9,
      "y": 276.6,
-     "sz": 8
+     "sz": 8,
+     "if": {
+      "claimantDiff": false,
+      "same": true
+     }
     },
     {
      "t": "chk",
@@ -18327,7 +18331,11 @@ window.CLAIM_FORMS = [
      "t": "chk",
      "x": 179.0,
      "y": 402.3,
-     "sz": 8
+     "sz": 8,
+     "if": {
+      "claimantDiff": false,
+      "same": true
+     }
     },
     {
      "t": "chk",
