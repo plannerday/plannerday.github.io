@@ -384,6 +384,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.lina.co.kr"
  },
  {
+  "id": "dongyanglife",
+  "name": "동양생명",
+  "short": "동양생명",
+  "group": "생명보험",
+  "fax": "모바일 FAX · 고객센터 1577-1004 (2,000만원 이하)",
+  "tel": "1577-1004",
+  "incall": "080-899-1004",
+  "help": "02-728-9900",
+  "portal": "https://1004.myangel.co.kr/",
+  "terms": "https://pbano.myangel.co.kr/notice/product/WE_PA_AP_01_00_00.jsp",
+  "claim": "https://www.myangel.co.kr/cscntr/csDocLst",
+  "home": "https://www.myangel.co.kr"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
