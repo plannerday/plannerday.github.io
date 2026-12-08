@@ -398,6 +398,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.myangel.co.kr"
  },
  {
+  "id": "abl",
+  "name": "ABL생명",
+  "short": "ABL생명",
+  "group": "생명보험",
+  "fax": "02-3299-5544 (피보험자별 100만원 이하 · 모바일 FAX 300만원 이하)",
+  "tel": "1588-6500",
+  "incall": "1566-1002",
+  "help": "02-3787-8583",
+  "portal": "https://ga.abllife.co.kr/",
+  "terms": "https://www.abllife.co.kr/st/pban/prdtPban/whlPrdt/whlPrdt1/whlPrdt11?page=index",
+  "claim": "https://www.abllife.co.kr/st/custDesk/insSrvcGudn/acdtInsmClamGudn/acdtInsmClamGudn3?page=index",
+  "home": "https://www.abllife.co.kr"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
