@@ -356,6 +356,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.imlifeins.co.kr"
  },
  {
+  "id": "kdblife",
+  "name": "KDB생명",
+  "short": "KDB생명",
+  "group": "생명보험",
+  "fax": "02-2669-6500 (500만원 이하)",
+  "tel": "1588-4040",
+  "incall": "-",
+  "help": "-",
+  "portal": "https://kss.kdblife.co.kr/",
+  "terms": "https://www.kdblife.co.kr/ajax.do?scrId=HDLMA000M00P",
+  "claim": "https://www.kdblife.co.kr/ajax.do?scrId=HCSCT005M10P",
+  "home": "https://www.kdblife.co.kr"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
