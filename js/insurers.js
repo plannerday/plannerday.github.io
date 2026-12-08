@@ -342,6 +342,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.shinhanlife.co.kr"
  },
  {
+  "id": "imlife",
+  "name": "iM라이프생명",
+  "short": "iM라이프",
+  "group": "생명보험",
+  "fax": "0505-083-5420 (가상팩스 발급 · 300만원 이하)",
+  "tel": "1588-4770",
+  "incall": "1588-4770",
+  "help": "02-2087-9594",
+  "portal": "https://fgs.imlifeins.co.kr:8443/",
+  "terms": "https://www.imlifeins.co.kr/BA/BA_A020.do",
+  "claim": "https://www.imlifeins.co.kr/BB/BB_D010.do",
+  "home": "https://www.imlifeins.co.kr"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
