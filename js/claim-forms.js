@@ -19435,8 +19435,7 @@ window.CLAIM_FORMS = [
      "y": 465.2,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     },
     {
@@ -19454,8 +19453,7 @@ window.CLAIM_FORMS = [
      "y": 565.2,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     },
     {
@@ -19473,8 +19471,7 @@ window.CLAIM_FORMS = [
      "y": 679.4,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     }
    ],
@@ -19494,8 +19491,7 @@ window.CLAIM_FORMS = [
      "y": 554.6,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     },
     {
@@ -19513,8 +19509,7 @@ window.CLAIM_FORMS = [
      "y": 643.3,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     },
     {
@@ -19532,8 +19527,7 @@ window.CLAIM_FORMS = [
      "y": 746.1,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     }
    ],
@@ -19553,8 +19547,7 @@ window.CLAIM_FORMS = [
      "y": 563.2,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     },
     {
@@ -19572,8 +19565,7 @@ window.CLAIM_FORMS = [
      "y": 653.4,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     }
    ],
@@ -19593,8 +19585,7 @@ window.CLAIM_FORMS = [
      "y": 311.0,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     },
     {
@@ -19612,8 +19603,7 @@ window.CLAIM_FORMS = [
      "y": 370.8,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     },
     {
@@ -19631,8 +19621,7 @@ window.CLAIM_FORMS = [
      "y": 461.7,
      "sz": 9.2,
      "if": {
-      "consent": "req",
-      "claimantDiff": true
+      "consent": "req"
      }
     },
     {
