@@ -950,43 +950,206 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* ---------- 보험사 줄 (손해보험 / 생명보험 / 기타 세 묶음) ---------- */
+  /* ---------- 보험사 선택 (분류 탭 + 초성 검색 + 최근 사용 + 가나다순) ---------- */
   var INS_GROUPS = ['손해보험', '생명보험', '기타'];
+  var RECENT_INS_KEY = 'portal.recentInsurers';
+  var RECENT_INS_MAX = 5;
+  var CAT = 'all';          /* 전체 / 손해보험 / 생명보험 / 기타 */
+  var Q = '';               /* 검색어 */
+  var SUG = true;           /* 검색 드롭다운을 열어 둘지 (바깥을 누르면 닫힘) */
+
+  /* 한글 → 영문/숫자 순서로 정렬 (가나다순) */
+  function insRank(ch) {
+    if (!ch) return 9;
+    if (/[\uAC00-\uD7A3]/.test(ch)) return 0;
+    if (/[A-Za-z]/.test(ch)) return 1;
+    if (/[0-9]/.test(ch)) return 2;
+    return 3;
+  }
+  function sortKo(a, b) {
+    var ra = insRank(a.name.charAt(0)), rb = insRank(b.name.charAt(0));
+    if (ra !== rb) return ra - rb;
+    return a.name.localeCompare(b.name, 'ko');
+  }
+
+  /* 초성 추출 — 'ㅎㄷ' 로 '현대해상' 찾기 */
+  var CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+  function chosung(str) {
+    var out = '';
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) out += CHO[Math.floor((c - 0xAC00) / 588)];
+      else out += str.charAt(i);
+    }
+    return out;
+  }
+  function isSubseq(needle, hay) {
+    var j = 0;
+    for (var i = 0; i < hay.length && j < needle.length; i++) if (hay.charAt(i) === needle.charAt(j)) j++;
+    return j === needle.length;
+  }
+  function matchIns(f, q) {
+    if (!q) return true;
+    var low = q.toLowerCase();
+    if ((f.name + ' ' + (f.short || '') + ' ' + f.id).toLowerCase().indexOf(low) >= 0) return true;
+    return isSubseq(q, chosung(f.name)) || isSubseq(q, chosung(f.short || ''));
+  }
+
+  function readyList() { return FORMS.filter(function (f) { return f.ready && f.pages && f.ops; }); }
+  function readyById(id) {
+    var a = readyList();
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
+    return null;
+  }
+
+  function readRecentIns() {
+    try {
+      var v = JSON.parse(localStorage.getItem(RECENT_INS_KEY) || '[]');
+      return (v && v.length) ? v : [];
+    } catch (e) { return []; }
+  }
+  /* 처음 방문: 인쇄 기록(portal.recents)이 있으면 그 보험사들로 최근 사용을 채웁니다 */
+  function seedRecentIns() {
+    try { if (localStorage.getItem(RECENT_INS_KEY) !== null) return; } catch (e) { return; }
+    var ids = [], list = recents();
+    for (var i = 0; i < list.length && ids.length < RECENT_INS_MAX; i++) {
+      var id = list[i] && list[i].insurerId;
+      if (id && ids.indexOf(id) < 0 && readyById(id)) ids.push(id);
+    }
+    try { localStorage.setItem(RECENT_INS_KEY, JSON.stringify(ids)); } catch (e) {}
+  }
+  function pushRecentIns(id) {
+    var list = readRecentIns().filter(function (x) { return x !== id; });
+    list.unshift(id);
+    try { localStorage.setItem(RECENT_INS_KEY, JSON.stringify(list.slice(0, RECENT_INS_MAX))); } catch (e) {}
+  }
+
+  /* 분류 탭을 누르면 검색어는 살리고 목록만 좁힙니다 */
+  function setCat(cat) { CAT = cat || 'all'; SUG = true; renderInsurers(); }
+
+  function renderRecentIns() {
+    var box = $('#claim-insRecentBox'), list = $('#claim-insRecent');
+    if (!box || !list) return;
+    var ids = readRecentIns().slice(0, RECENT_INS_MAX);
+    list.innerHTML = '';
+    var shown = 0;
+    ids.forEach(function (id) {
+      var f = readyById(id);
+      if (!f) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ins-chip' + (FORM && FORM.id === id ? ' on' : '');
+      b.setAttribute('data-id', id);
+      b.textContent = f.short || f.name;
+      b.addEventListener('click', function () { selectInsurer(id); });
+      list.appendChild(b);
+      shown++;
+    });
+    box.hidden = !shown;
+  }
+
+  function renderSuggest() {
+    var box = $('#claim-insSuggest'), inp = $('#claim-insSearch');
+    if (!box || !inp) return;
+    if (!Q || !SUG) { box.hidden = true; box.innerHTML = ''; inp.setAttribute('aria-expanded', 'false'); return; }
+    var hits = readyList().sort(sortKo).filter(function (f) { return matchIns(f, Q); }).slice(0, 7);
+    box.innerHTML = '';
+    if (!hits.length) {
+      var p = document.createElement('div');
+      p.className = 'ins-sg-empty';
+      p.textContent = '검색 결과가 없습니다.';
+      box.appendChild(p);
+    }
+    hits.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ins-sg' + (FORM && FORM.id === f.id ? ' on' : '');
+      b.innerHTML = '<span class="nm"></span><span class="bg"></span>';
+      b.querySelector('.nm').textContent = f.name;
+      b.querySelector('.bg').textContent = f.group || '손해보험';
+      b.querySelector('.bg').setAttribute('data-g', f.group || '손해보험');
+      b.addEventListener('click', function () { selectInsurer(f.id); });
+      box.appendChild(b);
+    });
+    box.hidden = false;
+    inp.setAttribute('aria-expanded', 'true');
+  }
+
+  function pillRow(group, list) {
+    var row = document.createElement('div');
+    row.className = 'ins-group' + (CAT === 'all' ? '' : ' solo');
+    row.setAttribute('data-group', group);
+    if (CAT === 'all') {
+      var lb = document.createElement('span');
+      lb.className = 'ins-glb';
+      lb.textContent = group;
+      row.appendChild(lb);
+    }
+    var pills = document.createElement('div');
+    pills.className = 'ins-pills';
+    list.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = f.name;
+      b.setAttribute('data-id', f.id);
+      b.className = (FORM && f.id === FORM.id) ? 'on' : '';
+      b.addEventListener('click', function () { selectInsurer(f.id); });
+      pills.appendChild(b);
+    });
+    row.appendChild(pills);
+    return row;
+  }
+
   function renderInsurers() {
     var box = $('#claim-insPills');
     if (!box) return;
     box.innerHTML = '';   /* 보험사를 바꿀 때마다 다시 그리므로 기존 버튼을 먼저 지웁니다 */
-    var soon = [];
-    INS_GROUPS.forEach(function (group) {
-      var list = FORMS.filter(function (f) { return f.ready && (f.group || '손해보험') === group; });
-      if (!list.length) return;
-      var row = document.createElement('div');
-      row.className = 'ins-group';
-      row.setAttribute('data-group', group);
-      var lb = document.createElement('span');
-      lb.className = 'ins-glb';
-      lb.textContent = group;
-      var pills = document.createElement('div');
-      pills.className = 'ins-pills';
-      list.forEach(function (f) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = f.name;
-        b.setAttribute('data-id', f.id);
-        b.className = (FORM && f.id === FORM.id) ? 'on' : '';
-        b.addEventListener('click', function () { selectForm(f.id); });
-        pills.appendChild(b);
-      });
-      row.appendChild(lb);
-      row.appendChild(pills);
-      box.appendChild(row);
+
+    /* 분류 탭 숫자 */
+    var all = readyList();
+    $$('#claim-catTabs [data-cnt]').forEach(function (b) {
+      var c = b.getAttribute('data-cnt');
+      var n = c === 'all' ? all.length : all.filter(function (f) { return (f.group || '손해보험') === c; }).length;
+      b.textContent = n;
     });
+    $$('#claim-catTabs button').forEach(function (b) {
+      var on = (b.getAttribute('data-cat') || 'all') === CAT;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+
+    var pool = all.filter(function (f) {
+      return (CAT === 'all' || (f.group || '손해보험') === CAT) && matchIns(f, Q);
+    }).sort(sortKo);
+
+    var shown = 0;
+    if (CAT === 'all') {
+      INS_GROUPS.forEach(function (group) {
+        var list = pool.filter(function (f) { return (f.group || '손해보험') === group; });
+        if (!list.length) return;
+        box.appendChild(pillRow(group, list));
+        shown += list.length;
+      });
+    } else {
+      if (pool.length) { box.appendChild(pillRow(CAT, pool)); shown = pool.length; }
+    }
+    if (!shown) {
+      var p = document.createElement('p');
+      p.className = 'ins-none';
+      p.textContent = Q ? '‘' + Q + '’ 검색 결과가 없습니다.' : '해당 분류에 등록된 보험사가 없습니다.';
+      box.appendChild(p);
+    }
+
+    renderRecentIns();
+    renderSuggest();
+
+    var soon = [];
     FORMS.forEach(function (f) { if (!f.ready) soon.push(f.name); });
-    var btn = $('#claim-insSoonBtn'), list = $('#claim-insSoonList');
-    if (!btn || !list) return;
-    list.innerHTML = '';
+    var btn = $('#claim-insSoonBtn'), list2 = $('#claim-insSoonList');
+    if (!btn || !list2) return;
+    list2.innerHTML = '';
     btn.textContent = '준비 중 ' + soon.length + '개사';
-    list.hidden = true;
+    list2.hidden = true;
     if (!soon.length) { btn.hidden = true; return; }
     btn.hidden = false;
     soon.forEach(function (name) {
@@ -995,13 +1158,35 @@
       b.disabled = true;
       b.title = '서식 검수 후 순차 추가됩니다';
       b.textContent = name;
-      list.appendChild(b);
+      list2.appendChild(b);
     });
     btn.onclick = function () {
-      list.hidden = !list.hidden;
-      btn.textContent = list.hidden ? '준비 중 ' + soon.length + '개사' : '접기';
+      list2.hidden = !list2.hidden;
+      btn.textContent = list2.hidden ? '준비 중 ' + soon.length + '개사' : '접기';
     };
   }
+
+  /* 보험사 적용 — 분류 탭·검색어를 초기화하고 목록에 active 표시 */
+  function selectInsurer(id) {
+    var f = readyById(id);
+    if (!f) return false;
+    CAT = 'all';
+    Q = '';
+    SUG = false;
+    var inp = $('#claim-insSearch');
+    if (inp) { inp.value = ''; inp.setAttribute('aria-expanded', 'false'); }
+    pushRecentIns(id);
+    if (f !== FORM) selectForm(id);
+    else renderInsurers();
+    renderRecentIns();
+    return true;
+  }
+
+  /* 다른 화면(전산 바로가기 상세 시트)에서 청구서를 바로 열 때 쓰는 연결구 */
+  window.PORTAL_CLAIM = {
+    select: selectInsurer,
+    current: function () { return FORM ? FORM.id : ''; }
+  };
 
   function selectForm(id) {
     var f = FORMS.filter(function (x) { return x.id === id && x.ready; })[0];
@@ -1057,6 +1242,39 @@
   /* ---------- 이벤트 ---------- */
   var printFired = false;
   window.addEventListener('beforeprint', function () { printFired = true; });
+
+  /* ---------- 보험사 선택 줄 이벤트 (분류 탭 · 초성 검색) ---------- */
+  function bindInsPicker() {
+    var catBox = $('#claim-catTabs');
+    if (catBox) {
+      catBox.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        setCat(b.getAttribute('data-cat'));
+      });
+    }
+    var inp = $('#claim-insSearch');
+    if (inp) {
+      inp.addEventListener('input', function () {
+        Q = inp.value.trim();
+        SUG = true;
+        renderInsurers();
+      });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { Q = ''; inp.value = ''; SUG = false; renderInsurers(); inp.blur(); }
+        if (e.key === 'Enter') {
+          var first = $('#claim-insSuggest .ins-sg');
+          if (first && !$('#claim-insSuggest').hidden) { e.preventDefault(); first.click(); }
+        }
+      });
+      inp.addEventListener('focus', function () { if (Q) { SUG = true; renderSuggest(); } });
+    }
+    /* 입력칸 바깥을 누르면 드롭다운만 닫습니다(목록 필터는 그대로) */
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.ins-find')) return;
+      if (SUG) { SUG = false; var box = $('#claim-insSuggest'); if (box) box.hidden = true; }
+    });
+  }
 
   function bind() {
     $$('input[data-k],textarea[data-k]').forEach(function (el) {
@@ -1163,7 +1381,9 @@
     }
     restoreLastForm();
     migrateRecents();
+    seedRecentIns();
     updateHead();
+    bindInsPicker();
     renderInsurers();
     loadState();
     buildPages();

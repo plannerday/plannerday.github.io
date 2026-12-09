@@ -29,8 +29,8 @@
   "description": "32개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄를 한 화면에서 쓰는 보험설계사 업무 포털"
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261209b">
-<link rel="stylesheet" href="css/claim.css?v=20261209b">
+<link rel="stylesheet" href="css/style.css?v=20261209c">
+<link rel="stylesheet" href="css/claim.css?v=20261209c">
 </head>
 <body>
 <header class="topbar">
@@ -67,6 +67,22 @@
     <div class="claim-form" id="claim-formbox">
 
       <div class="ins-strip">
+        <div class="ins-picker-top">
+          <div class="ins-cat" id="claim-catTabs" role="tablist" aria-label="보험사 분류">
+            <button type="button" data-cat="all" class="on" role="tab" aria-selected="true">전체 <b data-cnt="all">32</b></button>
+            <button type="button" data-cat="손해보험" role="tab" aria-selected="false">손해보험 <b data-cnt="손해보험">13</b></button>
+            <button type="button" data-cat="생명보험" role="tab" aria-selected="false">생명보험 <b data-cnt="생명보험">17</b></button>
+            <button type="button" data-cat="기타" role="tab" aria-selected="false">기타 <b data-cnt="기타">2</b></button>
+          </div>
+          <div class="ins-find">
+            <input id="claim-insSearch" type="search" placeholder="보험사명 · 초성 검색 (예: ㅎㄷ)" autocomplete="off" aria-label="보험사 검색" aria-controls="claim-insSuggest" aria-expanded="false">
+            <div class="ins-suggest" id="claim-insSuggest" hidden></div>
+          </div>
+        </div>
+        <div class="ins-recent" id="claim-insRecentBox" hidden>
+          <span class="ins-recent-lb">최근 사용</span>
+          <div class="ins-recent-list" id="claim-insRecent"></div>
+        </div>
         <div class="ins-groups" id="claim-insPills"></div>
         <div class="ins-more">
           <button type="button" class="ins-toggle" id="claim-insSoonBtn" hidden>준비 중</button>
@@ -369,39 +385,68 @@
   <section class="content">
     <div class="page-head">
       <h1>전산 바로가기</h1>
-      <p class="page-sub">손해보험 13개사 · 생명보험 17개사 · 기타 2개사(카카오페이손해보험·우체국보험) = 32개사. 권장 브라우저: <b>Edge / Chrome</b></p>
+      <p class="page-sub">손해보험 13개사 · 생명보험 17개사 · 기타 2개사(카카오페이손해보험·우체국보험) = 32개사. 회사를 누르면 전산·연락처·청구가 한 번에 열립니다. 권장 브라우저: <b>Edge / Chrome</b></p>
     </div>
-    <section class="card">
-      <div class="card-head">
+
+    <div class="portal-bar">
+      <div class="portal-bar-l">
         <h2>보험사 전산</h2>
-        <div class="head-right">
-          <input type="search" id="portalSearch" class="search sm" placeholder="보험사 검색">
-          <button class="btn ghost sm" id="favOnly" type="button" aria-pressed="false">★ 즐겨찾기</button>
-        </div>
+        <span class="portal-total" id="portalTotal"></span>
       </div>
-      <div class="card-body">
-        <div class="portal-groups" id="portalGrid"></div>
+      <div class="head-right">
+        <input type="search" id="portalSearch" class="search sm" placeholder="보험사 검색" aria-label="보험사 검색">
+        <button class="btn ghost sm" id="favOnly" type="button" aria-pressed="false">★ 즐겨찾기</button>
       </div>
-    </section>
+    </div>
+
+    <div class="portal-groups" id="portalGrid"></div>
+
     <p class="hint">※ 전산 주소·팩스·고객센터는 각 사 공식 안내 기준입니다. 번호는 수시로 바뀌니 발송 전 고객센터로 접수 여부를 확인하세요.</p>
   </section>
 </main>
 
-<dialog id="insDialog" class="ins-dialog">
-  <div class="dialog-head">
-    <strong id="insDlgTitle">보험사 상세정보</strong>
-    <button class="btn ghost sm" id="closeInsDialog" type="button">닫기</button>
+<!-- 보험사 상세 시트 (로고 타일 클릭 시) -->
+<dialog id="insSheet" class="sheet" aria-labelledby="sheetName">
+  <div class="sheet-in">
+    <div class="sheet-top">
+      <div class="sheet-logo"><img id="sheetLogo" src="" alt=""></div>
+      <div class="sheet-id">
+        <h3 id="sheetName">보험사</h3>
+        <span class="sheet-badge" id="sheetBadge">손해보험</span>
+      </div>
+      <button type="button" class="sheet-x" id="sheetClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-acts">
+      <a class="act act-main" id="sheetPortal" href="#" target="_blank" rel="noopener"><span>보험회사 전산</span><em aria-hidden="true">↗</em></a>
+      <button type="button" class="act act-sub" id="sheetClaim">청구서 자동작성</button>
+    </div>
+
+    <ul class="sheet-rows" id="sheetRows"></ul>
+
+    <div class="sheet-foot" id="sheetFoot"></div>
+
+    <details class="sheet-memo">
+      <summary>내 계정 메모 <span class="muted">— 이 브라우저에만 저장</span></summary>
+      <div class="memo-grid">
+        <input id="memoLogin" placeholder="전산 아이디 / 사번" autocomplete="off">
+        <textarea id="memoNote" rows="2" placeholder="예: 담당 지점, 자주 쓰는 메뉴"></textarea>
+      </div>
+      <div class="memo-save"><button class="btn sm" id="memoSave" type="button">메모 저장</button><span class="muted small" id="memoMsg"></span></div>
+      <p class="memo-note">비밀번호는 저장하지 마세요.</p>
+    </details>
   </div>
-  <div class="dialog-body" id="insDlgBody"></div>
 </dialog>
 
 <footer class="foot">
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261209b"></script>
-<script src="js/claim-forms.js?v=20261209b"></script>
-<script src="js/claim-engine.js?v=20261209b"></script>
-<script src="js/app.js?v=20261209b"></script>
+<script src="js/insurers.js?v=20261209c"></script>
+<script src="js/claim-forms.js?v=20261209c"></script>
+<script src="js/claim-engine.js?v=20261209c"></script>
+<script src="js/app.js?v=20261209c"></script>
 </body>
 </html>

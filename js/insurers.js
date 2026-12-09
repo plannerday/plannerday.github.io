@@ -17,7 +17,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://erp.samsungfire.com/",
   "terms": "https://www.samsungfire.com/vh/page/VH.HPIF0103.do",
   "claim": "https://www.samsungfire.com/vh/page/VH.HPCLA001.do",
-  "home": "https://www.samsungfire.com"
+  "home": "https://www.samsungfire.com",
+  "logo": "assets/logos/samsungfire.png"
  },
  {
   "id": "hyundai",
@@ -31,7 +32,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://sp.hi.co.kr/websquare/websquare.html?w2xPath=/common/xml/Login.xml",
   "terms": "https://www.hi.co.kr/serviceAction.do?menuId=100932",
   "claim": "https://www.hi.co.kr/serviceAction.do?menuId=100411",
-  "home": "https://www.hi.co.kr"
+  "home": "https://www.hi.co.kr",
+  "logo": "assets/logos/hyundai.png"
  },
  {
   "id": "db",
@@ -45,7 +47,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://www.mdbins.com/chrome.html",
   "terms": "https://www.idbins.com/pc/bizxpress/ask/ia/FWCLAV1118.shtm",
   "claim": "https://www.idbins.com/pc/bizxpress/ct/dc/FWCUSV1301.shtm",
-  "home": "https://www.idbins.com"
+  "home": "https://www.idbins.com",
+  "logo": "assets/logos/db.png"
  },
  {
   "id": "kb",
@@ -59,7 +62,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://nsales.kbinsure.co.kr/eus/ch/ch_index.jsp",
   "terms": "https://www.kbinsure.co.kr/CG802030001.ec",
   "claim": "https://www.kbinsure.co.kr/CG205010001.ec",
-  "home": "https://www.kbinsure.co.kr"
+  "home": "https://www.kbinsure.co.kr",
+  "logo": "assets/logos/kb.png"
  },
  {
   "id": "meritz",
@@ -73,7 +77,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://sales.meritzfire.com/",
   "terms": "https://www.meritzfire.com/disclosure/product-announcement/product-list.do",
   "claim": "https://www.meritzfire.com/compensation.do",
-  "home": "https://www.meritzfire.com"
+  "home": "https://www.meritzfire.com",
+  "logo": "assets/logos/meritz.png"
  },
  {
   "id": "hanwha",
@@ -87,7 +92,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://portal.hwgeneralins.com/",
   "terms": "https://www.hwgeneralins.com/notice/ir/product-ing01.do",
   "claim": "https://www.hwgeneralins.com/fplaza/compensation/receipt01.do",
-  "home": "https://www.hwgeneralins.com"
+  "home": "https://www.hwgeneralins.com",
+  "logo": "assets/logos/hanwha.png"
  },
  {
   "id": "heungkuk",
@@ -101,7 +107,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://sales.heungkukfire.co.kr/#/login",
   "terms": "https://www.heungkukfire.co.kr/FRW/announce/insGoodsGongsiSale.do",
   "claim": "https://www.heungkukfire.co.kr/FRW/compensation/accidentInfo.do",
-  "home": "https://www.heungkukfire.co.kr"
+  "home": "https://www.heungkukfire.co.kr",
+  "logo": "assets/logos/heungkuk.png"
  },
  {
   "id": "lotte",
@@ -115,7 +122,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://lottero.lotteins.co.kr/ncrmwebroot/webfw/html/nawlogon.jsp",
   "terms": "https://www.lotteins.co.kr/web/C/D/H/cdh170.jsp",
   "claim": "https://www.lotteins.co.kr/web/C/D/C/cdc_claim_0502.jsp",
-  "home": "https://www.lotteins.co.kr"
+  "home": "https://www.lotteins.co.kr",
+  "logo": "assets/logos/lotte.png"
  },
  {
   "id": "yebyeol",
@@ -129,7 +137,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://mganet.mggeneralins.com/",
   "terms": "https://www.yebyeol.co.kr/PB031010DM.scp?menuId=MN0803001",
   "claim": "https://www.yebyeol.co.kr/RW191010MM.scp?menuId=MN5105002",
-  "home": "https://www.yebyeol.co.kr/"
+  "home": "https://www.yebyeol.co.kr/",
+  "logo": "assets/logos/yebyeol.png"
  },
  {
   "id": "hana",
@@ -143,7 +152,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://sfa.saleshana.com/wq/login",
   "terms": "https://www.hanainsure.co.kr/",
   "claim": "https://www.hanainsure.co.kr/",
-  "home": "https://www.hanainsure.co.kr"
+  "home": "https://www.hanainsure.co.kr",
+  "logo": "assets/logos/hana.png"
  },
  {
   "id": "nhfire",
@@ -157,7 +167,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://ss.nhfire.co.kr/smartweb_prj/index_t.jsp",
   "terms": "https://www.nhfire.co.kr/announce/productAnnounce/retrieveInsuranceProductsAnnounce.nhfire",
   "claim": "https://www.nhfire.co.kr/customer/guide/insuranceClaimGuide.nhfire",
-  "home": "https://www.nhfire.co.kr"
+  "home": "https://www.nhfire.co.kr",
+  "logo": "assets/logos/nhfire.png"
  },
  {
   "id": "lina",
@@ -171,7 +182,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://ga.linagi.com/",
   "terms": "https://www.chubb.com/kr-kr/",
   "claim": "https://www.chubb.com/kr-kr/claims/individual-insurance-payment.html",
-  "home": "https://www.chubb.com/kr-kr"
+  "home": "https://www.chubb.com/kr-kr",
+  "logo": "assets/logos/lina.png"
  },
  {
   "id": "aig",
@@ -185,7 +197,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://sso.aig.co.kr/",
   "terms": "https://www.aig.co.kr/",
   "claim": "https://www.aig.co.kr/wm/content.html?contentId=DPWMS406&menuId=MS406",
-  "home": "https://www.aig.co.kr/"
+  "home": "https://www.aig.co.kr/",
+  "logo": "assets/logos/aig.png"
  },
  {
   "id": "samsunglife",
@@ -199,7 +212,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://nconnectplus.samsunglife.com:10443/gasso/login",
   "terms": "https://www.samsunglife.com/",
   "claim": "https://www.samsunglife.com/",
-  "home": "https://www.samsunglife.com"
+  "home": "https://www.samsunglife.com",
+  "logo": "assets/logos/samsunglife.png"
  },
  {
   "id": "hanhwalife",
@@ -213,7 +227,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://hmp.hanwhalife.com/online/ga",
   "terms": "https://www.hanwhalife.com",
   "claim": "https://www.hanwhalife.com",
-  "home": "https://www.hanwhalife.com"
+  "home": "https://www.hanwhalife.com",
+  "logo": "assets/logos/hanhwalife.png"
  },
  {
   "id": "metlife",
@@ -227,7 +242,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://metplus.metlife.co.kr/",
   "terms": "https://brand.metlife.co.kr/pn/mcvrgProd/retrieveMcvrgProdMain.do",
   "claim": "https://cyber.metlife.co.kr",
-  "home": "https://www.metlife.co.kr"
+  "home": "https://www.metlife.co.kr",
+  "logo": "assets/logos/metlife.png"
  },
  {
   "id": "dblife",
@@ -241,7 +257,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://etopia.idblife.com/",
   "terms": "https://www.idblife.com",
   "claim": "https://www.idblife.com/support/guide/acbf_clm",
-  "home": "https://www.idblife.com"
+  "home": "https://www.idblife.com",
+  "logo": "assets/logos/dblife.png"
  },
  {
   "id": "kyobo",
@@ -255,7 +272,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://ga.kyobo.com/",
   "terms": "https://www.kyobo.com/",
   "claim": "https://www.kyobo.com/dgt/web/dti/insurance/accInq/findAccIsamInq",
-  "home": "https://www.kyobo.com"
+  "home": "https://www.kyobo.com",
+  "logo": "assets/logos/kyobo.png"
  },
  {
   "id": "miraeasset",
@@ -269,7 +287,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://www.loveageplan.com",
   "terms": "https://life.miraeasset.com",
   "claim": "https://life.miraeasset.com/Cmmn/lifePage.do?cp=MNT-CC-012",
-  "home": "https://life.miraeasset.com"
+  "home": "https://life.miraeasset.com",
+  "logo": "assets/logos/miraeasset.png"
  },
  {
   "id": "nhlife",
@@ -283,7 +302,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://sfa.nhlife.co.kr:8443/",
   "terms": "https://www.nhlife.co.kr/ho/on/HOON0004M00.nhl",
   "claim": "https://www.nhlife.co.kr/ho/cc/HOCC0042M00.nhl",
-  "home": "https://www.nhlife.co.kr"
+  "home": "https://www.nhlife.co.kr",
+  "logo": "assets/logos/nhlife.png"
  },
  {
   "id": "heungkuklife",
@@ -297,7 +317,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://sales.heungkuklife.co.kr",
   "terms": "https://www.heungkuklife.co.kr/front/public/manageList.do",
   "claim": "https://www.heungkuklife.co.kr/jsps/front/help/customer_require_tab.jsp",
-  "home": "https://www.heungkuklife.co.kr"
+  "home": "https://www.heungkuklife.co.kr",
+  "logo": "assets/logos/heungkuklife.png"
  },
  {
   "id": "kblife",
@@ -311,7 +332,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://sfa.kblife.co.kr/scr/m/sfa-login?request=sfaLogin",
   "terms": "https://www.kblife.co.kr/",
   "claim": "https://www.kblife.co.kr/customer-center/requiredDocumentFormat.do",
-  "home": "https://www.kblife.co.kr"
+  "home": "https://www.kblife.co.kr",
+  "logo": "assets/logos/kblife.png"
  },
  {
   "id": "hanalife",
@@ -325,7 +347,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://ga.hanalife.co.kr/",
   "terms": "https://www.hanalife.co.kr/anm/product/allProduct.do?status=on",
   "claim": "https://www.hanalife.co.kr/csc/accidentGuideRenew/accidentReceipt_1.do",
-  "home": "https://www.hanalife.co.kr"
+  "home": "https://www.hanalife.co.kr",
+  "logo": "assets/logos/hanalife.png"
  },
  {
   "id": "shinhanlife",
@@ -339,7 +362,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://ga.shinhanlife.co.kr/",
   "terms": "https://www.shinhanlife.co.kr/hp/cdhi0030.do",
   "claim": "https://www.shinhanlife.co.kr/hp/cdhf0020t02.do",
-  "home": "https://www.shinhanlife.co.kr"
+  "home": "https://www.shinhanlife.co.kr",
+  "logo": "assets/logos/shinhanlife.png"
  },
  {
   "id": "imlife",
@@ -353,7 +377,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://fgs.imlifeins.co.kr:8443/",
   "terms": "https://www.imlifeins.co.kr/BA/BA_A020.do",
   "claim": "https://www.imlifeins.co.kr/BB/BB_D010.do",
-  "home": "https://www.imlifeins.co.kr"
+  "home": "https://www.imlifeins.co.kr",
+  "logo": "assets/logos/imlife.png"
  },
  {
   "id": "kdblife",
@@ -367,7 +392,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://kss.kdblife.co.kr/",
   "terms": "https://www.kdblife.co.kr/ajax.do?scrId=HDLMA000M00P",
   "claim": "https://www.kdblife.co.kr/ajax.do?scrId=HCSCT005M10P",
-  "home": "https://www.kdblife.co.kr"
+  "home": "https://www.kdblife.co.kr",
+  "logo": "assets/logos/kdblife.png"
  },
  {
   "id": "linalife",
@@ -381,7 +407,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://ga.lina.co.kr/webfw/html/nawstart.html",
   "terms": "https://www.lina.co.kr/disclosure/product-public-announcement/product-guide",
   "claim": "https://www.lina.co.kr/customer/required",
-  "home": "https://www.lina.co.kr"
+  "home": "https://www.lina.co.kr",
+  "logo": "assets/logos/linalife.png"
  },
  {
   "id": "dongyanglife",
@@ -395,7 +422,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://1004.myangel.co.kr/",
   "terms": "https://pbano.myangel.co.kr/notice/product/WE_PA_AP_01_00_00.jsp",
   "claim": "https://www.myangel.co.kr/cscntr/csDocLst",
-  "home": "https://www.myangel.co.kr"
+  "home": "https://www.myangel.co.kr",
+  "logo": "assets/logos/dongyanglife.png"
  },
  {
   "id": "abl",
@@ -409,7 +437,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://ga.abllife.co.kr/",
   "terms": "https://www.abllife.co.kr/st/pban/prdtPban/whlPrdt/whlPrdt1/whlPrdt11?page=index",
   "claim": "https://www.abllife.co.kr/st/custDesk/insSrvcGudn/acdtInsmClamGudn/acdtInsmClamGudn3?page=index",
-  "home": "https://www.abllife.co.kr"
+  "home": "https://www.abllife.co.kr",
+  "logo": "assets/logos/abl.png"
  },
  {
   "id": "fubon",
@@ -423,7 +452,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://ez.fubonhyundai.com/wsOnl/WebCube.jsp",
   "terms": "https://www.fubonhyundai.com/#CUSI150000000000",
   "claim": "https://www.fubonhyundai.com/#CUSI070100000000",
-  "home": "https://www.fubonhyundai.com"
+  "home": "https://www.fubonhyundai.com",
+  "logo": "assets/logos/fubon.png"
  },
  {
   "id": "kakaopay",
@@ -437,7 +467,8 @@ window.PORTAL_INSURERS = [
   "portal": "https://kakaopayinscorp.co.kr",
   "terms": "https://kakaopayinscorp.co.kr",
   "claim": "https://kakaopayinscorp.co.kr/customer-center/claim-info",
-  "home": "https://kakaopayinscorp.co.kr"
+  "home": "https://kakaopayinscorp.co.kr",
+  "logo": "assets/logos/kakaopay.png"
  },
  {
   "id": "epost",
@@ -451,6 +482,7 @@ window.PORTAL_INSURERS = [
   "portal": "https://postfc.go.kr/",
   "terms": "https://www.epostlife.go.kr/ASDSGD0101.do",
   "claim": "https://m.epostlife.go.kr/PYIMRD0002.do",
-  "home": "https://www.epostlife.go.kr"
+  "home": "https://www.epostlife.go.kr",
+  "logo": "assets/logos/epost.png"
  }
 ];

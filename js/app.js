@@ -1,4 +1,5 @@
-/* 보험설계사 업무 포털 — 탭 이동 · 전산 바로가기 · 보험사 상세정보 (서버 없음, localStorage) */
+/* 보험설계사 업무 포털 — 탭 이동 · 전산 바로가기(로고 타일 + 상세 시트) · 청구서 연결
+   서버 없음, localStorage 만 사용 */
 (function () {
   'use strict';
 
@@ -11,6 +12,7 @@
 
   let FORMS = [];
   const byId = {};
+  let current = null;               /* 지금 열린 상세 시트의 보험사 */
 
   /* ---------------- 탭 ---------------- */
   function showTab(tab) {
@@ -37,41 +39,59 @@
     showTab(start === 'claim' ? 'claim' : 'portal');   /* 첫 화면 = 전산 바로가기 */
   }
 
-  /* ---------------- 전산 바로가기 (손해보험 / 생명보험 / 기타 구분) ---------------- */
+  /* ---------------- 전산 바로가기: 공식 로고 타일 ---------------- */
   const GROUPS = ['손해보험', '생명보험', '기타'];
+  const logoOf = (f) => f.logo || ('assets/logos/' + f.id + '.png');
 
-  function buildCard(f, favs) {
-    const card = document.createElement('article');
-    card.className = 'pcard' + (favs.includes(f.id) ? ' star' : '');
-    card.innerHTML =
-      '<div class="top"><h3>' + esc(f.name) + '</h3>' +
-      '<button class="info-btn" type="button" title="상세정보" aria-label="' + esc(f.name) + ' 상세정보">!</button>' +
-      '<button class="star-btn' + (favs.includes(f.id) ? ' on' : '') + '" type="button" title="즐겨찾기">★</button></div>' +
-      '<dl><dt>고객센터</dt><dd><a href="tel:' + digits(f.tel) + '">' + esc(f.tel) + '</a></dd>' +
-      '<dt>청구 팩스</dt><dd>' + esc(f.fax) + '</dd>' +
-      (f.help && f.help !== '-' ? '<dt>전산 헬프데스크</dt><dd>' + esc(f.help) + '</dd>' : '') + '</dl>' +
-      '<div class="links">' +
-      (f.portal ? '<a class="primary" href="' + esc(f.portal) + '" target="_blank" rel="noopener">전산 ↗</a>'
-                : '<a class="off" title="전산 주소 미확인">전산 미확인</a>') +
-      '<a href="' + esc(f.home) + '" target="_blank" rel="noopener">홈페이지 ↗</a>' +
-      '<a href="' + esc(f.claim) + '" target="_blank" rel="noopener">청구안내 ↗</a></div>';
-    card.querySelector('.info-btn').addEventListener('click', () => openInsDialog(f));
-    /* 링크를 누르면 바로 반응이 보이도록 안내를 띄웁니다.
-       (전산 사이트가 늦게 뜨거나 보안 프로그램 설치가 필요해도 '무반응'으로 보이지 않게) */
-    $$('.links a[href]', card).forEach((a) => {
-      a.addEventListener('click', () => {
-        const kind = a.textContent.replace('↗', '').trim();
-        toast(f.name + ' ' + kind, '새 탭에서 엽니다 · 안 보이면 브라우저 팝업 차단을 확인하세요');
-      });
+  /* 가나다순: 한글 → 영문 → 숫자 (청구서 작성 탭과 같은 규칙) */
+  function rankOf(ch) {
+    if (!ch) return 9;
+    if (/[\uAC00-\uD7A3]/.test(ch)) return 0;
+    if (/[A-Za-z]/.test(ch)) return 1;
+    if (/[0-9]/.test(ch)) return 2;
+    return 3;
+  }
+  function sortKo(a, b) {
+    const ra = rankOf(a.name.charAt(0)), rb = rankOf(b.name.charAt(0));
+    if (ra !== rb) return ra - rb;
+    return a.name.localeCompare(b.name, 'ko');
+  }
+
+  function buildTile(f, favs) {
+    const on = favs.indexOf(f.id) >= 0;
+    const tile = document.createElement('article');
+    tile.className = 'ltile' + (on ? ' star' : '');
+    tile.dataset.id = f.id;
+    tile.tabIndex = 0;
+    tile.setAttribute('role', 'button');
+    tile.setAttribute('aria-label', f.name + ' 상세 열기');
+    tile.innerHTML =
+      '<button class="ltile-star' + (on ? ' on' : '') + '" type="button" aria-pressed="' + (on ? 'true' : 'false') + '" title="즐겨찾기">★</button>' +
+      '<span class="ltile-logo"><img src="' + esc(logoOf(f)) + '" alt="' + esc(f.name) + ' 로고" loading="lazy" decoding="async"></span>' +
+      '<span class="ltile-name">' + esc(f.short || f.name) + '</span>' +
+      '<span class="ltile-go" aria-hidden="true">전산 ↗</span>';
+
+    const open = () => openSheet(f);
+    tile.addEventListener('click', (e) => {
+      if (e.target.closest('.ltile-star')) return;
+      open();
     });
-    const star = card.querySelector('.star-btn');
-    star.addEventListener('click', () => {
+    tile.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    });
+
+    const star = tile.querySelector('.ltile-star');
+    star.addEventListener('click', (e) => {
+      e.stopPropagation();
       const cur = load(LS.favs, []);
-      const has = cur.includes(f.id);
+      const has = cur.indexOf(f.id) >= 0;
       save(LS.favs, has ? cur.filter((x) => x !== f.id) : cur.concat(f.id));
       renderPortal();
     });
-    return card;
+    const img = tile.querySelector('img');
+    /* 로고 파일을 못 읽으면 회사 이름만 깔끔하게 남깁니다 */
+    img.addEventListener('error', () => { tile.classList.add('noimg'); img.remove(); });
+    return tile;
   }
 
   function renderPortal() {
@@ -80,91 +100,130 @@
     const favs = load(LS.favs, []);
     const grid = $('#portalGrid');
     grid.innerHTML = '';
-    const hit = (f) => (!q || (f.name + ' ' + f.short + ' ' + f.id).toLowerCase().includes(q)) &&
-      (!favOnly || favs.includes(f.id));
+    const hit = (f) => (!q || (f.name + ' ' + f.short + ' ' + f.id).toLowerCase().indexOf(q) >= 0) &&
+      (!favOnly || favs.indexOf(f.id) >= 0);
     let total = 0;
     GROUPS.forEach((group) => {
-      const list = FORMS.filter((f) => (f.group || '손해보험') === group && hit(f));
+      const list = FORMS.filter((f) => (f.group || '손해보험') === group && hit(f)).sort(sortKo);
       if (!list.length) return;      /* 검색·즐겨찾기로 비면 그 묶음은 숨김 */
       total += list.length;
       const sec = document.createElement('section');
       sec.className = 'pgroup';
       sec.setAttribute('data-group', group);
-      const head = document.createElement('div');
-      head.className = 'pgroup-head';
-      const h = document.createElement('h3');
-      h.textContent = group;
-      const cnt = document.createElement('span');
-      cnt.className = 'cnt';
-      cnt.textContent = list.length + '개사';
-      head.appendChild(h);
-      head.appendChild(cnt);
-      sec.appendChild(head);
+      sec.innerHTML = '<div class="pgroup-head"><h3>' + esc(group) + '</h3><span class="cnt">' + list.length + '개사</span><i></i></div>';
       const inner = document.createElement('div');
-      inner.className = 'portal-grid';
-      list.forEach((f) => inner.appendChild(buildCard(f, favs)));
+      inner.className = 'logogrid';
+      list.forEach((f) => inner.appendChild(buildTile(f, favs)));
       sec.appendChild(inner);
       grid.appendChild(sec);
     });
     if (!total) grid.innerHTML = '<p class="muted small portal-empty">해당하는 보험사가 없습니다.</p>';
+    const tot = $('#portalTotal');
+    if (tot) tot.textContent = (q || favOnly ? total + '개 표시' : FORMS.length + '개사');
   }
 
-  /* ---------------- 보험사 상세정보 (! 버튼) ---------------- */
+  /* ---------------- 보험사 상세 시트 ---------------- */
   const MEMO_KEY = (id) => 'ip.memo.' + id;
 
-  function numRow(label, num) {
-    if (!num || num === '-') return '';
-    /* '1588-2288 → 9→3→2번(가상팩스)'처럼 설명이 섞인 값은 숫자만 모으면 엉뚱한 번호가 되므로
-       전화번호 모양(숫자·하이픈·괄호·공백)일 때만 tel: 링크를 겁니다. */
-    const plain = /^[\d\-\s()+]+$/.test(String(num));
-    const d = plain ? digits(num) : '';
-    return '<div class="num-row"><span class="lb">' + esc(label) + '</span>' +
-      '<span class="nm">' + (d ? '<a href="tel:' + d + '">' + esc(num) + '</a>' : esc(num)) + '</span>' +
-      (d ? '<button class="copy" type="button" data-copy="' + esc(num) + '">복사</button>' : '') + '</div>';
+  /* '1588-2288 → 9→3→2번(가상팩스)' 처럼 설명이 섞인 값에서도 전화번호 토막만 뽑아 냅니다 */
+  function numToken(v) {
+    const s = String(v == null ? '' : v);
+    const m = s.match(/\d{2,4}(?:-\d{3,4}){1,2}/);
+    if (m) return m[0];
+    return /^[\d\-\s()+]+$/.test(s) ? s.trim() : '';
   }
 
-  function openInsDialog(f) {
-    const dlg = $('#insDialog');
-    $('#insDlgTitle').textContent = f.name + ' 상세정보';
-    const memo = load(MEMO_KEY(f.id), { login: '', note: '' });
-    const portalLink = f.portal
-      ? '<a class="primary" href="' + esc(f.portal) + '" target="_blank" rel="noopener">설계사 전산 접속 ↗</a>'
-      : '<a class="disabled" title="전산 주소 미확인">설계사 전산 주소 미확인</a>';
-    $('#insDlgBody').innerHTML =
-      '<div class="dlg-top"><h3>' + esc(f.name) + '</h3><span class="grp">' + esc(f.group) + '</span></div>' +
-      '<p class="biz-note">권장 브라우저: <b>Edge / Chrome</b> · 전산은 각 사 설계사 계정으로 로그인합니다.</p>' +
-      '<div class="dlg-sec"><h4>접속</h4><div class="dlg-links">' + portalLink +
-        '<a href="' + esc(f.home) + '" target="_blank" rel="noopener">공식 홈페이지 ↗</a>' +
-        '<a href="' + esc(f.claim) + '" target="_blank" rel="noopener">청구안내 ↗</a></div></div>' +
-      '<div class="dlg-sec"><h4>연락처</h4>' +
-        numRow('고객센터', f.tel) + numRow('인콜 모니터링', f.incall) +
-        numRow('전산 헬프데스크', f.help) + numRow('보험금 청구 팩스', f.fax) +
-      '</div>' +
-      '<div class="dlg-sec"><h4>바로가기</h4><div class="dlg-links">' +
-        '<a href="' + esc(f.terms) + '" target="_blank" rel="noopener">상품 약관 ↗</a></div></div>' +
-      '<div class="dlg-sec"><h4>내 계정 메모</h4>' +
-        '<div class="memo-grid">' +
-          '<input id="memoLogin" placeholder="전산 아이디 / 사번" value="' + esc(memo.login) + '">' +
-          '<textarea id="memoNote" rows="3" placeholder="예: 담당 지점, 자주 쓰는 메뉴, 갱신일 등">' + esc(memo.note) + '</textarea>' +
-        '</div>' +
-        '<div class="memo-save"><button class="btn sm" id="memoSave" type="button">메모 저장</button>' +
-        '<span class="muted small" id="memoMsg"></span></div>' +
-        '<p class="memo-note">이 브라우저에만 저장됩니다. 비밀번호는 저장하지 마세요.</p></div>';
+  function rowHtml(label, value) {
+    if (value == null) return '';
+    const v = String(value).trim();
+    if (!v || v === '-') return '';                 /* 값 없는 항목은 깔끔히 숨김 */
+    const tok = numToken(v);
+    const num = digits(tok);
+    const plain = /^[\d\-\s()+]+$/.test(v);
+    return '<li class="srow">' +
+      '<span class="slabel">' + esc(label) + '</span>' +
+      '<span class="sval' + (plain ? '' : ' note') + '">' + esc(v) + '</span>' +
+      (num && num.length >= 8
+        ? '<span class="sacts">' +
+            '<a class="sbtel" href="tel:' + num + '" data-copy="' + esc(tok) + '">전화</a>' +
+            '<button class="scopy" type="button" data-copy="' + esc(tok) + '">복사</button>' +
+          '</span>'
+        : '') +
+      '</li>';
+  }
 
-    $$('#insDlgBody .copy').forEach((b) => b.addEventListener('click', () => {
-      copyText(digits(b.dataset.copy), b);
-    }));
-    $$('#insDlgBody .dlg-links a[href]').forEach((a) => {
-      a.addEventListener('click', () => {
-        toast(f.name + ' ' + a.textContent.replace('↗', '').trim(), '새 탭에서 엽니다 · 안 보이면 브라우저 팝업 차단을 확인하세요');
-      });
-    });
-    $('#memoSave').addEventListener('click', () => {
-      save(MEMO_KEY(f.id), { login: $('#memoLogin').value.trim(), note: $('#memoNote').value.trim() });
-      $('#memoMsg').textContent = '저장했습니다.';
-      setTimeout(() => ($('#memoMsg').textContent = ''), 1500);
-    });
+  function openSheet(f) {
+    const dlg = $('#insSheet');
+    current = f;
+    $('#sheetName').textContent = f.name;
+    const badge = $('#sheetBadge');
+    badge.textContent = f.group || '손해보험';
+    badge.setAttribute('data-g', f.group || '손해보험');
+
+    const lg = $('#sheetLogo');
+    lg.src = logoOf(f);
+    lg.alt = f.name + ' 로고';
+
+    const portal = $('#sheetPortal');
+    if (f.portal) {
+      portal.href = f.portal;
+      portal.classList.remove('off');
+      portal.removeAttribute('aria-disabled');
+      portal.innerHTML = '<span>보험회사 전산</span><em aria-hidden="true">↗</em>';
+    } else {
+      portal.href = f.home || '#';
+      portal.innerHTML = '<span>공식 홈페이지</span><em aria-hidden="true">↗</em>';
+    }
+
+    $('#sheetRows').innerHTML =
+      rowHtml('고객센터', f.tel) +
+      rowHtml('인콜 모니터링', f.incall) +
+      rowHtml('전산 헬프데스크', f.help) +
+      rowHtml('보험금 청구팩스', f.fax);
+
+    $('#sheetFoot').innerHTML =
+      '<a href="' + esc(f.terms) + '" target="_blank" rel="noopener">약관 확인</a>' +
+      '<a href="' + esc(f.claim) + '" target="_blank" rel="noopener">공식 청구안내</a>' +
+      '<a href="' + esc(f.home) + '" target="_blank" rel="noopener">홈페이지</a>';
+
+    const memo = load(MEMO_KEY(f.id), { login: '', note: '' });
+    $('#memoLogin').value = memo.login || '';
+    $('#memoNote').value = memo.note || '';
+    $('#memoMsg').textContent = '';
+    const det = $('.sheet-memo');
+    if (det) det.open = false;
+
     if (!dlg.open) dlg.showModal();
+    const box = dlg.querySelector('.sheet-in');
+    if (box) box.scrollTop = 0;
+  }
+
+  function closeSheet() {
+    const dlg = $('#insSheet');
+    if (dlg && dlg.open) dlg.close();
+  }
+
+  /* 청구서 작성 탭으로 넘어가서 그 보험사 서식을 골라 줍니다
+     (분류 탭·검색어 초기화와 active 표시는 claim-engine 의 selectInsurer 가 맡습니다) */
+  function jumpToClaim(id) {
+    closeSheet();
+    const nav = document.querySelector('.nav-link[data-tab="claim"]');
+    if (nav) nav.click();
+    const f = byId[id];
+    const ok = !!(window.PORTAL_CLAIM && window.PORTAL_CLAIM.select(id));
+    if (ok) {
+      toast((f ? f.name : '') + ' 청구서', '청구서 작성 탭으로 이동했습니다');
+    } else {
+      const pill = document.querySelector('#claim-insPills button[data-id="' + id + '"]');
+      if (pill) { pill.click(); toast((f ? f.name : '') + ' 청구서', '청구서 작성 탭으로 이동했습니다'); }
+      else toast('청구서 준비 중', (f ? f.name : '') + ' 서식은 아직 등록되지 않았습니다');
+    }
+    const root = document.getElementById('view-claim');
+    if (root && window.matchMedia('(max-width: 999px)').matches) {
+      root.setAttribute('data-view', 'form');
+      $$('.claim-tabs button').forEach((x) => x.classList.toggle('on', x.getAttribute('data-view') === 'form'));
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   /* ---------------- 도구 ---------------- */
@@ -206,13 +265,47 @@
     FORMS.forEach((f) => { byId[f.id] = f; });
 
     $('#todayChip').textContent = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) + ' 작성일 자동';
-    $('#closeInsDialog').addEventListener('click', () => $('#insDialog').close());
-    $('#insDialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
     $('#portalSearch').addEventListener('input', renderPortal);
     $('#favOnly').addEventListener('click', (e) => {
       const on = e.currentTarget.getAttribute('aria-pressed') === 'true';
       e.currentTarget.setAttribute('aria-pressed', on ? 'false' : 'true');
       renderPortal();
+    });
+
+    const dlg = $('#insSheet');
+    $('#sheetClose').addEventListener('click', closeSheet);
+    /* 바깥(어두운 배경)을 눌러도 닫힙니다. ESC 는 <dialog> 기본 동작 */
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) closeSheet(); });
+
+    $('#sheetClaim').addEventListener('click', () => { if (current) jumpToClaim(current.id); });
+
+    $('#sheetRows').addEventListener('click', (e) => {
+      const cp = e.target.closest('.scopy');
+      if (cp) { copyText(String(cp.dataset.copy || '').trim(), cp); return; }
+      const tel = e.target.closest('a[href^="tel:"]');
+      /* PC(마우스)에서는 전화 앱이 없으니 번호 복사로 대신합니다 */
+      if (tel && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        e.preventDefault();
+        copyText(String(tel.dataset.copy || tel.getAttribute('href').replace('tel:', '')).trim(), null);
+        toast('번호를 복사했습니다', '붙여넣기 해서 걸어 주세요');
+      }
+    });
+
+    $('#sheetFoot').addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || !current) return;
+      toast(current.name + ' ' + a.textContent.trim(), '새 탭에서 엽니다 · 안 보이면 브라우저 팝업 차단을 확인하세요');
+    });
+    $('#sheetPortal').addEventListener('click', () => {
+      if (!current) return;
+      toast(current.name + ' 전산', '새 탭에서 엽니다 · 안 보이면 브라우저 팝업 차단을 확인하세요');
+    });
+
+    $('#memoSave').addEventListener('click', () => {
+      if (!current) return;
+      save(MEMO_KEY(current.id), { login: $('#memoLogin').value.trim(), note: $('#memoNote').value.trim() });
+      $('#memoMsg').textContent = '저장했습니다.';
+      setTimeout(() => { $('#memoMsg').textContent = ''; }, 1500);
     });
 
     initTabs();
