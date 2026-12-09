@@ -18984,7 +18984,7 @@ window.CLAIM_FORMS = [
   "pages": [
    {
     "src": "assets/pages/fubon0.jpg",
-    "cap": "사고보험금 청구서 · 인적사항·청구내용·수령계좌·청구인 서명 (2026.06판)"
+    "cap": "사고보험금 청구서 · 인적사항·청구내용·수령계좌·청구인 서명 (2026.10판)"
    },
    {
     "src": "assets/pages/fubon1.jpg",
