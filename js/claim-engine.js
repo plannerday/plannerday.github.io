@@ -177,6 +177,15 @@
         if (am) kr.push(parseInt(am, 10) + '월');
         if (ad) kr.push(parseInt(ad, 10) + '일');
         return kr.join(' ');
+      case 'acc_date_dot':
+        /* 사고일시를 구분선 없는 한 칸에 '2026.11.28' 로 찍을 때 (AIA생명) */
+        var ay3 = String(S.acc_y || '').trim(), am3 = String(S.acc_m || '').trim(), ad3 = String(S.acc_d || '').trim();
+        if (!ay3 && !am3 && !ad3) return '';
+        var dt3 = [];
+        if (ay3) dt3.push(ay3);
+        if (am3) dt3.push(pad2(parseInt(am3, 10)));
+        if (ad3) dt3.push(pad2(parseInt(ad3, 10)));
+        return dt3.join('.');
       case 'accident_place': return S.place;
       case 'place_desc':
         /* 사고장소와 경위를 한 칸에 같이 적는 서식(삼성생명) — '장소 / 경위' */

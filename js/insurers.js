@@ -456,6 +456,21 @@ window.PORTAL_INSURERS = [
   "logo": "assets/logos/fubon.png"
  },
  {
+  "id": "aia",
+  "name": "AIA생명",
+  "short": "AIA생명",
+  "group": "생명보험",
+  "fax": "02-2021-4540",
+  "tel": "1588-9898",
+  "incall": "1588-2513",
+  "help": "1588-2937",
+  "portal": "https://imap.aia.co.kr",
+  "terms": "https://www.aia.co.kr/ko/disclosure/our-products.html",
+  "claim": "https://www.aia.co.kr/ko/customer-support/customer-guide/forms/claims.html",
+  "home": "https://www.aia.co.kr",
+  "logo": "assets/logos/aia.png"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
