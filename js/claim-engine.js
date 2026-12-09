@@ -143,6 +143,17 @@
       case 'claimant_rrn':
         /* 수익자(청구권자) 주민번호 — 다를 때는 수익자 칸 값을, 본인 청구면 피보험자 주민번호를 찍습니다 */
         return isDiff() ? (S.claimant_rrn || '') : S.rrn;
+      case 'insured_rrn_front':
+        /* 주민번호가 한 줄 칸이고 가운데 '-'만 인쇄된 서식(처브라이프생명) — 앞 6자리/뒤 7자리를 나눠 찍습니다 */
+        return String(S.rrn || '').replace(/\D/g, '').slice(0, 6);
+      case 'insured_rrn_back':
+        return String(S.rrn || '').replace(/\D/g, '').slice(6, 13);
+      case 'claimant_rrn_front':
+        var crf = String(isDiff() ? (S.claimant_rrn || '') : (S.rrn || '')).replace(/\D/g, '');
+        return crf.slice(0, 6);
+      case 'claimant_rrn_back':
+        var crb = String(isDiff() ? (S.claimant_rrn || '') : (S.rrn || '')).replace(/\D/g, '');
+        return crb.slice(6, 13);
       case 'claimant_phone':
         return isDiff() ? (S.claimant_phone || '') : S.phone;
       case 'insured_name_echo':
@@ -192,6 +203,12 @@
         var pp = String(S.place || '').trim(), dd = String(S.desc || '').trim();
         return [pp, dd].filter(function (v) { return v; }).join(' / ');
       case 'accident_desc': return S.desc;
+      case 'accident_desc_full':
+        /* 사고경위 한 칸뿐인 서식(처브라이프생명) — 경위 / 병원 / 진단명을 한 줄로 이어 찍습니다 */
+        var segs = [String(S.desc || '').trim(), String(S.hospital || '').trim()];
+        var dx = String(S.diagnosis || '').trim();
+        if (dx) segs.push('진단: ' + dx);
+        return segs.filter(function (v) { return v; }).join(' / ');
       case 'hospital': return S.hospital;
       case 'diagnosis': return S.diagnosis;
       case 'bank': return S.bank;

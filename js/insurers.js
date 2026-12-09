@@ -471,6 +471,21 @@ window.PORTAL_INSURERS = [
   "logo": "assets/logos/aia.png"
  },
  {
+  "id": "chubblife",
+  "name": "처브라이프생명",
+  "short": "처브라이프",
+  "group": "생명보험",
+  "fax": "02-3480-7801",
+  "tel": "1599-4600",
+  "incall": "1599-4600",
+  "help": "1599-4646",
+  "portal": "https://esmart.chubblife.co.kr/",
+  "terms": "https://www.chubblife.co.kr/front/official/sale/list.do",
+  "claim": "https://www.chubblife.co.kr/front/ctmcenter/insurance/list.do",
+  "home": "https://www.chubblife.co.kr",
+  "logo": "assets/logos/chubblife.png"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
