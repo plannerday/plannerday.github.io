@@ -19961,11 +19961,11 @@ window.CLAIM_FORMS = [
     "t": "para",
     "k": "accident_desc",
     "x": 147,
-    "y": 570.8,
-    "sz": 7.2,
+    "y": 569.5,
+    "sz": 7.0,
     "w": 84,
     "lines": 2,
-    "lh": 7.8,
+    "lh": 7.3,
     "clip": true
    },
    {
