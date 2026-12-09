@@ -420,7 +420,7 @@ window.PORTAL_INSURERS = [
   "tel": "1577-3311",
   "incall": "-",
   "help": "-",
-  "portal": "https://wsfa.fubonhyundai.com/",
+  "portal": "https://ez.fubonhyundai.com/wsOnl/WebCube.jsp",
   "terms": "https://www.fubonhyundai.com/#CUSI150000000000",
   "claim": "https://www.fubonhyundai.com/#CUSI070100000000",
   "home": "https://www.fubonhyundai.com"
