@@ -412,6 +412,20 @@ window.PORTAL_INSURERS = [
   "home": "https://www.abllife.co.kr"
  },
  {
+  "id": "fubon",
+  "name": "푸본현대생명",
+  "short": "푸본현대",
+  "group": "생명보험",
+  "fax": "0505-106-0311 (총 청구금액 100만원 이하)",
+  "tel": "1577-3311",
+  "incall": "-",
+  "help": "-",
+  "portal": "https://wsfa.fubonhyundai.com/",
+  "terms": "https://www.fubonhyundai.com/#CUSI150000000000",
+  "claim": "https://www.fubonhyundai.com/#CUSI070100000000",
+  "home": "https://www.fubonhyundai.com"
+ },
+ {
   "id": "kakaopay",
   "name": "카카오페이손해보험",
   "short": "카카오페이",
