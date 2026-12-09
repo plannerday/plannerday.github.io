@@ -18980,6 +18980,8 @@ window.CLAIM_FORMS = [
   "title": "푸본현대생명 보험금 청구서",
   "consentReq": "(2·3·4·5쪽 · 22개)",
   "consentOpt": "(5쪽 · 1개)",
+  "idcard": true,
+  "idcardNote": "주민등록증은 발급일자, 운전면허증은 면허번호·일련번호를 적습니다",
   "recentsKey": "fubon.recents",
   "pages": [
    {
