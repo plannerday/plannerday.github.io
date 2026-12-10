@@ -431,7 +431,7 @@
   .sg-search input{flex:1 1 auto}
   .pdf-search{flex-wrap:nowrap}
   .pdf-search input{flex:1 1 auto}
-  .pdf-search #pdfClear{display:none}
+  .pdf-search .btn-tool{padding:8px 9px}
   .pdf-drop{padding:13px 13px;gap:10px}
   .pdf-drop-t b{font-size:12.5px;line-height:1.45}
   .pdf-drop-t em{font-size:11px}
