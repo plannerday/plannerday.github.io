@@ -895,7 +895,7 @@
   const PDF_HIT_CAP = 150;
 
   const P = {
-    lib: null, doc: null, name: '', total: 0, chars: 0, scan: false,
+    lib: null, mainWorker: null, workerMode: '', doc: null, name: '', total: 0, chars: 0, scan: false,
     texts: [], idx: [], ready: 0, token: 0, seq: 0,
     busy: false, q: '', view: 0, zoom: 1, rt: null
   };
@@ -905,15 +905,39 @@
     const lib = window.pdfjsLib;
     if (!lib) return null;
     P.lib = lib;
-    const hosted = location.protocol === 'http:' || location.protocol === 'https:';
-    if (hosted) {
-      /* 같은 사이트의 vendor 폴더에서 워커를 띄웁니다 */
-      try { lib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js?v=20261211d'; } catch (e) {}
-    } else {
-      /* file:// — 워커를 띄울 수 없어 메인 스레드에서 처리(worker 스크립트는 미리 읽어 둔 상태) */
-      try { lib.PDFWorkerUtil.isWorkerDisabled = true; } catch (e) {}
-    }
+    /* 단일 파일·file:// 을 위해 미리 읽어 둔 워커 사본 (없을 수도 있음) */
+    P.mainWorker = window.pdfjsWorker || null;
     return lib;
+  }
+
+  /* vendor 워커 파일이 실제로 있는지 먼저 확인해 워커 방식과 메인 스레드 방식을 고릅니다.
+     (카톡용 단일 파일은 워커 파일이 없으므로 처음부터 메인 스레드로 갑니다 —
+      한 번 실패한 PDF.js 가 그 실패를 기억해 다시 시도하지 않기 때문입니다.) */
+  async function pdfPickWorker(lib) {
+    if (P.workerMode) return P.workerMode;
+    const url = 'vendor/pdf.worker.min.js?v=20261211d';
+    let ok = false;
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      try {
+        const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+        ok = !!(r && r.ok);
+      } catch (e) { ok = false; }
+    }
+    if (ok) {
+      try { lib.GlobalWorkerOptions.workerSrc = url; } catch (e) {}
+      /* 메인 스레드 사본이 있으면 PDF.js 가 워커를 아예 만들지 않으므로 잠시 감춥니다 */
+      try { delete window.pdfjsWorker; } catch (e) {}
+      P.workerMode = 'worker';
+    } else {
+      P.workerMode = 'main';
+    }
+    return P.workerMode;
+  }
+
+  /* 워커를 못 띄운 환경(오프라인·단일 파일을 웹에서 연 경우) — 메인 스레드로 되돌립니다 */
+  function pdfFakeWorker(lib) {
+    if (P.mainWorker) { try { window.pdfjsWorker = P.mainWorker; } catch (e) {} }
+    try { if (lib.PDFWorkerUtil) lib.PDFWorkerUtil.isWorkerDisabled = true; } catch (e) {}
   }
 
   function pdfStat(txt) { $('#pdfStat').textContent = txt; }
@@ -1239,6 +1263,7 @@
       return;
     }
 
+    await pdfPickWorker(lib);
     const token = ++P.token;
     pdfResetDoc();
     P.busy = true;
@@ -1266,8 +1291,8 @@
       lastErr = e;
       const nm = (e && e.name) || '';
       if (nm !== 'PasswordException' && nm !== 'InvalidPDFException') {
-        /* 워커를 못 띄운 환경(오프라인·file://) — 메인 스레드로 다시 시도 */
-        try { lib.PDFWorkerUtil.isWorkerDisabled = true; } catch (e2) {}
+        /* 워커를 못 띄운 환경(오프라인·단일 파일을 웹에서 연 경우) — 메인 스레드로 다시 시도 */
+        pdfFakeWorker(lib);
         try { doc = await pdfOpenDoc(lib, buf); } catch (e3) { lastErr = e3; }
       }
     }
