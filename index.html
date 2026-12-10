@@ -29,9 +29,9 @@
   "description": "34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 담보·구비서류 찾기를 한 화면에서 쓰는 보험설계사 업무 포털"
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261210a">
-<link rel="stylesheet" href="css/claim.css?v=20261210a">
-<link rel="stylesheet" href="css/coverage.css?v=20261210a">
+<link rel="stylesheet" href="css/style.css?v=20261210b">
+<link rel="stylesheet" href="css/claim.css?v=20261210b">
+<link rel="stylesheet" href="css/coverage.css?v=20261210b">
 </head>
 <body>
 <header class="topbar">
@@ -412,14 +412,14 @@
   <section class="content">
     <div class="page-head">
       <h1>담보·서류 찾기</h1>
-      <p class="page-sub">질환·수술 이름이나 <b>KCD 코드</b>를 넣으면 청구 가능한 담보와 구비서류를 바로 보여 줍니다. 초성(<b>ㅂㄴㅈ</b>)도 됩니다.</p>
+      <p class="page-sub"><b>KCD 전체 44,846개 코드</b>에서 찾습니다. 코드·병명·초성(<b>ㄱㅈㅂㅇㅇ</b>)을 넣으면 청구 가능한 담보와 구비서류를 바로 보여 줍니다.</p>
     </div>
 
     <div class="cov-note" id="covNote">보험사·상품·가입연도별 약관에 따라 1~5종 및 N대 질병수술비 해당 여부가 다릅니다. 청구 전 증권·약관을 꼭 확인하세요.</div>
 
     <div class="cov-search">
       <span class="cov-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-      <input id="covSearch" type="search" placeholder="KCD 코드 · 질환명 · 초성 · 수술/골절 (예: S72, 백내장, ㅂㄴㅈ)" autocomplete="off" aria-label="질환·KCD 코드 검색">
+      <input id="covSearch" type="search" placeholder="KCD 코드 · 병명 · 초성 (예: S72.3, 백내장, ㄱㅈㅂㅇㅇ)" autocomplete="off" aria-label="질환·KCD 코드 검색">
       <button type="button" class="cov-clear" id="covClear" aria-label="검색어 지우기">지우기</button>
     </div>
 
@@ -480,11 +480,12 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261210a"></script>
-<script src="js/claim-forms.js?v=20261210a"></script>
-<script src="js/claim-engine.js?v=20261210a"></script>
-<script src="js/coverage-data.js?v=20261210a"></script>
-<script src="js/app.js?v=20261210a"></script>
-<script src="js/coverage.js?v=20261210a"></script>
+<script src="js/insurers.js?v=20261210b"></script>
+<script src="js/claim-forms.js?v=20261210b"></script>
+<script src="js/claim-engine.js?v=20261210b"></script>
+<script src="js/coverage-data.js?v=20261210b"></script>
+<script src="js/kcd-all.js?v=20261210b"></script>
+<script src="js/app.js?v=20261210b"></script>
+<script src="js/coverage.js?v=20261210b"></script>
 </body>
 </html>
