@@ -609,7 +609,7 @@
   function sgWarnText(it) {
     const a = it.a || '';
     if (!a) return '회사·가입시기별 종수 상이 (약관 확인)';
-    return a.indexOf('종') >= 0 ? '회사·가입시기별 ' + a + ' 상이 (약관 확인)' : a + ' (약관 확인)';
+    return /^[1-5](\s*[~\-–]\s*[1-5])?종$/.test(a) ? '회사·가입시기별 ' + a + ' 상이 (약관 확인)' : a + ' (약관 확인)';
   }
 
   function sgHit(it, w) {
