@@ -205,8 +205,9 @@
   function hasCond(s) { return /\([^)]*시\)/.test(s) || /수술\s*시/.test(s) || /입원\s*시/.test(s); }
   function condLabel(x) {
     var s = String(x);
-    if (isLoss(s) || hasCond(s)) return s;      /* 이미 조건이 적힌 담보는 그대로 */
-    if (s.indexOf('입원일당') >= 0) return s + ' (입원 시)';
+    /* 이미 조건·확인·불가 문구가 있거나, 진단비(진단 시 지급)면 그대로 둡니다 */
+    if (isLoss(s) || hasCond(s) || /없음|약관\s*확인/.test(s) || covHead(s).indexOf('진단비') >= 0) return s;
+    if (s.indexOf('입원일당') >= 0) return s.indexOf('(') >= 0 ? s : s + ' (입원 시)';
     if (s.indexOf('수술') >= 0) return s + ' (수술 시·약관 확인)';
     return s;
   }
