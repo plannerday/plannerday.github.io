@@ -16,11 +16,15 @@
 
   /* ---------------- 탭 ---------------- */
   function showTab(tab) {
+    if (tab !== 'portal' && tab !== 'claim' && tab !== 'coverage') tab = 'portal';
     $$('.nav-link').forEach((x) => x.classList.toggle('active', x.dataset.tab === tab));
     $('#view-claim').hidden = tab !== 'claim';
     $('#view-portal').hidden = tab !== 'portal';
+    const cov = $('#view-coverage');
+    if (cov) cov.hidden = tab !== 'coverage';
     document.documentElement.setAttribute('data-tab', tab);
     if (tab === 'portal') renderPortal();
+    if (tab === 'coverage' && window.PORTAL_COVERAGE) window.PORTAL_COVERAGE.refresh();
     if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
@@ -36,7 +40,8 @@
       });
     });
     const start = (location.hash || '').replace('#', '');
-    showTab(start === 'claim' ? 'claim' : 'portal');   /* 첫 화면 = 전산 바로가기 */
+    /* 첫 화면 = 전산 바로가기. #claim · #coverage 로 바로 들어올 수는 있습니다 */
+    showTab(start === 'claim' ? 'claim' : (start === 'coverage' ? 'coverage' : 'portal'));
   }
 
   /* ---------------- 전산 바로가기: 공식 로고 타일 ---------------- */
@@ -310,6 +315,10 @@
 
     initTabs();
   }
+
+  /* 다른 파일(coverage.js)이 탭 이동·안내 문구를 쓸 수 있게 열어 둡니다 */
+  window.PORTAL_TABS = { show: showTab };
+  window.PORTAL_TOAST = toast;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

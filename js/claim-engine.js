@@ -1208,10 +1208,24 @@
     return true;
   }
 
-  /* 다른 화면(전산 바로가기 상세 시트)에서 청구서를 바로 열 때 쓰는 연결구 */
+  /* 다른 화면(전산 바로가기 상세 시트 · 담보·서류 찾기)에서 청구서를 바로 열 때 쓰는 연결구 */
   window.PORTAL_CLAIM = {
     select: selectInsurer,
-    current: function () { return FORM ? FORM.id : ''; }
+    current: function () { return FORM ? FORM.id : ''; },
+    /* 담보 찾기 카드의 [이 내용으로 청구서 작성] — 진단명·청구 담보·사고 구분을 한 번에 채웁니다.
+       values: { claim_type:'disease'|'injury', coverages:[...], diagnosis:'…' } */
+    fill: function (values) {
+      if (!FORM || !values) return false;
+      Object.keys(values).forEach(function (k) {
+        if (!(k in DEF)) return;
+        var v = values[k];
+        if (Array.isArray(DEF[k]) && !Array.isArray(v)) v = [v];
+        S[k] = v;
+        put(k, S[k]);
+      });
+      render();          /* A4 미리보기 + 입력칸/버튼 표시를 모두 상태값에 맞춤 */
+      return true;
+    }
   };
 
   function selectForm(id) {

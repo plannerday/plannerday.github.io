@@ -1,0 +1,152 @@
+/* ══════════════════════════════════════════════════════════════
+   담보·서류 찾기 (2026-12-10) — KCD 코드·질환명·초성 검색
+   설계사데이 기존 톤(파란 포인트 · 흰 카드 · 14~16px 라운드)에 맞춥니다.
+   모든 규칙은 #view-coverage 안에서만 적용됩니다.
+   ══════════════════════════════════════════════════════════════ */
+#view-coverage .page-sub b{color:#1d4ed8;font-weight:700}
+
+/* 상단 주의 문구 */
+.cov-note{
+  background:#fffbeb;border:1px solid #fde68a;border-radius:12px;
+  padding:11px 14px;font-size:12.5px;line-height:1.55;color:#92400e;
+}
+.cov-note::before{content:"⚠ "}
+
+/* 검색창 */
+.cov-search{position:relative}
+.cov-search input[type=search]{
+  width:100%;padding:15px 74px 15px 46px;border:2px solid #dbe3ee;border-radius:14px;
+  background:#fff;font:inherit;font-size:15px;font-weight:600;color:#0f172a;letter-spacing:-.02em;
+  -webkit-appearance:none;appearance:none;
+}
+.cov-search input[type=search]::-webkit-search-cancel-button{display:none}
+.cov-search input[type=search]:focus{
+  outline:none;border-color:#2563eb;box-shadow:0 0 0 4px #eff4ff;
+}
+.cov-search input[type=search]::placeholder{color:#9aa3af;font-weight:500;letter-spacing:-.03em}
+.cov-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#94a3b8;line-height:0;pointer-events:none}
+.cov-clear{
+  position:absolute;right:9px;top:50%;transform:translateY(-50%);
+  border:1px solid #e2e8f0;background:#f8fafc;color:#64748b;font:inherit;font-size:12px;font-weight:700;
+  padding:6px 11px;border-radius:9px;cursor:pointer;
+}
+.cov-clear:hover{background:#eef2f7;color:#334155}
+
+/* 빠른 필터 칩 */
+.cov-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cov-chips button{
+  border:1px solid #e2e8f0;background:#fff;color:#475569;font:inherit;font-size:12.5px;font-weight:700;
+  padding:7px 12px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;transition:.12s;
+}
+.cov-chips button:hover{border-color:#c7d2fe;background:#fafbff;color:#1d4ed8}
+.cov-chips button.on{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 6px 14px -10px rgba(37,99,235,.9)}
+
+/* 결과 수 */
+.cov-bar{display:flex;align-items:baseline;gap:10px;font-size:12.5px;color:#6b7280;margin:-2px 0 -2px}
+.cov-bar b{color:#1d4ed8;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.cov-bar span + span{font-size:11.5px;color:#9aa3af}
+.cov-tip-line{margin-left:auto;font-size:11.5px;color:#9aa3af}
+
+/* 카드 목록 */
+.cov-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.cov-card{
+  background:#fff;border:1px solid #e7eaf0;border-radius:14px;overflow:hidden;
+  transition:border-color .14s, box-shadow .14s;
+}
+.cov-card:hover{border-color:#c9d8ff}
+.cov-card.open{border-color:#bcd0ff;box-shadow:0 14px 26px -22px rgba(37,99,235,.75)}
+
+.cov-head{
+  display:flex;align-items:center;gap:8px;width:100%;padding:12px 13px;
+  background:none;border:0;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.cov-card.open .cov-head{border-bottom:1px solid #f1f4f9;background:linear-gradient(#fbfcff,#fff)}
+.cov-code{
+  flex:none;font-size:11.5px;font-weight:800;color:#1d4ed8;background:#eff4ff;
+  border-radius:6px;padding:3px 7px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+}
+.cov-name{
+  flex:1;min-width:0;font-size:14px;font-weight:700;color:#111827;letter-spacing:-.035em;line-height:1.3;
+}
+.cov-kind{flex:none;font-size:10.5px;font-weight:800;padding:2.5px 7px;border-radius:999px;letter-spacing:-.01em}
+.cov-kind.i{color:#b45309;background:#fef3e2}
+.cov-kind.d{color:#0f766e;background:#e7f7f5}
+.cov-nd{
+  flex:none;display:inline-block;font-size:10.5px;font-weight:700;color:#92400e;background:#fffbeb;
+  border:1px solid #fde68a;border-radius:7px;padding:2.5px 7px;white-space:nowrap;
+}
+.cov-nd.body-only{display:inline-block;margin:0 0 10px;white-space:normal;line-height:1.45}
+.cov-nd b{font-weight:800}
+.cov-nd em{font-style:normal;font-weight:600;color:#a16207}
+.cov-arrow{flex:none;color:#9aa3af;transition:transform .16s}
+.cov-card.open .cov-arrow{transform:rotate(180deg);color:#1d4ed8}
+
+/* 펼친 내용 */
+.cov-body{display:none;padding:12px 14px 14px}
+.cov-card.open .cov-body{display:block}
+.cov-sec{margin-top:11px}
+.cov-sec:first-child{margin-top:0}
+.cov-sec h4{
+  margin:0 0 6px;font-size:11.5px;font-weight:800;color:#6b7280;letter-spacing:.01em;
+  display:flex;align-items:center;gap:6px;
+}
+.cov-sec h4::before{content:"";width:3px;height:11px;border-radius:2px;background:#93c5fd}
+.cov-sec.doc h4::before{background:#6ee7b7}
+.cov-sec h4 span{font-weight:600;font-size:10.5px;color:#9ca3af}
+.cov-sec ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.cov-sec li{position:relative;padding-left:12px;font-size:12.5px;line-height:1.5;color:#374151;letter-spacing:-.02em}
+.cov-sec li::before{content:"";position:absolute;left:2px;top:7px;width:4px;height:4px;border-radius:50%;background:#bfdbfe}
+.cov-sec.doc li::before{background:#a7f3d0}
+
+.cov-tip{
+  margin:12px 0 0;background:#f7f9fc;border-left:3px solid #c7d2fe;border-radius:0 9px 9px 0;
+  padding:9px 11px;font-size:12px;line-height:1.55;color:#4b5563;letter-spacing:-.02em;
+}
+.cov-tip b{color:#1d4ed8;font-weight:800;margin-right:5px}
+
+.cov-act{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:11px;border-top:1px dashed #eef1f6}
+.cov-why{font-size:11.5px;font-weight:700;color:#6b7280;letter-spacing:-.02em}
+.cov-link{
+  margin-left:auto;flex:none;border:0;border-radius:10px;cursor:pointer;
+  background:linear-gradient(135deg,#2f6bf0,#1d4ed8);color:#fff;font:inherit;font-size:12.5px;font-weight:800;
+  padding:9px 13px;letter-spacing:-.03em;box-shadow:0 10px 18px -14px rgba(37,99,235,.95);
+}
+.cov-link:hover{filter:brightness(1.06)}
+.cov-link:active{transform:translateY(1px)}
+
+/* 빈 결과 · 하단 안내 */
+.cov-empty{margin:18px 0;padding:26px 16px;text-align:center;color:#6b7280;font-size:13px;
+  background:#fff;border:1px dashed #dbe3ee;border-radius:14px;line-height:1.6}
+.cov-empty b{color:#1d4ed8}
+.cov-fine{margin:16px 0 0;font-size:11.5px;line-height:1.6;color:#9aa3af}
+
+/* 청구서 탭으로 넘어갔을 때 진단명 칸을 잠깐 강조 */
+#cl-diagnosis.cov-flash{
+  animation:covFlash 2.2s ease-out;
+  border-color:#2563eb !important;background:#eff4ff !important;
+}
+@keyframes covFlash{
+  0%{box-shadow:0 0 0 0 rgba(37,99,235,.5)}
+  35%{box-shadow:0 0 0 5px rgba(37,99,235,.25)}
+  100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}
+}
+
+/* ── 반응형 ─────────────────────────────────────────── */
+@media (max-width:760px){
+  .cov-list{grid-template-columns:1fr}
+  .cov-tip-line{display:none}
+}
+@media (max-width:560px){
+  .cov-search input[type=search]{font-size:14px;padding:13px 66px 13px 40px}
+  .cov-ico{left:13px}
+  .cov-clear{right:7px;padding:5px 9px}
+  .cov-chips{gap:5px}
+  .cov-chips button{font-size:12px;padding:6px 10px}
+  .cov-head{padding:11px 11px;gap:6px}
+  .cov-name{font-size:13.5px}
+  .cov-head .cov-nd{display:none}          /* 좁은 화면: 펼쳤을 때 본문 배지로 확인 */
+  .cov-body{padding:11px 12px 13px}
+  .cov-act{flex-wrap:wrap}
+  .cov-link{margin-left:0;width:100%;text-align:center;padding:11px 13px}
+  .cov-why{order:-1}
+}
