@@ -199,14 +199,15 @@
   var MINOR_NOTE = '수술·깊은 봉합(근육·힘줄·신경 등) 시 상해수술비 검토 (단순 창상봉합술은 약관 확인)';
   var DISEASE_NOTE = '실제 수술 시 질병수술비 (약관 확인) · 입원 시 질병입원일당';
 
+  /* 담보명 옆에 조건을 붙입니다 — 상해수술비 (수술 시·약관 확인) 처럼 */
   function covHead(x) { return String(x).split('(')[0]; }
   function isLoss(x) { return covHead(x).indexOf('실손') >= 0; }
-  /* 상해수술비 → 상해수술비 (수술 시·약관 확인) / 상해입원일당 → 상해입원일당 (입원 시) */
+  function hasCond(s) { return /\([^)]*시\)/.test(s) || /수술\s*시/.test(s) || /입원\s*시/.test(s); }
   function condLabel(x) {
     var s = String(x);
-    if (isLoss(s)) return s;                     /* 실손은 처치와 무관하게 기본 담보 */
-    if (s.indexOf('입원일당') >= 0) return /입원\s*시/.test(s) ? s : s + ' (입원 시)';
-    if (s.indexOf('수술') >= 0 && !/수술\s*시/.test(s)) return s + ' (수술 시·약관 확인)';
+    if (isLoss(s) || hasCond(s)) return s;      /* 이미 조건이 적힌 담보는 그대로 */
+    if (s.indexOf('입원일당') >= 0) return s + ' (입원 시)';
+    if (s.indexOf('수술') >= 0) return s + ' (수술 시·약관 확인)';
     return s;
   }
 
@@ -240,13 +241,18 @@
   function fixCard(card) {
     var s;
     if (isMinorInjury(card)) {
+      /* 열린상처·타박상·염좌 — 실손이 메인, 수술비는 조건부로 분리 */
       s = splitCov(card.cov);
       card.cov = s.main.map(function (x) { return isLoss(x) ? String(x).replace(/^실손의료비/, '상해 실손의료비') : x; });
+      card.cv = (card.cv || []).filter(function (v) { return v !== '수술'; });
+      if (card.why === '수술') card.why = '통원';
       card.condNote = MINOR_NOTE;
       card.condItems = s.cond;
-    } else if (card.g === 'd' && card.lvl === 3) {
+    } else if (card.g === 'd' && card.lvl === 3 && card.kind === 'other') {
+      /* 감기·비염·장염처럼 갈래가 잡히지 않는 일반 질병 — 질병수술비는 조건부로 분리 */
       s = splitCov(card.cov);
       card.cov = s.main.map(function (x) { return isLoss(x) ? String(x).replace(/^실손의료비/, '질병 실손의료비') : x; });
+      card.cv = (card.cv || []).filter(function (v) { return v !== '수술'; });
       card.condNote = DISEASE_NOTE;
       card.condItems = s.cond;
     }
@@ -354,7 +360,7 @@
     }
     var g = GEN[kind] || GEN.other;
     return {
-      c: dotted(key), n: kit.name, g: g.g, cat: g.cat.slice(), nd: '',
+      c: dotted(key), n: kit.name, g: g.g, cat: g.cat.slice(), nd: '', kind: kind,
       cov: g.cov.slice(), doc: g.doc.slice(), tip: g.tip, why: g.why, cv: g.cv.slice(),
       lvl: 3
     };
