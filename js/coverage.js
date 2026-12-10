@@ -82,7 +82,8 @@
     if (it._codeFlat.indexOf(f) === 0) return 1;
     if (it._nameFlat.indexOf(f) === 0) return 2;
     if (it._nameFlat.indexOf(f) >= 0) return 3;
-    return 4;
+    if (flat(it.why) === f) return 4;      /* ‘수술·입원·통원’ 같은 처치 키워드는 청구사유가 같은 항목을 먼저 */
+    return 5;
   }
 
   function search() {
