@@ -234,9 +234,17 @@
       flat: { c: 10000, h: 15000, g: 20000 }
     },
     {
-      id: 'g4', name: '4세대', period: '2021.7~',
+      id: 'g4', name: '4세대', period: '2021.7~2026.5',
       rule: '급여 20% · 비급여 30% · 통원 최소공제 급여 1만(종합·상급 2만)/비급여 3만',
       min: { c: 10000, h: 10000, g: 20000 }
+    },
+    {
+      id: 'g5s', name: '5세대 중증(특약1)', period: '2026.5.6~',
+      rule: '급여 20% · 통원 Max[건보율 30·40·50%, 1만/2만] · 중증 비급여 30% · 통원 Max[30%, 3만]'
+    },
+    {
+      id: 'g5n', name: '5세대 비중증(특약2)', period: '2026.5.6~',
+      rule: '급여 20% · 통원 Max[건보율 30·40·50%, 1만/2만] · 비중증 비급여 50% · 통원 Max[50%, 5만] · 3대 비급여 제외'
     }
   ];
 
@@ -246,9 +254,11 @@
   const won = (n) => n.toLocaleString('ko-KR') + '원';
   const numOf = (el) => Number(String(el.value || '').replace(/\D/g, '')) || 0;
 
+  /* 세대별 예상 공제액 — base 는 그 세대가 보상하는 의료비 합계 */
   function calcSil(g, kind, inst, pay, nb, nb3) {
     const tot = pay + nb + nb3;
-    const third = nb3 > 0 ? Math.max(20000, nb3 * 0.30) : 0;   /* 3대 비급여 특약: 2만원과 30% 중 큰 금액 */
+    const third = nb3 > 0 ? Math.max(20000, nb3 * 0.30) : 0;   /* 3세대 3대 비급여 특약: 2만원과 30% 중 큰 금액 */
+    let base = tot;
     let ded = 0;
 
     if (g.id === 'g1') {
@@ -259,7 +269,7 @@
     } else if (g.id === 'g3s' || g.id === 'g3x') {
       const rate = pay * g.g + nb * g.nb;
       ded = kind === 'in' ? rate + third : Math.max(g.flat[inst], rate) + third;
-    } else {
+    } else if (g.id === 'g4') {
       const nbTot = nb + nb3;
       if (kind === 'in') {
         ded = pay * 0.20 + nbTot * 0.30;
@@ -268,9 +278,25 @@
         const nbPay = nbTot > 0 ? Math.max(30000, nbTot * 0.30) : 0;
         ded = gPay + nbPay;
       }
+    } else {
+      /* 5세대(2026.5.6~)
+         급여: 입원 20% / 통원 Max[건보 본인부담률(의원 30·병원 40·종합·상급 50%), 20%, 1만(병·의원)·2만(종합·상급)]
+         비급여: 중증 특약1 30%(통원 Max[30%, 3만]) / 비중증 특약2 50%(통원 Max[50%, 5만], 3대 비급여 제외) */
+      const gRate = { c: 0.30, h: 0.40, g: 0.50 }[inst];
+      const gMin = { c: 10000, h: 10000, g: 20000 }[inst];
+      const gDed = kind === 'in' ? pay * 0.20 : Math.max(pay * gRate, pay * 0.20, gMin);
+
+      const severe = g.id === 'g5s';
+      const nbBase = severe ? nb + nb3 : nb;          /* 비중증은 3대 비급여(도수·충격파·주사) 보장 제외 */
+      if (!severe) base = pay + nb;
+      const nbRate = severe ? 0.30 : 0.50;
+      const nbMin = severe ? 30000 : 50000;
+      const nbDed = nbBase > 0 ? (kind === 'in' ? nbBase * nbRate : Math.max(nbBase * nbRate, nbMin)) : 0;
+
+      ded = gDed + nbDed;
     }
-    ded = Math.min(Math.round(ded), tot);
-    return { ded: ded, get: tot - ded };
+    ded = Math.min(Math.round(ded), base);
+    return { base: base, ded: ded, get: base - ded };
   }
 
   function renderSil() {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>설계사데이 · 보험전산 바로가기 &amp; 청구서 자동입력</title>
-<meta name="description" content="설계사데이 — 34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 코드로 담보·구비서류를 찾는 담보 찾기, 고지의무 날짜 계산기와 실손 1~4세대 환급 비교·카톡 안내 멘트까지 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
+<meta name="description" content="설계사데이 — 34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 코드로 담보·구비서류를 찾는 담보 찾기, 고지의무 날짜 계산기와 실손 1~5세대 환급 비교·카톡 안내 멘트까지 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
 <meta name="keywords" content="설계사데이, 보험전산 바로가기, 보험금 청구서 자동입력, 보험설계사 포털, 보험사 전산, 보험금청구서 양식, KCD 코드, 담보 찾기, 보험금 청구 서류, 고지의무 계산기, 3.2.5 3.5.5, 실손 세대별 비교, 실비 계산기, 카톡 안내 멘트">
 <meta name="robots" content="index,follow">
 <meta name="naver-site-verification" content="7ce9b6ea5f368dfdf3c48f9506f70631180d14a2" />
@@ -29,10 +29,10 @@
   "description": "34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 담보·구비서류 찾기, 고지의무·실손 계산기와 카톡 안내 멘트를 한 화면에서 쓰는 보험설계사 업무 포털"
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261210d">
-<link rel="stylesheet" href="css/claim.css?v=20261210d">
-<link rel="stylesheet" href="css/coverage.css?v=20261210d">
-<link rel="stylesheet" href="css/tools.css?v=20261210d">
+<link rel="stylesheet" href="css/style.css?v=20261210e">
+<link rel="stylesheet" href="css/claim.css?v=20261210e">
+<link rel="stylesheet" href="css/coverage.css?v=20261210e">
+<link rel="stylesheet" href="css/tools.css?v=20261210e">
 </head>
 <body>
 <header class="topbar">
@@ -448,7 +448,7 @@
   <section class="content">
     <div class="page-head">
       <h1>상담 도구</h1>
-      <p class="page-sub">상담 자리에서 바로 쓰는 세 가지 — <b>고지의무 날짜 판별</b>, <b>실손 1~4세대 예상 환급</b>, <b>고객 카톡 안내 멘트</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
+      <p class="page-sub">상담 자리에서 바로 쓰는 세 가지 — <b>고지의무 날짜 판별</b>, <b>실손 1~5세대 예상 환급</b>, <b>고객 카톡 안내 멘트</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
     </div>
 
     <div class="tool-tabs" role="tablist" aria-label="상담 도구 선택">
@@ -535,7 +535,8 @@
       <section class="tool-card">
         <div class="tool-card-head"><h2>세대별 예상 수령액</h2><span class="tool-chip" id="slBest"></span></div>
         <div class="sil-table" id="slTable"></div>
-        <p class="tool-fine">※ 가입 시기·특약(선택형Ⅱ/표준형, 3대 비급여, 비급여 할증 등)에 따라 실제 지급액은 달라질 수 있습니다. <b>통원 회당 한도</b>(1세대 10만 · 2·3세대 25만 · 4세대 급여·비급여 각 20만원)와 보장 제외 항목은 계산에 넣지 않았습니다. 1세대는 손해보험사 0%·생명보험사 20%로 갈리고, 통원 공제도 상품별로 0~1만원입니다. 2세대라도 <b>2013년 4월 이전 가입</b>이면 급여·비급여 10%에 통원 정액 공제만 적용됩니다. 3대 비급여는 3세대부터 30% 자기부담(특약 최소 2만원)입니다.</p>
+        <p class="tool-fine">※ 가입 시기·특약(선택형Ⅱ/표준형, 3대 비급여, 비급여 할증 등)에 따라 실제 지급액은 달라질 수 있습니다. <b>통원 회당 한도</b>(1세대 10만 · 2·3세대 25만 · 4세대 급여·비급여 각 20만원)와 보장 제외 항목은 계산에 넣지 않았습니다. 1세대는 손해보험사 0%·생명보험사 20%로 갈리고, 통원 공제도 상품별로 0~1만원입니다. 2세대라도 <b>2013년 4월 이전 가입</b>이면 급여·비급여 10%에 통원 정액 공제만 적용됩니다. 3대 비급여는 3세대부터 30% 자기부담(특약 최소 2만원)입니다.
+        <br>※ <b>5세대(2026.5.6~)</b>는 급여 입원 20%·통원은 건보 본인부담률(의원 30·병원 40·종합·상급 50%)·20%·최소공제(1만/2만) 중 큰 금액, 비급여는 중증(특약1) 30%·비중증(특약2) 50%입니다. 중증 특약은 상급·종합병원 입원 자기부담 연 500만원 상한, 비중증 특약은 연 1천만원 한도이고 <b>도수치료·체외충격파·비급여 주사제는 비중증에서 보장하지 않아</b> 비중증 줄의 수령액에서 뺐습니다.</p>
       </section>
     </div>
 
@@ -591,13 +592,13 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261210d"></script>
-<script src="js/claim-forms.js?v=20261210d"></script>
-<script src="js/claim-engine.js?v=20261210d"></script>
-<script src="js/coverage-data.js?v=20261210d"></script>
-<script src="js/kcd-all.js?v=20261210d"></script>
-<script src="js/app.js?v=20261210d"></script>
-<script src="js/coverage.js?v=20261210d"></script>
-<script src="js/tools.js?v=20261210d"></script>
+<script src="js/insurers.js?v=20261210e"></script>
+<script src="js/claim-forms.js?v=20261210e"></script>
+<script src="js/claim-engine.js?v=20261210e"></script>
+<script src="js/coverage-data.js?v=20261210e"></script>
+<script src="js/kcd-all.js?v=20261210e"></script>
+<script src="js/app.js?v=20261210e"></script>
+<script src="js/coverage.js?v=20261210e"></script>
+<script src="js/tools.js?v=20261210e"></script>
 </body>
 </html>

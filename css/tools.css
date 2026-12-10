@@ -121,7 +121,7 @@
 .tseg button.on{background:#fff;color:#1d4ed8;box-shadow:0 1px 3px rgba(16,24,40,.12)}
 .sl-span{grid-column:1/-1}
 .sil-table{display:flex;flex-direction:column;gap:8px}
-.sil-head,.sil-row{display:grid;grid-template-columns:150px minmax(0,1fr) 104px 118px;gap:10px;align-items:center}
+.sil-head,.sil-row{display:grid;grid-template-columns:176px minmax(0,1fr) 104px 118px;gap:10px;align-items:center}
 .sil-head{padding:0 13px 2px;font-size:11px;font-weight:800;color:#9aa3af;letter-spacing:.01em}
 .sil-head span:nth-child(3),.sil-head span:nth-child(4){text-align:right}
 .sil-row{
@@ -129,10 +129,17 @@
   transition:border-color .14s,box-shadow .14s;
 }
 .sil-row.best{border-color:#bcd0ff;background:linear-gradient(#f8fbff,#fff);box-shadow:0 10px 22px -20px rgba(37,99,235,.85)}
-.sr-name{display:flex;align-items:baseline;gap:6px;min-width:0}
-.sr-name b{font-size:13px;font-weight:800;color:#1f2937;letter-spacing:-.03em;white-space:nowrap}
-.sr-name span{font-size:10.5px;font-weight:700;color:#9aa3af;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sr-rule{font-size:11.5px;color:#5b6573;letter-spacing:-.025em;line-height:1.45;min-width:0}
+/* 세대명과 판매기간을 2줄로 — 옆 열과 절대 겹치지 않게 */
+.sr-name{display:block;min-width:0;overflow:hidden}
+.sr-name b{
+  display:block;font-size:13px;font-weight:800;color:#1f2937;letter-spacing:-.03em;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sr-name span{
+  display:block;margin-top:1px;font-size:10.5px;font-weight:700;color:#9aa3af;line-height:1.2;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sr-rule{font-size:11.5px;color:#5b6573;letter-spacing:-.025em;line-height:1.45;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .sr-ded{font-size:12px;font-weight:700;color:#6b7280;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sr-ded .lb{font-size:10.5px;font-weight:700;color:#9aa3af;margin-right:4px}
 .sr-get{text-align:right;font-variant-numeric:tabular-nums}
@@ -173,7 +180,7 @@
 @media (max-width:900px){
   .cut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .msg-list{grid-template-columns:1fr}
-  .sil-head,.sil-row{grid-template-columns:132px minmax(0,1fr) 92px 104px}
+  .sil-head,.sil-row{grid-template-columns:150px minmax(0,1fr) 92px 104px}
 }
 @media (max-width:640px){
   .tool-card{padding:14px 14px 16px;border-radius:14px}
@@ -188,7 +195,7 @@
   /* 실손 표 → 두 줄 카드 */
   .sil-head{display:none}
   .sil-row{grid-template-columns:1fr auto;grid-template-areas:"name get" "rule ded";row-gap:4px;padding:10px 11px}
-  .sr-name{grid-area:name;align-items:center;gap:5px}
+  .sr-name{grid-area:name;align-self:center}
   .sr-get{grid-area:get}
   .sr-rule{grid-area:rule;font-size:11px}
   .sr-ded{grid-area:ded;font-size:11px}
