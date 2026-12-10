@@ -808,6 +808,8 @@
   SURG.forEach((it) => {
     it._hay = sgFlat(it.n + ' ' + it.k + '종 ' + it.alt + ' ' + it.memo + ' ' + it.keys);
     it._j = sgCho(it.n + ' ' + it.alt + ' ' + it.keys);
+    it._jw = String(it.n + ' ' + it.alt + ' ' + it.keys).split(/[\s,·()\/\-]+/)
+      .filter(Boolean).map((w) => sgCho(w));
   });
 
   let sgK = 'all';
@@ -820,8 +822,14 @@
   }
 
   function sgHit(it, w) {
-    if (sgIsJamo(w)) return it._j.indexOf(w) >= 0;
     return it._hay.indexOf(sgFlat(w)) >= 0;
+  }
+
+  /* 초성은 낱말 첫소리로 먼저 좁히고, 없을 때만 글자 속 초성까지 봅니다 (ㅅㅅ → 수술·쇄석) */
+  function sgJamoPick(rows, jw) {
+    const strict = rows.filter((it) => jw.every((w) => it._jw.some((x) => x.indexOf(w) === 0)));
+    if (strict.length) return strict;
+    return rows.filter((it) => jw.every((w) => it._j.indexOf(w) >= 0));
   }
 
   /* 이름에서 먼저 맞은 수술을 위로 — 메모에만 걸린 건 뒤로 */
@@ -837,11 +845,15 @@
 
   function renderSg() {
     const words = String($('#sgQ').value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const rows = SURG.filter((it) => {
+    const jw = words.filter(sgIsJamo);
+    const pw = words.filter((w) => !sgIsJamo(w));
+    let rows = SURG.filter((it) => {
       if (sgK === 'warn') { if (!it.w) return false; }
       else if (sgK !== 'all' && it.k !== sgK) return false;
-      return words.every((w) => sgHit(it, w));
-    }).map((it, i) => ({ it: it, i: i, s: words.length ? sgScore(it, words) : 0 }))
+      return pw.every((w) => sgHit(it, w));
+    });
+    if (jw.length) rows = sgJamoPick(rows, jw);
+    rows = rows.map((it, i) => ({ it: it, i: i, s: words.length ? sgScore(it, words) : 0 }))
       .sort((a, b) => (a.s - b.s) || (a.i - b.i))
       .map((r) => r.it);
 
