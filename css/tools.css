@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-   상담 도구 (2026-12-10) — 고지의무 날짜 계산기 · 실손 세대별 비교 · 카톡 안내 멘트
+   상담 도구 (2026-12-10) — 고지의무 날짜 계산기 · 실손 세대별 비교 · 진단코드 함정·분쟁 · 카톡 안내 멘트
    설계사데이 기존 톤(파란 포인트 · 흰 카드 · 14~16px 라운드)에 맞춥니다.
    모든 규칙은 #view-tools 안에서만 적용됩니다.
    ══════════════════════════════════════════════════════════════ */
@@ -147,7 +147,84 @@
 .sil-row.best .sr-get b{color:#1d4ed8}
 .sr-get .tag{display:block;font-size:10px;font-weight:800;color:#2563eb;letter-spacing:0}
 
-/* ── 3) 카톡 멘트 ─────────────────────────────────── */
+/* ── 3) 진단코드 함정·분쟁 ────────────────────────── */
+.pf-head-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tool-pitfall .tool-chip{margin-left:0}
+.pf-search{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pf-search input{
+  flex:1 1 220px;min-width:0;font:inherit;font-size:13.5px;font-weight:600;color:#0f172a;
+  border:1.5px solid #dbe3ee;border-radius:10px;background:#fff;padding:10px 12px;letter-spacing:-.01em;
+}
+.pf-search input::-webkit-search-cancel-button{display:none}
+.pf-search input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px #eff4ff}
+.pf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pf-chips button{
+  border:1px solid #e2e8f0;background:#fff;color:#475569;font:inherit;font-size:12.5px;font-weight:700;
+  letter-spacing:-.03em;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.12s;
+}
+.pf-chips button:hover{border-color:#c7d2fe;background:#fafbff;color:#1d4ed8}
+.pf-chips button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;box-shadow:0 6px 14px -10px rgba(29,78,216,.9)}
+
+.pf-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.pf-card{border:1px solid #e7eaf0;border-radius:14px;background:#fff;min-width:0;overflow:hidden}
+.pf-card.open{border-color:#c7d2fe;box-shadow:0 12px 26px -24px rgba(29,78,216,.8)}
+.pf-head{
+  width:100%;border:0;background:none;font:inherit;text-align:left;cursor:pointer;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;
+  padding:12px 13px;letter-spacing:-.02em;
+}
+.pf-head:hover{background:#fbfcff}
+.pf-headtext{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pf-headtext b{font-size:13px;font-weight:800;color:#1f2937;letter-spacing:-.03em;line-height:1.4}
+.pf-headtext em{
+  font-style:normal;font-size:11.5px;font-weight:600;color:#8b95a5;line-height:1.45;letter-spacing:-.02em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.pf-card.open .pf-headtext em{display:none}
+.pf-tag{
+  font-size:10.5px;font-weight:800;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;
+  border-radius:7px;padding:3px 6px;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+.pf-cat{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap;letter-spacing:-.02em}
+.pf-cat.cancer{color:#9d174d;background:#fdf2f8}
+.pf-cat.brain{color:#3730a3;background:#eef2ff}
+.pf-cat.heart{color:#9f1239;background:#fff1f2}
+.pf-cat.surg{color:#92400e;background:#fffbeb}
+.pf-chev{width:16px;height:16px;position:relative;flex:0 0 auto}
+.pf-chev::before{
+  content:"";position:absolute;inset:0;margin:auto;width:7px;height:7px;
+  border-right:2px solid #94a3b8;border-bottom:2px solid #94a3b8;
+  transform:rotate(45deg) translateY(-2px);transition:transform .16s;
+}
+.pf-card.open .pf-chev::before{transform:rotate(-135deg) translateY(-1px)}
+.pf-body{display:none;flex-direction:column;gap:9px;padding:11px 13px 13px;border-top:1px solid #f1f4f9}
+.pf-card.open .pf-body{display:flex}
+.pf-row{display:flex;flex-direction:column;gap:4px;border-left:3px solid #e2e8f0;padding-left:9px}
+.pf-row.trap{border-left-color:#f59e0b}
+.pf-row.docs{border-left-color:#93c5fd}
+.pf-row.say{border-left-color:#34d399}
+.pf-k{font-size:10.5px;font-weight:800;color:#64748b;letter-spacing:.01em}
+.pf-row.trap .pf-k{color:#b45309}
+.pf-row.say .pf-k{color:#047857}
+.pf-row p{margin:0;font-size:12px;line-height:1.7;color:#3f4753;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.pf-row.docs ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.pf-row.docs li{
+  font-size:11px;font-weight:700;color:#334155;background:#f6f8fc;border:1px solid #e7eaf0;
+  border-radius:7px;padding:4px 7px;letter-spacing:-.02em;
+}
+.pf-row.say p{color:#1f2937;background:#f6fdfa;border:1px solid #d6f5e8;border-radius:9px;padding:8px 10px}
+.pf-empty{
+  margin:0;text-align:center;font-size:12.5px;color:#8b95a5;letter-spacing:-.02em;
+  padding:16px 10px;border:1px dashed #dbe3ee;border-radius:12px;background:#fbfcfe;
+}
+.pf-reset{
+  border:1px solid #dbe3ee;background:#fff;color:#1d4ed8;font:inherit;font-size:12px;font-weight:800;
+  border-radius:8px;padding:5px 9px;cursor:pointer;margin-left:4px;
+}
+.pf-reset:hover{background:#f6f8ff;border-color:#c7d2fe}
+.pf-note{margin:0;font-size:11.5px;line-height:1.65;color:#9aa3af;letter-spacing:-.02em}
+
+/* ── 4) 카톡 멘트 ─────────────────────────────────── */
 .msg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .msg-item{border:1px solid #e7eaf0;border-radius:14px;padding:13px 14px 12px;background:#fff;display:flex;flex-direction:column;gap:8px}
 .msg-top{display:flex;align-items:center;gap:7px}
@@ -182,7 +259,18 @@
   .msg-list{grid-template-columns:1fr}
   .sil-head,.sil-row{grid-template-columns:150px minmax(0,1fr) 92px 104px}
 }
+@media (max-width:1000px){
+  .pf-list{grid-template-columns:1fr}
+}
 @media (max-width:640px){
+  .pf-head{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"tag cat chev" "text text text";row-gap:6px}
+  .pf-tag{grid-area:tag;justify-self:start}
+  .pf-cat{grid-area:cat;justify-self:start}
+  .pf-chev{grid-area:chev;justify-self:end}
+  .pf-headtext{grid-area:text}
+  .pf-search{flex-wrap:nowrap}
+  .pf-search input{flex:1 1 auto}
+  .pf-row p{font-size:11.8px}
   .tool-card{padding:14px 14px 16px;border-radius:14px}
   .tool-tab{font-size:12.5px;padding:8px 12px}
   .tool-base{width:100%;margin-left:0}
