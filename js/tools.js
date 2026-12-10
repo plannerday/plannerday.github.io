@@ -52,7 +52,7 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['disclose', 'silson', 'pitfall', 'kakao'].forEach((k) => {
+    ['disclose', 'silson', 'pitfall', 'surgery', 'kakao'].forEach((k) => {
       const p = $('#tool-' + k);
       if (p) p.hidden = k !== id;
     });
@@ -554,7 +554,329 @@
     renderPf();
   }
 
-  /* ══════════════════ 4) 카톡 안내 멘트 ══════════════════ */
+  /* ══════════════════ 4) 1~5종 수술분류표 (참고용) ══════════════════ */
+  /* 표준 생명보험 1~5종 수술분류표 기준.
+     회사·가입시기마다 종수가 바뀌는 수술은 w:true → ⚠️ 배지.
+     k:'x' 는 약관상 수술에서 빠지는 처치(면책). */
+  const SG_CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+
+  function sgFlat(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[\s.\-_()\/·,~]/g, '');
+  }
+  function sgCho(s) {
+    const t = String(s || '');
+    let out = '';
+    for (let i = 0; i < t.length; i++) {
+      const c = t.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) out += SG_CHO[Math.floor((c - 0xAC00) / 588)];
+      else out += t.charAt(i).toLowerCase();
+    }
+    return sgFlat(out);
+  }
+  const sgIsJamo = (s) => /^[ㄱ-ㅎ]+$/.test(s);
+
+  const SURG = [
+    /* ── 1종 ── */
+    {
+      n: '피부·피하 양성종양 적출술', k: '1', alt: '1~2종', w: true,
+      memo: '지방종·피지낭종·섬유종. 크기가 크거나 얼굴·손 부위면 2종으로 올리는 상품이 있습니다.',
+      keys: '지방종 피지낭종 섬유종 낭종 양성종양 적출 피부 종양'
+    },
+    {
+      n: '하지정맥류 경화요법(주입요법)', k: '1', alt: '면책~1종', w: true,
+      memo: '혈관경화요법을 수술에서 빼는 약관이 있어 가입시기 확인. 정맥 발거(스트리핑)는 2종인 상품이 많습니다.',
+      keys: '하지정맥류 정맥류 경화요법 스클레로테라피 스트리핑 발거'
+    },
+    {
+      n: '자궁경부 원추절제술(원추생검)', k: '1', alt: '1~2종', w: true,
+      memo: 'LEEP·레이저 원추절제는 1종, Cold knife 원추절제를 2종으로 보는 약관이 있습니다.',
+      keys: '자궁경부 원추절제 원추생검 LEEP 레이저 원추'
+    },
+    {
+      n: '피부 이물 제거·소파술', k: '1', alt: '1~2종', w: true,
+      memo: '유리·쇳조각 등 이물 제거는 1종이 일반적. 단순 처치로 보고 수술비를 주지 않는 약관도 있습니다.',
+      keys: '이물 제거 소파 피부 표재 이물질'
+    },
+    {
+      n: '항문 주위 농양 절개·배농술', k: '1', alt: '', w: false,
+      memo: '치루(항문누공) 절제는 2~3종으로 올라갑니다. 같은 날 배농과 치핵 수술을 함께 했을 때 합산 여부 확인.',
+      keys: '항문 농양 절개 배농 치루 누공 치루절제'
+    },
+    {
+      n: '단순 열창 봉합술', k: '1', alt: '면책 가능', w: true,
+      memo: '‘수술의 정의’에서 단순 봉합을 빼는 약관이 많습니다. 상해 진단·치료비와 실손으로 보는 편이 안전합니다.',
+      keys: '열창 봉합 창상 봉합술 단순 봉합상처'
+    },
+
+    /* ── 2종 ── */
+    {
+      n: '대장 내시경 용종절제술(폴립절제·EMR·ESD)', k: '2', alt: '1~2종', w: true,
+      memo: '손해보험사 일부가 2종→1종으로 낮췄습니다. ESD(점막하박리)는 3종으로 보는 약관도 있고, 생검만 했으면 수술이 아닙니다.',
+      keys: '대장 용종 폴립 절제 EMR ESD 내시경 점막절제 점막하박리 선종'
+    },
+    {
+      n: '위 내시경 용종절제술(폴립절제·EMR·ESD)', k: '2', alt: '1~2종', w: true,
+      memo: '대장과 같은 기준입니다. 위·대장을 같은 날 함께 절제했을 때 1회만 지급하는지 확인.',
+      keys: '위 용종 폴립 절제 EMR ESD 내시경 선종'
+    },
+    {
+      n: '치핵 수술(치핵절제·PPH)', k: '2', alt: '1~2종', w: true,
+      memo: '고무밴드 결찰·레이저 소작은 수술에서 빼는 약관이 흔합니다. PPH(원형문합)는 2~3종으로 보기도 합니다.',
+      keys: '치핵 치질 항문 수술 PPH 원형문합 고무밴드 결찰'
+    },
+    {
+      n: '제왕절개 만출술', k: '2', alt: '1~2종', w: true,
+      memo: '1종으로 낮춘 상품이 있습니다. 자연분만은 수술이 아닙니다. 수술비와 입원일당은 따로 봅니다.',
+      keys: '제왕절개 만출 분만 출산 제왕'
+    },
+    {
+      n: '충수(맹장) 절제술', k: '2', alt: '', w: false,
+      memo: '개복·복강경 모두 2종이 일반적. 천공·복막염이 동반되면 3종으로 보는 약관이 있습니다.',
+      keys: '충수 맹장 충수돌기 절제 복강경'
+    },
+    {
+      n: '체외충격파쇄석술(ESWL)', k: '2', alt: '1~2종', w: true,
+      memo: '요로결석. 1회만 지급, 연 3회 한도 같은 횟수 제한이 흔합니다. 내시경 쇄석(URS)은 3종.',
+      keys: '체외충격파 쇄석 ESWL 요로결석 신장 결석 결석'
+    },
+    {
+      n: '편도·아데노이드 절제술', k: '2', alt: '', w: false,
+      memo: '편도 단독·아데노이드 동시 모두 2종이 일반적. 3종으로 보는 상품도 있습니다.',
+      keys: '편도 아데노이드 절제 구개편도'
+    },
+    {
+      n: '서혜부 탈장 봉합술', k: '2', alt: '', w: false,
+      memo: '복강경(TAPP·TEP)도 2종. 재발 재수술은 1회만 지급하는 약관이 있어 확인.',
+      keys: '탈장 서혜부 복강경 TAPP TEP 허니아'
+    },
+    {
+      n: '방광경하 방광종양 절제술(TUR-B)', k: '2', alt: '2~3종', w: true,
+      memo: '표재성 방광암. 종양 크기·근층 침윤에 따라 3종으로 올라가는 약관이 있습니다.',
+      keys: '방광 종양 TUR-B 절제 방광경 방광암'
+    },
+
+    /* ── 3종 ── */
+    {
+      n: '백내장 수정체 수술(수정체유화·적출)', k: '3', alt: '1~3종', w: true,
+      memo: '3종이 가장 흔하지만 1~2종으로 보는 약관도 있습니다. 다초점·토릭 렌즈 차액은 비급여(실손). 양안을 같은 날 수술하면 1회 지급인지 확인.',
+      keys: '백내장 수정체 인공수정체 수정체유화 다초점 토릭 난시 렌즈'
+    },
+    {
+      n: '담낭 절제술', k: '3', alt: '', w: false,
+      memo: '복강경·개복 모두 3종. 담낭염 응급수술도 같습니다.',
+      keys: '담낭 담석 절제 복강경 담낭염'
+    },
+    {
+      n: '자궁근종 절제술', k: '3', alt: '', w: false,
+      memo: '복강경·개복 3종. 하이푸·자궁동맥색전술은 수술로 보지 않는 약관이 있습니다.',
+      keys: '자궁근종 절제 복강경 하이푸 색전 근종'
+    },
+    {
+      n: '자궁적출술(전자궁·질식)', k: '3', alt: '3~4종', w: true,
+      memo: '전적출을 4종으로 보는 약관이 있습니다. 암이면 근치수술(4종)로 따로 봅니다.',
+      keys: '자궁적출 전적출 질식 자궁절제'
+    },
+    {
+      n: '추간판(디스크) 내시경·현미경 수술', k: '3', alt: '2~3종', w: true,
+      memo: '내시경(MED)·현미경 미세감압은 2종, 광범위 감압이나 후방고정을 더하면 3종 이상.',
+      keys: '디스크 추간판 내시경 MED 현미경 감압 신경근 협착'
+    },
+    {
+      n: '인공심박동기 삽입술', k: '3', alt: '', w: false,
+      memo: '영구 심박동기 이식이 3종. 일시적(체외) 페이싱은 그보다 낮게 봅니다.',
+      keys: '심박조율기 페이스메이커 인공심박동기 이식'
+    },
+    {
+      n: '경피적 관상동맥 스텐트 삽입술(PCI)', k: '3', alt: '2~3종', w: true,
+      memo: '혈관성형만이면 2종, 스텐트 삽입·복수 혈관은 3종으로 보는 약관이 있습니다.',
+      keys: '스텐트 관상동맥 PCI 협심증 혈관성형 중재'
+    },
+    {
+      n: '갑상선 절제술(엽·전절제)', k: '3', alt: '2~3종', w: true,
+      memo: '엽절제 2종, 전절제·림프절 곽청 동반 3종으로 보는 약관이 많습니다. 갑상선암 진단비와는 별개.',
+      keys: '갑상선 절제 엽절제 전절제 곽청 갑상선암'
+    },
+    {
+      n: '요로결석 내시경 쇄석술(URS)', k: '3', alt: '', w: false,
+      memo: '체외충격파로 안 되면 3종. 결석 제거와 스텐트 삽입을 함께 해도 1회로 봅니다.',
+      keys: '요로결석 내시경 쇄석 URS 스텐트 결석'
+    },
+    {
+      n: '전립선 절제술(TURP)', k: '3', alt: '', w: false,
+      memo: '경요도 전립선 절제가 3종. 개복·로봇 전립선 적출은 4종입니다.',
+      keys: '전립선 TURP 절제 경요도 전립선비대'
+    },
+
+    /* ── 4종 ── */
+    {
+      n: '인공관절 전치환술(무릎·고관절)', k: '4', alt: '3~4종', w: true,
+      memo: '전치환 4종, 부분·반치환은 3종인 상품이 있습니다. 골절 뒤 인공관절도 같은 기준.',
+      keys: '인공관절 전치환 무릎 고관절 슬관절 견관절 치환'
+    },
+    {
+      n: '척추 유합·고정술', k: '4', alt: '', w: false,
+      memo: '나사 고정(PLIF·TLIF·ALIF) 4종. 추간판 제거만 했으면 3종 이하입니다.',
+      keys: '척추 유합 고정 나사 PLIF TLIF ALIF 척추관협착'
+    },
+    {
+      n: '암 관혈적 근치수술(위·대장·폐·간)', k: '4', alt: '4~5종', w: true,
+      memo: '복강경·로봇 근치술도 4종으로 인정하는 약관이 많습니다. 내시경 절제(ESD)는 2~3종. 식도·췌장 절제는 5종으로 보는 상품이 있습니다.',
+      keys: '암 근치 수술 위암 대장암 폐암 간암 절제 로봇 위절제 대장절제'
+    },
+    {
+      n: '심장 판막 수술(치환·성형)', k: '4', alt: '4~5종', w: true,
+      memo: '판막 치환·성형 4종, 개흉을 포함한 대수술은 5종으로 보는 약관이 있습니다.',
+      keys: '심장 판막 치환 성형 승모판 대동맥판 삼첨판'
+    },
+    {
+      n: '관상동맥 우회술(CABG)', k: '4', alt: '4~5종', w: true,
+      memo: '개흉 우회술 4종, 5종으로 보는 상품도 있습니다. 스텐트(2~3종)와 구분하세요.',
+      keys: '관상동맥 우회 CABG 바이패스 우회술'
+    },
+    {
+      n: '대동맥 스텐트 인조혈관 삽입(스텐트그라프트)', k: '4', alt: '4~5종', w: true,
+      memo: '대동맥류·박리의 스텐트그라프트는 4종, 개복·개흉 인조혈관 치환은 5종.',
+      keys: '대동맥류 스텐트그라프트 인조혈관 박리 EVAR 대동맥'
+    },
+
+    /* ── 5종 ── */
+    {
+      n: '개두술(뇌종양·뇌출혈·뇌동맥류)', k: '5', alt: '', w: false,
+      memo: '두개골을 열고 하는 수술이 5종. 코일 색전술(중재적 시술)은 4종 이하로 보는 약관이 있습니다.',
+      keys: '개두 개두술 뇌종양 뇌출혈 뇌동맥류 클립 두개골'
+    },
+    {
+      n: '개흉술(심장·폐·식도 관혈 수술)', k: '5', alt: '', w: false,
+      memo: '흉강을 열면 5종. 흉강경(VATS) 폐엽절제는 4종으로 보는 약관이 있습니다.',
+      keys: '개흉 폐엽절제 식도 흉강경 VATS 폐암'
+    },
+    {
+      n: '장기이식술(간·신장·심장·폐)', k: '5', alt: '', w: false,
+      memo: '5종이 일반적이나 신장이식은 4종으로 보는 상품이 있습니다. 조혈모세포 이식은 별도 기준.',
+      keys: '장기이식 간이식 신장이식 심장이식 폐이식 조혈모세포'
+    },
+    {
+      n: '사지 절단술', k: '5', alt: '', w: false,
+      memo: '팔·다리 절단이 5종. 손가락·발가락(수지) 절단은 2~3종입니다.',
+      keys: '절단 사지 수지 손가락 발가락'
+    },
+    {
+      n: '대동맥류 관혈적 인조혈관 치환술', k: '5', alt: '', w: false,
+      memo: '개복·개흉 인조혈관 치환이 5종. 스텐트그라프트는 4종입니다.',
+      keys: '대동맥류 인조혈관 치환 개복 개흉'
+    },
+
+    /* ── 면책·수술 아님 (별도 안내) ── */
+    {
+      n: '단순 조직생검(Biopsy)', k: 'x', alt: '수술 제외', w: true,
+      memo: '내시경 생검·침생검은 수술이 아닙니다. 절제(폴립절제·EMR)를 했는지 수술기록으로 확인하세요.',
+      keys: '생검 조직검사 바이옵시 biopsy 침생검'
+    },
+    {
+      n: '흡인·천자·배농', k: 'x', alt: '수술 제외', w: true,
+      memo: '복수·관절 천자, 농양 배농, 주사기 흡인은 약관상 수술에서 빠집니다.',
+      keys: '흡인 천자 배농 주사기 관절 복수'
+    },
+    {
+      n: '신경차단술(경막외·말초)', k: 'x', alt: '수술 제외', w: true,
+      memo: '통증 치료 목적의 신경차단·주사는 수술이 아닙니다. 통증시술 특약이 따로 있는지 확인.',
+      keys: '신경차단 경막외 말초 차단 주사 통증'
+    },
+    {
+      n: '도수치료·물리치료', k: 'x', alt: '수술 제외', w: true,
+      memo: '도수·물리치료는 수술이 아닙니다. 실손에서도 5세대 비중증 특약은 보장하지 않습니다.',
+      keys: '도수 물리 치료 재활 충격파'
+    },
+    {
+      n: '티눈·사마귀 냉동·레이저·소작', k: 'x', alt: '수술 제외', w: true,
+      memo: '절제 없이 냉동·레이저·소작만 하면 수술비가 거절되는 경우가 많습니다. 가입시기 약관과 실제 처치명 확인.',
+      keys: '티눈 사마귀 냉동 레이저 소작 L84 B07'
+    },
+    {
+      n: '맘모톰(진공보조 유방병변 절제)', k: 'x', alt: '면책~2종', w: true,
+      memo: '진공보조 생검으로 보아 수술에서 빼는 약관이 많습니다. 시술명·마취·조직 제거 범위를 확인하세요.',
+      keys: '맘모톰 진공보조 유방 섬유선종 D24 생검'
+    },
+    {
+      n: '하이푸·고주파·초음파 시술', k: 'x', alt: '수술 제외', w: true,
+      memo: '자궁근종 하이푸, 고주파 절제 등은 수술로 보지 않는 약관이 대부분. 절개 여부가 기준입니다.',
+      keys: '하이푸 고주파 초음파 시술 자궁근종 색전'
+    }
+  ];
+
+  /* 검색용 색인 — 이름·종수·변동범위·메모·동의어, 초성은 이름·동의어만 */
+  SURG.forEach((it) => {
+    it._hay = sgFlat(it.n + ' ' + it.k + '종 ' + it.alt + ' ' + it.memo + ' ' + it.keys);
+    it._j = sgCho(it.n + ' ' + it.alt + ' ' + it.keys);
+  });
+
+  let sgK = 'all';
+
+  /* 배지 문구 — 종수 범위면 ‘회사·가입시기별 … 상이’, 면책이면 ‘… (약관 확인)’ */
+  function sgWarnText(it) {
+    const a = it.alt || '';
+    if (!a) return '회사·가입시기별 종수 상이 (약관 확인)';
+    return a.indexOf('종') >= 0 ? '회사·가입시기별 ' + a + ' 상이 (약관 확인)' : a + ' (약관 확인)';
+  }
+
+  function sgHit(it, w) {
+    if (sgIsJamo(w)) return it._j.indexOf(w) >= 0;
+    return it._hay.indexOf(sgFlat(w)) >= 0;
+  }
+
+  /* 이름에서 먼저 맞은 수술을 위로 — 메모에만 걸린 건 뒤로 */
+  function sgScore(it, words) {
+    const nj = sgCho(it.n), nf = sgFlat(it.n);
+    let s = 0;
+    words.forEach((w) => {
+      const at = sgIsJamo(w) ? nj.indexOf(w) : nf.indexOf(sgFlat(w));
+      s += at < 0 ? 2 : (at === 0 ? 0 : 1);
+    });
+    return s;
+  }
+
+  function renderSg() {
+    const words = String($('#sgQ').value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const rows = SURG.filter((it) => {
+      if (sgK === 'warn') { if (!it.w) return false; }
+      else if (sgK !== 'all' && it.k !== sgK) return false;
+      return words.every((w) => sgHit(it, w));
+    }).map((it, i) => ({ it: it, i: i, s: words.length ? sgScore(it, words) : 0 }))
+      .sort((a, b) => (a.s - b.s) || (a.i - b.i))
+      .map((r) => r.it);
+
+    $('#sgList').innerHTML = rows.map((it) =>
+      '<article class="sg-item k' + it.k + '">' +
+        '<div class="sg-top">' +
+          '<span class="sg-k">' + (it.k === 'x' ? '면책' : it.k + '종') + '</span>' +
+          '<b class="sg-name">' + esc(it.n) + '</b>' +
+        '</div>' +
+        (it.w ? '<span class="sg-warn">⚠️ ' + esc(sgWarnText(it)) + '</span>' : '') +
+        '<p class="sg-memo">' + esc(it.memo) + '</p>' +
+      '</article>'
+    ).join('');
+
+    $('#sgCount').textContent = rows.length + ' / ' + SURG.length + '종';
+    $('#sgEmpty').hidden = rows.length > 0;
+  }
+
+  function initSurgery() {
+    const input = $('#sgQ');
+    input.addEventListener('input', renderSg);
+    $('#sgClear').addEventListener('click', () => { input.value = ''; renderSg(); input.focus(); });
+    $$('#sgChips button').forEach((b) => b.addEventListener('click', () => {
+      sgK = b.dataset.k;
+      $$('#sgChips button').forEach((x) => {
+        const on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderSg();
+    }));
+    renderSg();
+  }
+
+  /* ══════════════════ 5) 카톡 안내 멘트 ══════════════════ */
   const MSGS = [
     {
       id: 'admit', icon: '🏥', title: '입원·수술 청구', when: '퇴원 후',
@@ -735,6 +1057,7 @@
     initDisclose();
     initSilson();
     initPitfall();
+    initSurgery();
     initMsgs();
     showPanel('disclose');
   }

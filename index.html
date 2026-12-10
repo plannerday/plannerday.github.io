@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>설계사데이 · 보험전산 바로가기 &amp; 청구서 자동입력</title>
-<meta name="description" content="설계사데이 — 34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 코드로 담보·구비서류를 찾는 담보 찾기, 진단코드 함정·분쟁 카드, 고지의무 날짜 계산기와 실손 1~5세대 환급 비교·카톡 안내 멘트까지 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
-<meta name="keywords" content="설계사데이, 보험전산 바로가기, 보험금 청구서 자동입력, 보험설계사 포털, 보험사 전산, 보험금청구서 양식, KCD 코드, 담보 찾기, 보험금 청구 서류, 고지의무 계산기, 3.2.5 3.5.5, 실손 세대별 비교, 실비 계산기, 진단코드 함정, 제자리암 경계성종양, 뇌혈관 뇌졸중, 허혈성심장, 티눈 사마귀 수술비, 백내장 다초점, 카톡 안내 멘트">
+<meta name="description" content="설계사데이 — 34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 코드로 담보·구비서류를 찾는 담보 찾기, 진단코드 함정·분쟁 카드, 고지의무 날짜 계산기, 실손 1~5세대 환급 비교, 1~5종 수술분류표 참고 검색과 카톡 안내 멘트까지 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
+<meta name="keywords" content="설계사데이, 보험전산 바로가기, 보험금 청구서 자동입력, 보험설계사 포털, 보험사 전산, 보험금청구서 양식, KCD 코드, 담보 찾기, 보험금 청구 서류, 고지의무 계산기, 3.2.5 3.5.5, 실손 세대별 비교, 실비 계산기, 진단코드 함정, 제자리암 경계성종양, 뇌혈관 뇌졸중, 허혈성심장, 1~5종 수술분류표, 수술분류표 검색, 용종 절제 수술비, 치핵 수술비, 티눈 사마귀 수술비, 백내장 다초점, 카톡 안내 멘트">
 <meta name="robots" content="index,follow">
 <meta name="naver-site-verification" content="7ce9b6ea5f368dfdf3c48f9506f70631180d14a2" />
 <meta name="google-site-verification" content="BXnzhyfq-JFN70fqN6xQOhpnpm04lZ78xR-9Fpfe2Gg" />
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="설계사데이">
 <meta property="og:title" content="설계사데이 · 보험전산 바로가기 &amp; 청구서 자동입력">
-<meta property="og:description" content="34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, 고지의무·실손 계산기와 카톡 안내 멘트까지 한 화면에서. 무료로 쓰는 보험설계사 업무 포털.">
+<meta property="og:description" content="34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, 고지의무·실손 계산기, 1~5종 수술분류표 참고 검색과 카톡 안내 멘트까지 한 화면에서. 무료로 쓰는 보험설계사 업무 포털.">
 <meta property="og:url" content="https://plannerday.github.io/">
 <meta property="og:locale" content="ko_KR">
 <!-- 구글이 사이트 이름을 'GitHub' 대신 '설계사데이' 로 보여주게 하는 구조화 데이터 -->
@@ -29,10 +29,10 @@
   "description": "34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 담보·구비서류 찾기, 고지의무·실손 계산기와 카톡 안내 멘트를 한 화면에서 쓰는 보험설계사 업무 포털"
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261211a">
-<link rel="stylesheet" href="css/claim.css?v=20261211a">
-<link rel="stylesheet" href="css/coverage.css?v=20261211a">
-<link rel="stylesheet" href="css/tools.css?v=20261211a">
+<link rel="stylesheet" href="css/style.css?v=20261211b">
+<link rel="stylesheet" href="css/claim.css?v=20261211b">
+<link rel="stylesheet" href="css/coverage.css?v=20261211b">
+<link rel="stylesheet" href="css/tools.css?v=20261211b">
 </head>
 <body>
 <header class="topbar">
@@ -448,13 +448,14 @@
   <section class="content">
     <div class="page-head">
       <h1>상담 도구</h1>
-      <p class="page-sub">상담 자리에서 바로 쓰는 네 가지 — <b>고지의무 날짜 판별</b>, <b>실손 1~5세대 예상 환급</b>, <b>진단코드 함정·분쟁</b>, <b>고객 카톡 안내 멘트</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
+      <p class="page-sub">상담 자리에서 바로 쓰는 다섯 가지 — <b>고지의무 날짜 판별</b>, <b>실손 1~5세대 예상 환급</b>, <b>진단코드 함정·분쟁</b>, <b>1~5종 수술분류표 참고 검색</b>, <b>고객 카톡 안내 멘트</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
     </div>
 
     <div class="tool-tabs" role="tablist" aria-label="상담 도구 선택">
       <button type="button" class="tool-tab on" data-panel="disclose" role="tab" aria-selected="true">📅 고지의무 날짜 계산기</button>
       <button type="button" class="tool-tab" data-panel="silson" role="tab" aria-selected="false">🏥 실손 세대별 비교</button>
       <button type="button" class="tool-tab" data-panel="pitfall" role="tab" aria-selected="false">⚠️ 진단코드 함정·분쟁</button>
+      <button type="button" class="tool-tab" data-panel="surgery" role="tab" aria-selected="false">🔪 1~5종 수술분류표</button>
       <button type="button" class="tool-tab" data-panel="kakao" role="tab" aria-selected="false">💬 카톡 안내 멘트</button>
     </div>
 
@@ -571,7 +572,50 @@
       <p class="pf-note">※ 보험사·가입시기별 약관(원발부위 기준, 구/신 약관) 및 실제 병리/영상 결과에 따라 지급 여부가 달라지므로 청구 전 약관·서류 대조 필수입니다.</p>
     </div>
 
-    <!-- 4) 카톡 안내 멘트 -->
+    <!-- 4) 1~5종 수술분류표 -->
+    <div class="tool-panel" id="tool-surgery" role="tabpanel" aria-label="1~5종 수술분류표" hidden>
+      <section class="tool-card">
+        <div class="tool-card-head">
+          <h2>1~5종 수술분류표</h2>
+          <span class="tool-hint-inline">표준 생명보험 기준 · 참고용</span>
+          <span class="tool-chip" id="sgCount">0 / 0</span>
+        </div>
+
+        <p class="sg-caveat"><b>※ 참고용 1차 안내 기준입니다.</b> 정확한 종수는 가입시기 약관의 <b>‘수술분류표’</b> 확인이 필수입니다.</p>
+
+        <div class="sg-search">
+          <input type="search" id="sgQ" placeholder="수술명 · 키워드 · 초성 (예: 용종, 백내장, ㅊㅎ, ㅈㅇㅈㄱ)" aria-label="수술명·키워드 검색" autocomplete="off">
+          <button type="button" class="btn-tool" id="sgClear">지우기</button>
+        </div>
+
+        <div class="sg-chips" id="sgChips" role="group" aria-label="종수 필터">
+          <button type="button" data-k="all" class="on" aria-pressed="true">전체</button>
+          <button type="button" data-k="1" aria-pressed="false">1종</button>
+          <button type="button" data-k="2" aria-pressed="false">2종</button>
+          <button type="button" data-k="3" aria-pressed="false">3종</button>
+          <button type="button" data-k="4" aria-pressed="false">4종</button>
+          <button type="button" data-k="5" aria-pressed="false">5종</button>
+          <button type="button" data-k="warn" aria-pressed="false">⚠️ 변동·주의</button>
+        </div>
+
+        <p class="sg-legend"><span class="sg-warn-demo">⚠️ 회사·가입시기별 상이 (약관 확인)</span> 가 붙은 수술은 <b>보험사·가입시기마다 종수가 달라집니다.</b> 용종·치핵·백내장은 특히 1종↔2종 변경이 많으니 단정하지 마세요.</p>
+
+        <div class="sg-list" id="sgList"></div>
+        <p class="sg-empty" id="sgEmpty" hidden>찾는 수술이 없습니다. <b>용종</b>·<b>백내장</b>처럼 짧게, 또는 초성(<b>ㅂㄴㅈ</b>)으로도 찾아보세요.</p>
+
+        <p class="tool-fine">※ 표준 1~5종은 생명보험 정액수술비 기준입니다. 손해보험의 <b>N대 질병수술비</b>는 같은 시술도 질환 목록·종수·지급액이 달라 별도 확인이 필요합니다.</p>
+      </section>
+
+      <section class="tool-card">
+        <div class="tool-card-head">
+          <h2>수술비 면책·주의</h2>
+          <span class="tool-hint-inline">약관 ‘수술의 정의’에서 빠지는 처치 — 수술비 청구 전 확인</span>
+        </div>
+        <p class="sg-caveat">위에서 <b>면책</b>으로 표시한 처치는 절제 없이 냉동·레이저·소작·생검·주사만 한 경우라 <b>수술비가 나오지 않는 약관이 많습니다.</b> 약관이 ‘수술의 정의’에서 흡인·천자·신경차단술·도수·물리치료·냉동·소작을 제외하면, 같은 시술이라도 수술비 대신 <b>실손·진단비로 청구할 부분</b>이 있는지 보세요. 청구 전 <b>수술확인서의 실제 처치명</b>(절제·적출인지, 냉동·생검인지)과 가입 당시 약관을 대조해야 합니다.</p>
+      </section>
+    </div>
+
+    <!-- 5) 카톡 안내 멘트 -->
     <div class="tool-panel" id="tool-kakao" role="tabpanel" aria-label="카톡 안내 멘트" hidden>
       <section class="tool-card">
         <div class="tool-card-head">
@@ -623,13 +667,13 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261211a"></script>
-<script src="js/claim-forms.js?v=20261211a"></script>
-<script src="js/claim-engine.js?v=20261211a"></script>
-<script src="js/coverage-data.js?v=20261211a"></script>
-<script src="js/kcd-all.js?v=20261211a"></script>
-<script src="js/app.js?v=20261211a"></script>
-<script src="js/coverage.js?v=20261211a"></script>
-<script src="js/tools.js?v=20261211a"></script>
+<script src="js/insurers.js?v=20261211b"></script>
+<script src="js/claim-forms.js?v=20261211b"></script>
+<script src="js/claim-engine.js?v=20261211b"></script>
+<script src="js/coverage-data.js?v=20261211b"></script>
+<script src="js/kcd-all.js?v=20261211b"></script>
+<script src="js/app.js?v=20261211b"></script>
+<script src="js/coverage.js?v=20261211b"></script>
+<script src="js/tools.js?v=20261211b"></script>
 </body>
 </html>
