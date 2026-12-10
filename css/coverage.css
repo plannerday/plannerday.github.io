@@ -150,3 +150,8 @@
   .cov-link{margin-left:0;width:100%;text-align:center;padding:11px 13px}
   .cov-why{order:-1}
 }
+
+/* 인쇄할 때는 청구서(A4)만 나오게 — 담보 찾기 화면은 숨깁니다 */
+@media print{
+  #view-coverage{display:none!important}
+}
