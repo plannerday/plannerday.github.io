@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>설계사데이 · 보험전산 바로가기 &amp; 청구서 자동입력</title>
-<meta name="description" content="설계사데이 — 34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 코드로 담보·구비서류를 찾는 담보 찾기까지 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
-<meta name="keywords" content="설계사데이, 보험전산 바로가기, 보험금 청구서 자동입력, 보험설계사 포털, 보험사 전산, 보험금청구서 양식, KCD 코드, 담보 찾기, 보험금 청구 서류">
+<meta name="description" content="설계사데이 — 34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 코드로 담보·구비서류를 찾는 담보 찾기, 고지의무 날짜 계산기와 실손 1~4세대 환급 비교·카톡 안내 멘트까지 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
+<meta name="keywords" content="설계사데이, 보험전산 바로가기, 보험금 청구서 자동입력, 보험설계사 포털, 보험사 전산, 보험금청구서 양식, KCD 코드, 담보 찾기, 보험금 청구 서류, 고지의무 계산기, 3.2.5 3.5.5, 실손 세대별 비교, 실비 계산기, 카톡 안내 멘트">
 <meta name="robots" content="index,follow">
 <meta name="naver-site-verification" content="7ce9b6ea5f368dfdf3c48f9506f70631180d14a2" />
 <meta name="google-site-verification" content="BXnzhyfq-JFN70fqN6xQOhpnpm04lZ78xR-9Fpfe2Gg" />
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="설계사데이">
 <meta property="og:title" content="설계사데이 · 보험전산 바로가기 &amp; 청구서 자동입력">
-<meta property="og:description" content="34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄를 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
+<meta property="og:description" content="34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, 고지의무·실손 계산기와 카톡 안내 멘트까지 한 화면에서. 무료로 쓰는 보험설계사 업무 포털.">
 <meta property="og:url" content="https://plannerday.github.io/">
 <meta property="og:locale" content="ko_KR">
 <!-- 구글이 사이트 이름을 'GitHub' 대신 '설계사데이' 로 보여주게 하는 구조화 데이터 -->
@@ -26,12 +26,13 @@
   "alternateName": ["설계사데이 보험전산", "보험전산 바로가기 설계사데이"],
   "url": "https://plannerday.github.io/",
   "inLanguage": "ko-KR",
-  "description": "34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 담보·구비서류 찾기를 한 화면에서 쓰는 보험설계사 업무 포털"
+  "description": "34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 담보·구비서류 찾기, 고지의무·실손 계산기와 카톡 안내 멘트를 한 화면에서 쓰는 보험설계사 업무 포털"
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261210c">
-<link rel="stylesheet" href="css/claim.css?v=20261210c">
-<link rel="stylesheet" href="css/coverage.css?v=20261210c">
+<link rel="stylesheet" href="css/style.css?v=20261210d">
+<link rel="stylesheet" href="css/claim.css?v=20261210d">
+<link rel="stylesheet" href="css/coverage.css?v=20261210d">
+<link rel="stylesheet" href="css/tools.css?v=20261210d">
 </head>
 <body>
 <header class="topbar">
@@ -41,9 +42,10 @@
       <span class="brand-text">설계사데이<small>보험전산 바로가기 · 청구서 자동입력</small></span>
     </a>
     <nav class="nav">
-      <a href="#portal" class="nav-link active" data-tab="portal">전산 바로가기</a>
-      <a href="#claim" class="nav-link" data-tab="claim">청구서 작성</a>
-      <a href="#coverage" class="nav-link" data-tab="coverage">담보·서류 찾기</a>
+      <a href="#portal" class="nav-link active" data-tab="portal"><span class="nl-full">전산 바로가기</span><span class="nl-mini">전산</span></a>
+      <a href="#claim" class="nav-link" data-tab="claim"><span class="nl-full">청구서 작성</span><span class="nl-mini">청구서</span></a>
+      <a href="#coverage" class="nav-link" data-tab="coverage"><span class="nl-full">담보·서류 찾기</span><span class="nl-mini">담보</span></a>
+      <a href="#tools" class="nav-link" data-tab="tools"><span class="nl-full">상담 도구</span><span class="nl-mini">상담</span></a>
     </nav>
     <div class="top-actions">
       <span class="chip-chip" id="todayChip"></span>
@@ -441,6 +443,115 @@
   </section>
 </main>
 
+<!-- ══════════════════════ 상담 도구 ══════════════════════ -->
+<main id="view-tools" class="layout single" hidden>
+  <section class="content">
+    <div class="page-head">
+      <h1>상담 도구</h1>
+      <p class="page-sub">상담 자리에서 바로 쓰는 세 가지 — <b>고지의무 날짜 판별</b>, <b>실손 1~4세대 예상 환급</b>, <b>고객 카톡 안내 멘트</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
+    </div>
+
+    <div class="tool-tabs" role="tablist" aria-label="상담 도구 선택">
+      <button type="button" class="tool-tab on" data-panel="disclose" role="tab" aria-selected="true">📅 고지의무 날짜 계산기</button>
+      <button type="button" class="tool-tab" data-panel="silson" role="tab" aria-selected="false">🏥 실손 세대별 비교</button>
+      <button type="button" class="tool-tab" data-panel="kakao" role="tab" aria-selected="false">💬 카톡 안내 멘트</button>
+    </div>
+
+    <!-- 1) 고지의무 날짜 계산기 -->
+    <div class="tool-panel" id="tool-disclose" role="tabpanel" aria-label="고지의무 날짜 계산기">
+      <section class="tool-card">
+        <div class="tool-card-head">
+          <h2>기준일</h2>
+          <span class="tool-hint-inline">청약 예정일로 바꿔도 됩니다</span>
+          <div class="tool-base">
+            <input type="date" id="tdBase" aria-label="기준일(청약 예정일)">
+            <button type="button" class="btn-tool" id="tdToday">오늘로</button>
+          </div>
+        </div>
+        <div class="cut-grid" id="tdCuts"></div>
+        <p class="tool-fine">고지 기간은 <b>기준일의 N개월·N년 전 같은 날부터 기준일까지</b>입니다(양 끝 포함). 금융감독원 표준사업방법서(2025.4.1 시행) 기준.</p>
+      </section>
+
+      <section class="tool-card">
+        <div class="tool-card-head"><h2>고객 치료·진단일 판별</h2></div>
+        <div class="tool-form">
+          <div class="tf">
+            <label for="tdHx">치료·진단일</label>
+            <input type="date" id="tdHx">
+          </div>
+          <div class="tf tf-wide">
+            <label>상황</label>
+            <div class="tf-pills" id="tdSits" role="group" aria-label="상황 선택">
+              <button type="button" data-sit="exam" class="on">단순 진찰·검사</button>
+              <button type="button" data-sit="reexam">추가검사·재검사 소견</button>
+              <button type="button" data-sit="admit">입원·수술</button>
+              <button type="button" data-sit="treat">계속 7일 이상 치료·30일 이상 투약</button>
+              <button type="button" data-sit="major">암·10대 중대질병</button>
+            </div>
+          </div>
+        </div>
+        <p class="td-elapsed" id="tdElapsed"></p>
+        <div class="td-result" id="tdResult"></div>
+        <p class="tool-fine">※ 보험사·상품별 청약서 질문표(<b>10대질병 범위, 3.5.5·3.10.5 등</b>)에 따라 다를 수 있으니 최종 청약서 질문표 확인 필수입니다. 표준체에는 ‘최근 3개월 약물 상시복용(혈압강하제·수면제 등)’ 문항이 따로 있습니다.</p>
+      </section>
+    </div>
+
+    <!-- 2) 실손 세대별 비교 -->
+    <div class="tool-panel" id="tool-silson" role="tabpanel" aria-label="실손 세대별 비교" hidden>
+      <section class="tool-card">
+        <div class="tool-card-head"><h2>진료비 입력</h2><span class="tool-hint-inline" id="slTotalInfo"></span></div>
+        <div class="tool-form">
+          <div class="tf">
+            <label>진료 구분</label>
+            <div class="tseg" id="slKind">
+              <button type="button" class="on" data-v="out">통원</button>
+              <button type="button" data-v="in">입원</button>
+            </div>
+          </div>
+          <div class="tf">
+            <label>의료기관</label>
+            <div class="tseg" id="slInst">
+              <button type="button" class="on" data-v="c">의원</button>
+              <button type="button" data-v="h">병원</button>
+              <button type="button" data-v="g">종합·상급종합</button>
+            </div>
+          </div>
+          <div class="tf">
+            <label for="slPay">급여 본인부담금(원)</label>
+            <input id="slPay" type="text" inputmode="numeric" value="400,000" autocomplete="off">
+          </div>
+          <div class="tf">
+            <label for="slNb">비급여(원)</label>
+            <input id="slNb" type="text" inputmode="numeric" value="600,000" autocomplete="off">
+          </div>
+          <div class="tf tf-wide">
+            <label for="slNb3">3대 비급여 · 도수·주사·MRI(원) <span style="font-weight:600;color:#9aa3af">— 없으면 비워 두세요</span></label>
+            <input id="slNb3" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+          </div>
+        </div>
+        <p class="tool-fine">보상 대상 의료비 <b id="slTotal">0원</b> 기준입니다. 비급여를 비우면 급여만으로 계산합니다.</p>
+      </section>
+
+      <section class="tool-card">
+        <div class="tool-card-head"><h2>세대별 예상 수령액</h2><span class="tool-chip" id="slBest"></span></div>
+        <div class="sil-table" id="slTable"></div>
+        <p class="tool-fine">※ 가입 시기·특약(선택형Ⅱ/표준형, 3대 비급여, 비급여 할증 등)에 따라 실제 지급액은 달라질 수 있습니다. <b>통원 회당 한도</b>(1세대 10만 · 2·3세대 25만 · 4세대 급여·비급여 각 20만원)와 보장 제외 항목은 계산에 넣지 않았습니다. 1세대는 손해보험사 0%·생명보험사 20%로 갈리고, 통원 공제도 상품별로 0~1만원입니다. 3대 비급여는 3세대부터 30% 자기부담(특약 최소 2만원)입니다.</p>
+      </section>
+    </div>
+
+    <!-- 3) 카톡 안내 멘트 -->
+    <div class="tool-panel" id="tool-kakao" role="tabpanel" aria-label="카톡 안내 멘트" hidden>
+      <section class="tool-card">
+        <div class="tool-card-head">
+          <h2>상황별 안내 멘트 8종</h2>
+          <span class="tool-hint-inline">문구는 그 자리에서 고쳐 쓰세요 · 고친 내용은 이 브라우저에 저장됩니다</span>
+        </div>
+        <div class="msg-list" id="msgList"></div>
+      </section>
+    </div>
+  </section>
+</main>
+
 <!-- 보험사 상세 시트 (로고 타일 클릭 시) -->
 <dialog id="insSheet" class="sheet" aria-labelledby="sheetName">
   <div class="sheet-in">
@@ -480,12 +591,13 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261210c"></script>
-<script src="js/claim-forms.js?v=20261210c"></script>
-<script src="js/claim-engine.js?v=20261210c"></script>
-<script src="js/coverage-data.js?v=20261210c"></script>
-<script src="js/kcd-all.js?v=20261210c"></script>
-<script src="js/app.js?v=20261210c"></script>
-<script src="js/coverage.js?v=20261210c"></script>
+<script src="js/insurers.js?v=20261210d"></script>
+<script src="js/claim-forms.js?v=20261210d"></script>
+<script src="js/claim-engine.js?v=20261210d"></script>
+<script src="js/coverage-data.js?v=20261210d"></script>
+<script src="js/kcd-all.js?v=20261210d"></script>
+<script src="js/app.js?v=20261210d"></script>
+<script src="js/coverage.js?v=20261210d"></script>
+<script src="js/tools.js?v=20261210d"></script>
 </body>
 </html>

@@ -1,0 +1,206 @@
+/* ══════════════════════════════════════════════════════════════
+   상담 도구 (2026-12-10) — 고지의무 날짜 계산기 · 실손 세대별 비교 · 카톡 안내 멘트
+   설계사데이 기존 톤(파란 포인트 · 흰 카드 · 14~16px 라운드)에 맞춥니다.
+   모든 규칙은 #view-tools 안에서만 적용됩니다.
+   ══════════════════════════════════════════════════════════════ */
+#view-tools .page-sub b{color:#1d4ed8;font-weight:700}
+
+/* ── 알약형 서브탭 ─────────────────────────────────── */
+.tool-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tool-tab{
+  display:inline-flex;align-items:center;gap:4px;
+  border:1px solid #dbe3ee;background:#fff;color:#475569;
+  font:inherit;font-size:13px;font-weight:700;letter-spacing:-.03em;
+  padding:9px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  transition:background .14s,border-color .14s,color .14s,box-shadow .14s;
+}
+.tool-tab:hover{border-color:#c7d2fe;background:#fafbff;color:#1d4ed8}
+.tool-tab.on{
+  background:#2563eb;border-color:#2563eb;color:#fff;
+  box-shadow:0 8px 18px -12px rgba(37,99,235,.95);
+}
+.tool-tab:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.22)}
+
+/* ── 카드 틀 ───────────────────────────────────────── */
+.tool-card{
+  background:#fff;border:1px solid #e7eaf0;border-radius:16px;
+  padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;
+}
+.tool-card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tool-card-head h2{font-size:15px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:7px}
+.tool-card-head h2::before{content:"";width:7px;height:7px;border-radius:2px;background:#2563eb;transform:rotate(45deg)}
+.tool-hint-inline{font-size:11.5px;font-weight:600;color:#9aa3af;letter-spacing:-.02em}
+.tool-chip{
+  margin-left:auto;font-size:11.5px;font-weight:800;color:#1d4ed8;background:#eff4ff;
+  border-radius:999px;padding:4px 10px;letter-spacing:-.02em;
+}
+.tool-fine{margin:0;font-size:11.5px;line-height:1.65;color:#9aa3af;letter-spacing:-.02em}
+.tool-fine b{color:#4b5563;font-weight:800}
+
+/* ── 1) 고지의무 ──────────────────────────────────── */
+.tool-base{display:flex;align-items:center;gap:8px;margin-left:auto}
+.tool-base input[type=date],
+.tool-form input[type=date],
+.tool-form input[type=text]{
+  font:inherit;font-size:13.5px;font-weight:600;color:#0f172a;
+  border:1.5px solid #dbe3ee;border-radius:10px;background:#fff;padding:9px 11px;
+  letter-spacing:-.01em;min-width:0;
+}
+.tool-base input[type=date]{width:158px}
+.tool-form input[type=date]{width:100%}
+.tool-base input:focus,.tool-form input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px #eff4ff}
+.btn-tool{
+  border:1px solid #e2e8f0;background:#f8fafc;color:#64748b;font:inherit;
+  font-size:12px;font-weight:700;padding:8px 11px;border-radius:9px;cursor:pointer;
+}
+.btn-tool:hover{background:#eef2f7;color:#334155}
+
+/* 커트라인 6칸 */
+.cut-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.cut{
+  border:1px solid #e2e8f0;border-radius:12px;background:#fbfcfe;
+  padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center;
+}
+.cut-k{font-size:11px;font-weight:700;color:#64748b;letter-spacing:-.02em}
+.cut-v{font-size:13px;font-weight:800;color:#1d4ed8;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cut-n{font-size:10px;font-weight:600;color:#9aa3af}
+.cut.std{border-color:#c7d2fe;background:linear-gradient(#f7faff,#fff)}
+.cut.std .cut-k{color:#1d4ed8}
+.cut.std .cut-k::after{content:" · 표준체";font-size:9.5px;color:#93a6d8;font-weight:700}
+
+/* 입력 */
+.tool-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.tool-form .tf{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tool-form .tf-wide{grid-column:1/-1}
+.tool-form label{font-size:12px;font-weight:700;color:#475569;letter-spacing:-.02em}
+.tf .tseg{align-self:flex-start}
+.tf-pills{display:flex;flex-wrap:wrap;gap:6px}
+.tf-pills button{
+  border:1px solid #e2e8f0;background:#fff;color:#475569;font:inherit;
+  font-size:12.5px;font-weight:700;letter-spacing:-.03em;padding:8px 12px;border-radius:999px;cursor:pointer;
+  transition:.12s;
+}
+.tf-pills button:hover{border-color:#c7d2fe;background:#fafbff;color:#1d4ed8}
+.tf-pills button.on{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 6px 14px -10px rgba(37,99,235,.9)}
+
+/* 경과 · 판정 */
+.td-elapsed{margin:0;font-size:12.5px;font-weight:700;color:#475569;letter-spacing:-.02em}
+.td-elapsed b{color:#1d4ed8}
+.td-elapsed.warn{color:#b45309}
+.td-result{display:flex;flex-direction:column;gap:7px}
+.td-wait{
+  margin:0;padding:18px 14px;text-align:center;border:1px dashed #dbe3ee;border-radius:12px;
+  background:#fbfcfe;color:#8b95a5;font-size:12.5px;line-height:1.6;letter-spacing:-.02em;
+}
+.tdr{
+  display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:10px;align-items:center;
+  border:1px solid #eef1f6;border-radius:12px;padding:10px 12px;background:#fff;
+}
+.tdr.yes{border-color:#fecaca;background:#fffafa}
+.tdr.no{border-color:#d7f0e4;background:#fbfefc}
+.tdr-l{display:flex;flex-direction:column;gap:1px;min-width:0}
+.tdr-l b{font-size:12.5px;font-weight:800;color:#27313f;letter-spacing:-.03em}
+.tdr-l span{font-size:11px;font-weight:700;color:#8b95a5;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tdr-m{font-size:12px;color:#54606f;letter-spacing:-.025em;line-height:1.45;min-width:0}
+.tdr-m em{font-style:normal;color:#8b95a5}
+.tchip{
+  font-size:11.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;
+  border-radius:999px;padding:5px 10px;border:1px solid transparent;
+}
+.tchip.yes{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+.tchip.no{color:#047857;background:#ecfdf5;border-color:#a7f3d0}
+.tchip.na{color:#6b7280;background:#f3f4f6;border-color:#e5e7eb}
+.tchip.chk{color:#92400e;background:#fffbeb;border-color:#fde68a}
+
+/* ── 2) 실손 세대별 ────────────────────────────────── */
+.tseg{display:inline-flex;background:#f1f4f9;border-radius:10px;padding:3px;flex-wrap:wrap}
+.tseg button{
+  border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#4b5563;
+  padding:7px 13px;border-radius:8px;cursor:pointer;letter-spacing:-.03em;white-space:nowrap;
+}
+.tseg button.on{background:#fff;color:#1d4ed8;box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.sl-span{grid-column:1/-1}
+.sil-table{display:flex;flex-direction:column;gap:8px}
+.sil-head,.sil-row{display:grid;grid-template-columns:150px minmax(0,1fr) 104px 118px;gap:10px;align-items:center}
+.sil-head{padding:0 13px 2px;font-size:11px;font-weight:800;color:#9aa3af;letter-spacing:.01em}
+.sil-head span:nth-child(3),.sil-head span:nth-child(4){text-align:right}
+.sil-row{
+  border:1px solid #eef1f6;border-radius:12px;padding:10px 12px;background:#fff;
+  transition:border-color .14s,box-shadow .14s;
+}
+.sil-row.best{border-color:#bcd0ff;background:linear-gradient(#f8fbff,#fff);box-shadow:0 10px 22px -20px rgba(37,99,235,.85)}
+.sr-name{display:flex;align-items:baseline;gap:6px;min-width:0}
+.sr-name b{font-size:13px;font-weight:800;color:#1f2937;letter-spacing:-.03em;white-space:nowrap}
+.sr-name span{font-size:10.5px;font-weight:700;color:#9aa3af;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr-rule{font-size:11.5px;color:#5b6573;letter-spacing:-.025em;line-height:1.45;min-width:0}
+.sr-ded{font-size:12px;font-weight:700;color:#6b7280;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr-ded .lb{font-size:10.5px;font-weight:700;color:#9aa3af;margin-right:4px}
+.sr-get{text-align:right;font-variant-numeric:tabular-nums}
+.sr-get b{font-size:14px;font-weight:800;color:#1d4ed8;letter-spacing:-.02em}
+.sil-row.best .sr-get b{color:#1d4ed8}
+.sr-get .tag{display:block;font-size:10px;font-weight:800;color:#2563eb;letter-spacing:0}
+
+/* ── 3) 카톡 멘트 ─────────────────────────────────── */
+.msg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.msg-item{border:1px solid #e7eaf0;border-radius:14px;padding:13px 14px 12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.msg-top{display:flex;align-items:center;gap:7px}
+.msg-top h3{font-size:13px;font-weight:800;color:#1f2937;letter-spacing:-.03em}
+.msg-when{font-size:10.5px;font-weight:700;color:#1d4ed8;background:#eff4ff;border-radius:999px;padding:3px 8px;white-space:nowrap;margin-left:auto}
+.msg-item textarea{
+  width:100%;min-height:118px;resize:vertical;
+  font:inherit;font-size:12.5px;line-height:1.7;color:#27313f;letter-spacing:-.02em;
+  border:1px solid #e7eaf0;border-radius:10px;background:#fbfcfe;padding:10px 11px;
+}
+.msg-item textarea:focus{outline:none;border-color:#2563eb;background:#fff;box-shadow:0 0 0 3px #eff4ff}
+.msg-foot{display:flex;align-items:center;gap:7px}
+.msg-copy{
+  flex:1;border:0;border-radius:10px;cursor:pointer;
+  background:linear-gradient(135deg,#2f6bf0,#1d4ed8);color:#fff;font:inherit;
+  font-size:12.5px;font-weight:800;padding:9px 12px;letter-spacing:-.03em;
+  box-shadow:0 10px 18px -14px rgba(37,99,235,.95);
+}
+.msg-copy:hover{filter:brightness(1.05)}
+.msg-copy:active{transform:translateY(1px)}
+.msg-copy.done{background:linear-gradient(135deg,#0f9d76,#047857)}
+.msg-reset{
+  border:1px solid #e7eaf0;background:#fff;color:#8b95a5;font:inherit;font-size:11.5px;font-weight:700;
+  padding:9px 10px;border-radius:10px;cursor:pointer;white-space:nowrap;
+}
+.msg-reset:hover{background:#f6f8fc;color:#475569}
+.msg-note{font-size:11px;color:#9aa3af;margin:0;letter-spacing:-.02em}
+
+/* ── 반응형 ───────────────────────────────────────── */
+@media (max-width:900px){
+  .cut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .msg-list{grid-template-columns:1fr}
+  .sil-head,.sil-row{grid-template-columns:132px minmax(0,1fr) 92px 104px}
+}
+@media (max-width:640px){
+  .tool-card{padding:14px 14px 16px;border-radius:14px}
+  .tool-tab{font-size:12.5px;padding:8px 12px}
+  .tool-base{width:100%;margin-left:0}
+  .tool-base input[type=date]{flex:1;width:auto}
+  .tool-form{grid-template-columns:1fr}
+  .tdr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l chip" "m m";row-gap:4px;padding:9px 11px}
+  .tdr-l{grid-area:l}
+  .tdr-m{grid-area:m}
+  .tchip{grid-area:chip;justify-self:end;align-self:start}
+  /* 실손 표 → 두 줄 카드 */
+  .sil-head{display:none}
+  .sil-row{grid-template-columns:1fr auto;grid-template-areas:"name get" "rule ded";row-gap:4px;padding:10px 11px}
+  .sr-name{grid-area:name;align-items:center;gap:5px}
+  .sr-get{grid-area:get}
+  .sr-rule{grid-area:rule;font-size:11px}
+  .sr-ded{grid-area:ded;font-size:11px}
+  .sr-get b{font-size:13.5px}
+  .msg-item textarea{min-height:132px}
+}
+@media (max-width:350px){
+  .cut-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cut-v{font-size:12.5px}
+}
+
+/* 인쇄할 때는 청구서(A4)만 — 상담 도구 화면은 숨깁니다 */
+@media print{
+  #view-tools{display:none!important}
+}

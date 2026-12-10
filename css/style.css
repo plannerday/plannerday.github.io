@@ -25,9 +25,10 @@ b{font-weight:600}
 .brand-text{display:flex;flex-direction:column;line-height:1.1}
 .brand-text small{font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:0}
 .nav{display:flex;gap:6px;margin-left:8px}
-.nav-link{padding:8px 14px;border-radius:10px;font-weight:600;color:#4b5563;font-size:14px}
+.nav-link{padding:8px 14px;border-radius:10px;font-weight:600;color:#4b5563;font-size:14px;white-space:nowrap}
 .nav-link:hover{background:#f3f4f6}
 .nav-link.active{background:var(--accent-soft);color:var(--accent-dark)}
+.nl-mini{display:none}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
 .chip-chip{font-size:12px;color:var(--muted);background:#f3f4f6;border-radius:999px;padding:5px 10px}
 
@@ -200,11 +201,13 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
   .grid-2,.grid-3{grid-template-columns:1fr}
   .ins-grid{grid-template-columns:1fr 1fr}
   .actions .primary{margin-left:0;width:100%}
-  /* 좁은 화면: 상단 메뉴가 두 줄로 깨지지 않게 */
+  /* 좁은 화면: 상단 메뉴가 두 줄로 깨지지 않게 — 메뉴 이름을 짧게 표시 */
   .topbar-inner{height:54px; gap:10px; padding:0 10px}
   .brand-text{display:none}
-  .nav{margin-left:0; gap:2px}
-  .nav-link{padding:7px 10px; font-size:13.5px; white-space:nowrap}
+  .nav{margin-left:0; gap:0}
+  .nav-link{padding:7px 8px; font-size:13px; white-space:nowrap; letter-spacing:-.04em}
+  .nl-full{display:none}
+  .nl-mini{display:inline}
   .top-actions{display:none}
 }
 

@@ -16,12 +16,14 @@
 
   /* ---------------- 탭 ---------------- */
   function showTab(tab) {
-    if (tab !== 'portal' && tab !== 'claim' && tab !== 'coverage') tab = 'portal';
+    if (tab !== 'portal' && tab !== 'claim' && tab !== 'coverage' && tab !== 'tools') tab = 'portal';
     $$('.nav-link').forEach((x) => x.classList.toggle('active', x.dataset.tab === tab));
     $('#view-claim').hidden = tab !== 'claim';
     $('#view-portal').hidden = tab !== 'portal';
     const cov = $('#view-coverage');
     if (cov) cov.hidden = tab !== 'coverage';
+    const tools = $('#view-tools');
+    if (tools) tools.hidden = tab !== 'tools';
     document.documentElement.setAttribute('data-tab', tab);
     if (tab === 'portal') renderPortal();
     if (tab === 'coverage' && window.PORTAL_COVERAGE) window.PORTAL_COVERAGE.refresh();
@@ -40,8 +42,8 @@
       });
     });
     const start = (location.hash || '').replace('#', '');
-    /* 첫 화면 = 전산 바로가기. #claim · #coverage 로 바로 들어올 수는 있습니다 */
-    showTab(start === 'claim' ? 'claim' : (start === 'coverage' ? 'coverage' : 'portal'));
+    /* 첫 화면 = 전산 바로가기. #claim · #coverage · #tools 로 바로 들어올 수는 있습니다 */
+    showTab(start === 'claim' ? 'claim' : (start === 'coverage' ? 'coverage' : (start === 'tools' ? 'tools' : 'portal')));
   }
 
   /* ---------------- 전산 바로가기: 공식 로고 타일 ---------------- */
