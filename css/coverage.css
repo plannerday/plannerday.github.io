@@ -98,6 +98,22 @@
 
 /* 펼친 내용 */
 .cov-body{display:none;padding:12px 14px 14px}
+
+/* 펼친 카드 맨 위 한 줄 경고 — “코드만으로 지급 확정 아님” */
+.cov-warn{
+  margin:0 0 10px;padding:8px 11px;border-radius:9px;
+  background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;
+  font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:-.03em;
+}
+
+/* 조건부 담보 안내 — 수술비는 조건을 충족해야 검토 */
+.cov-cond{
+  margin:9px 0 0;padding:8px 11px;border-radius:9px;
+  background:#fff7ed;border:1px dashed #fdba74;color:#9a3412;
+  font-size:11.5px;line-height:1.55;letter-spacing:-.02em;
+}
+.cov-cond b{color:#c2410c;font-weight:800;margin-right:4px}
+.cov-cond-items{display:block;margin-top:3px;color:#b45309;font-weight:700;word-break:keep-all}
 .cov-card.open .cov-body{display:block}
 .cov-sec{margin-top:11px}
 .cov-sec:first-child{margin-top:0}

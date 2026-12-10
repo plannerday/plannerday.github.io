@@ -189,6 +189,70 @@
   /* ---------- 3단계 일반 안내 문구 ---------- */
   var GEN_NOTE = '일반 KCD 분류 기준 참고 안내 · 가입 상품 약관 확인';
 
+  /* ---------- 오해 방지 표기 (2026-12-10) ----------
+     “코드만 맞으면 수술비가 다 나온다”는 오해를 막습니다.
+     · 카드를 펼치면 맨 위에 한 줄 경고를 둡니다.
+     · 담보명 옆에 조건(수술 시 / 입원 시)을 바로 붙입니다.
+     · 단순 상처·염좌와 일반 질병 폴백은 수술비를 기본 목록에서 빼고
+       실손을 메인으로, 수술비는 조건부 안내로 따로 보여 줍니다. */
+  var WARN_LINE = '※ 코드만으로 지급이 확정되지 않으며, 실제 처치·입원 여부 및 가입 약관에 따라 달라집니다.';
+  var MINOR_NOTE = '수술·깊은 봉합(근육·힘줄·신경 등) 시 상해수술비 검토 (단순 창상봉합술은 약관 확인)';
+  var DISEASE_NOTE = '실제 수술 시 질병수술비 (약관 확인) · 입원 시 질병입원일당';
+
+  function covHead(x) { return String(x).split('(')[0]; }
+  function isLoss(x) { return covHead(x).indexOf('실손') >= 0; }
+  /* 상해수술비 → 상해수술비 (수술 시·약관 확인) / 상해입원일당 → 상해입원일당 (입원 시) */
+  function condLabel(x) {
+    var s = String(x);
+    if (isLoss(s)) return s;                     /* 실손은 처치와 무관하게 기본 담보 */
+    if (s.indexOf('입원일당') >= 0) return /입원\s*시/.test(s) ? s : s + ' (입원 시)';
+    if (s.indexOf('수술') >= 0 && !/수술\s*시/.test(s)) return s + ' (수술 시·약관 확인)';
+    return s;
+  }
+
+  /* 단순 상처·열린상처·타박상·염좌·좌상 — 골절·화상·장기·신경·힘줄 손상이 아닌 코드 */
+  var MINOR3 = {};
+  ('S00,S01,S10,S11,S20,S21,S30,S31,S40,S41,S50,S51,S60,S61,S70,S71,S80,S81,S90,S91,T00,T01,T14')
+    .split(',').forEach(function (p) { MINOR3[p] = 1; });
+  var MINOR_WORD = /열린\s*상처|찰과상|타박상|염좌|긴장|좌상|물림|표재성|멍/;
+  var HEAVY_WORD = /골절|화상|파열|절단|탈구|신경|힘줄|인대\s*파열|장기|뇌|척수|개방/;
+
+  function isMinorInjury(card) {
+    if (card.g !== 'i') return false;
+    var name = String(card.n || '');
+    if (HEAVY_WORD.test(name)) return false;
+    if (MINOR_WORD.test(name)) return true;
+    return !!MINOR3[codeKey(card.c).slice(0, 3)];
+  }
+
+  /* 담보 목록을 기본(main)과 수술 조건부(cond)로 나눕니다 — 실손은 항상 맨 앞 */
+  function splitCov(list) {
+    var main = [], cond = [], loss = [], rest = [];
+    (list || []).forEach(function (x) {
+      if (!isLoss(x) && /수술/.test(covHead(x))) cond.push(x);
+      else if (isLoss(x)) loss.push(x);
+      else rest.push(x);
+    });
+    main = loss.concat(rest);
+    return { main: main, cond: cond };
+  }
+
+  function fixCard(card) {
+    var s;
+    if (isMinorInjury(card)) {
+      s = splitCov(card.cov);
+      card.cov = s.main.map(function (x) { return isLoss(x) ? String(x).replace(/^실손의료비/, '상해 실손의료비') : x; });
+      card.condNote = MINOR_NOTE;
+      card.condItems = s.cond;
+    } else if (card.g === 'd' && card.lvl === 3) {
+      s = splitCov(card.cov);
+      card.cov = s.main.map(function (x) { return isLoss(x) ? String(x).replace(/^실손의료비/, '질병 실손의료비') : x; });
+      card.condNote = DISEASE_NOTE;
+      card.condItems = s.cond;
+    }
+    return card;
+  }
+
   function catOf(key) {
     var L = key.charAt(0);
     var n = parseInt(key.slice(1, 3), 10);
@@ -436,7 +500,10 @@
     if (!tokens.length) {
       var list = ITEMS.filter(itemCatOk);
       list.sort(function (a, b) { return a._i - b._i; });
-      return { cards: list.map(itemCard), total: ITEMS.length, capped: false, mode: 'db' };
+      return {
+        cards: list.map(function (it) { return fixCard(itemCard(it)); }),
+        total: ITEMS.length, capped: false, mode: 'db'
+      };
     }
 
     var hits = [];
@@ -470,6 +537,7 @@
     for (i = 0; i < hits.length; i++) {
       var h = hits[i];
       var card = h.kit ? resolveCard(h.kit, h.key, h.incSet || {}) : itemCard(h.db);
+      fixCard(card);
       if (CAT !== 'all' && !cardCatOk(card)) continue;
       cards.push(card);
       if (cards.length >= CAP) break;
@@ -487,15 +555,22 @@
   }
 
   /* ---------- 그리기 ---------- */
+  function condHtml(it) {
+    if (!it.condNote) return '';
+    var items = (it.condItems && it.condItems.length)
+      ? '<span class="cov-cond-items">' + it.condItems.map(esc).join(' · ') + '</span>' : '';
+    return '<p class="cov-cond"><b>조건부</b> ' + esc(it.condNote) + (items ? ' ' + items : '') + '</p>';
+  }
+
   function cardHtml(it) {
     var kind = it.g === 'i'
       ? '<span class="cov-kind i">상해</span>'
       : '<span class="cov-kind d">질병</span>';
     var nd = it.nd
-      ? '<span class="cov-nd"><b>' + esc(it.nd) + '</b> 질병수술비</span>'
+      ? '<span class="cov-nd"><b>N대</b> 질병수술비</span>'
       : '';
     var ndBody = it.nd
-      ? '<span class="cov-nd body-only"><b>' + esc(it.nd) + '</b> 질병수술비 해당 가능 <em>(약관 분류표 확인)</em></span>'
+      ? '<span class="cov-nd body-only"><b>N대</b> 질병수술비 해당 가능 <em>(약관 확인)</em></span>'
       : '';
     var lvChip = it.lvl === 2
       ? '<span class="cov-lv">상위 ' + esc(it.base) + '</span>'
@@ -512,7 +587,7 @@
     var incNote = it.inc
       ? '<p class="cov-src inc">하위 세부코드가 있는 코드입니다. 청구서에는 끝자리까지 붙은 세부코드로 적습니다.</p>'
       : '';
-    var cov = it.cov.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    var cov = it.cov.map(function (x) { return '<li>' + esc(condLabel(x)) + '</li>'; }).join('');
     var doc = it.doc.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     var open = OPEN[it.c] ? ' open' : '';
     return '<article class="cov-card' + open + '" data-code="' + esc(it.c) + '">' +
@@ -523,8 +598,9 @@
         '<svg class="cov-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '</button>' +
       '<div class="cov-body">' +
+        '<p class="cov-warn">' + esc(WARN_LINE) + '</p>' +
         src + incNote + ndBody +
-        '<div class="cov-sec"><h4>청구 가능 대표 담보 <span>참고용</span></h4><ul class="cov-list-cov">' + cov + '</ul></div>' +
+        '<div class="cov-sec"><h4>청구 검토 담보 <span>(조건 충족 시 · 참고용)</span></h4><ul class="cov-list-cov">' + cov + '</ul>' + condHtml(it) + '</div>' +
         '<div class="cov-sec doc"><h4>기본 구비서류</h4><ul>' + doc + '</ul></div>' +
         '<p class="cov-tip"><b>체크</b>' + esc(it.tip) + '</p>' +
         '<div class="cov-act">' +
