@@ -317,6 +317,98 @@
 }
 .sg-empty b{color:#475569;font-weight:800}
 
+
+/* ── 5) 약관 PDF 검색 ─────────────────────────────── */
+.pdf-cond{font-size:11.5px;font-weight:700;color:#9aa3af;letter-spacing:-.02em}
+#tool-pdf .tool-chip{flex:0 0 auto}
+.pdf-drop{
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  border:1.5px dashed #cdd8ea;border-radius:14px;background:#fbfcff;padding:15px 16px;
+  transition:border-color .14s,background .14s,box-shadow .14s;
+}
+.pdf-drop:hover,.pdf-drop.over{border-color:#2563eb;background:#f4f9ff;box-shadow:0 0 0 3px #eff4ff}
+.pdf-drop.over{border-style:solid}
+.pdf-drop-ic{font-size:22px;line-height:1;flex:0 0 auto}
+.pdf-drop-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pdf-drop-t b{font-size:13.5px;font-weight:800;color:#1f2937;letter-spacing:-.03em;word-break:keep-all}
+.pdf-drop-t em{font-style:normal;font-size:11.5px;font-weight:600;color:#8b95a5;letter-spacing:-.02em;line-height:1.5;word-break:keep-all}
+.pdf-drop-t em b{color:#4b5563;font-weight:800}
+
+.pdf-prog{display:flex;flex-direction:column;gap:6px}
+.pdf-bar{height:8px;border-radius:999px;background:#eef2f8;overflow:hidden}
+.pdf-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#60a5fa,#1d4ed8);transition:width .18s ease}
+.pdf-prog-t{font-size:11.5px;font-weight:700;color:#64748b;font-variant-numeric:tabular-nums;letter-spacing:-.02em;word-break:keep-all}
+
+.pdf-scan{
+  margin:0;font-size:12px;line-height:1.65;color:#8a4b06;background:#fffbeb;
+  border:1px solid #fde68a;border-radius:11px;padding:10px 12px;letter-spacing:-.02em;word-break:keep-all;
+}
+
+.pdf-search{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pdf-search input{
+  flex:1 1 240px;min-width:0;font:inherit;font-size:13.5px;font-weight:600;color:#0f172a;
+  border:1.5px solid #dbe3ee;border-radius:10px;background:#fff;padding:10px 12px;letter-spacing:-.01em;
+}
+.pdf-search input::-webkit-search-cancel-button{display:none}
+.pdf-search input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px #eff4ff}
+.pdf-search .btn-tool{flex:0 0 auto;white-space:nowrap}
+
+.pdf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pdf-chips button{
+  border:1px solid #e2e8f0;background:#fff;color:#475569;font:inherit;font-size:12.5px;font-weight:700;
+  letter-spacing:-.03em;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.12s;
+}
+.pdf-chips button:hover{border-color:#c7d2fe;background:#fafbff;color:#1d4ed8}
+.pdf-chips button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;box-shadow:0 6px 14px -10px rgba(29,78,216,.9)}
+
+.pdf-pages{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pdf-pages-l{font-size:11px;font-weight:800;color:#8b95a5;letter-spacing:-.02em;margin-right:2px}
+.pdf-pchip{
+  border:1px solid #dbe3ee;background:#fff;color:#1d4ed8;font:inherit;
+  font-size:11.5px;font-weight:800;letter-spacing:0;padding:4px 8px;border-radius:8px;cursor:pointer;
+  font-variant-numeric:tabular-nums;
+}
+.pdf-pchip:hover{background:#eff4ff;border-color:#c7d2fe}
+.pdf-pmore{font-size:11px;font-weight:700;color:#9aa3af}
+
+.pdf-results{display:flex;flex-direction:column;gap:8px}
+.pdf-hit{
+  display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;cursor:pointer;
+  border:1px solid #e7eaf0;border-radius:12px;background:#fff;padding:10px 12px;font:inherit;
+  transition:border-color .14s,box-shadow .14s,background .14s;
+}
+.pdf-hit:hover{border-color:#c7d2fe;background:#fbfcff}
+.pdf-hit:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.22)}
+.pdf-hit.on{border-color:#93b4ff;background:#f6faff;box-shadow:0 10px 22px -20px rgba(37,99,235,.9)}
+.pdf-hit-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pdf-hb{
+  font-size:11px;font-weight:800;color:#1d4ed8;background:#eff4ff;border:1px solid #cddcff;
+  border-radius:7px;padding:2px 7px;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.pdf-hn{font-size:10.5px;font-weight:700;color:#9aa3af;letter-spacing:-.01em}
+.pdf-hit-go{margin-left:auto;font-size:10.5px;font-weight:800;color:#2563eb;letter-spacing:-.02em;white-space:nowrap}
+.pdf-hit-snip{font-size:12.5px;line-height:1.7;color:#3f4753;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.pdf-hit-snip mark{background:#fff3a3;color:#1f2937;font-weight:800;border-radius:3px;padding:0 1px;box-shadow:0 0 0 1px #ffe873}
+.pdf-more{margin:2px 0 0;font-size:11.5px;font-weight:700;color:#9aa3af;letter-spacing:-.02em;text-align:center}
+
+.pdf-empty{
+  margin:0;text-align:center;font-size:12.5px;line-height:1.65;color:#8b95a5;letter-spacing:-.02em;
+  padding:18px 12px;border:1px dashed #dbe3ee;border-radius:12px;background:#fbfcfe;word-break:keep-all;
+}
+
+.pdf-view-acts{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pdf-pgnum{
+  font-size:12px;font-weight:800;color:#1f2937;font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+  padding:0 4px;white-space:nowrap;
+}
+.pdf-view-acts .btn-tool:disabled{opacity:.42;cursor:default}
+.pdf-stage{
+  overflow:auto;max-height:72vh;border:1px solid #e7eaf0;border-radius:12px;background:#eef2f7;
+  padding:9px;display:flex;justify-content:center;align-items:flex-start;
+  -webkit-overflow-scrolling:touch;
+}
+.pdf-stage canvas{display:block;background:#fff;border-radius:3px;box-shadow:0 3px 14px rgba(15,23,42,.12)}
+
 /* ── 반응형 ───────────────────────────────────────── */
 @media (max-width:900px){
   .cut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -337,6 +429,17 @@
   .pf-search input{flex:1 1 auto}
   .sg-search{flex-wrap:nowrap}
   .sg-search input{flex:1 1 auto}
+  .pdf-search{flex-wrap:nowrap}
+  .pdf-search input{flex:1 1 auto}
+  .pdf-search #pdfClear{display:none}
+  .pdf-drop{padding:13px 13px;gap:10px}
+  .pdf-drop-t b{font-size:12.5px;line-height:1.45}
+  .pdf-drop-t em{font-size:11px}
+  .pdf-hit{padding:9px 11px}
+  .pdf-hit-snip{font-size:12px;line-height:1.65}
+  .pdf-view-acts{width:100%;margin-left:0;justify-content:space-between;gap:4px}
+  .pdf-view-acts .btn-tool{padding:8px 9px}
+  .pdf-stage{max-height:64vh;padding:6px}
   .sg-item{padding:10px 11px 11px}
   .sg-name{font-size:12.5px}
   .sg-memo{font-size:11.5px}

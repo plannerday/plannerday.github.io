@@ -52,7 +52,7 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['disclose', 'silson', 'pitfall', 'surgery', 'kakao'].forEach((k) => {
+    ['disclose', 'silson', 'pitfall', 'surgery', 'pdf', 'kakao'].forEach((k) => {
       const p = $('#tool-' + k);
       if (p) p.hidden = k !== id;
     });
@@ -888,7 +888,527 @@
     renderSg();
   }
 
-  /* ══════════════════ 5) 카톡 안내 멘트 ══════════════════ */
+  /* ══════════════════ 5) 약관 PDF 키워드 검색 ══════════════════
+     올린 PDF 는 서버로 보내지 않고 브라우저 안에서만 엽니다(PDF.js 로컬 번들).
+     웹(GitHub Pages)에서는 워커로, file://·카톡용 단일 파일에서는 메인 스레드로 글자를 읽습니다. */
+  const PDF_CHIPS = ['수술분류표', '용종', '제자리암', '경계성종양', '고등급', '면책', '지급하지', '진단확정'];
+  const PDF_HIT_CAP = 150;
+
+  const P = {
+    lib: null, doc: null, name: '', total: 0, chars: 0, scan: false,
+    texts: [], idx: [], ready: 0, token: 0, seq: 0,
+    busy: false, q: '', view: 0, zoom: 1, rt: null
+  };
+
+  function pdfGetLib() {
+    if (P.lib) return P.lib;
+    const lib = window.pdfjsLib;
+    if (!lib) return null;
+    P.lib = lib;
+    const hosted = location.protocol === 'http:' || location.protocol === 'https:';
+    if (hosted) {
+      /* 같은 사이트의 vendor 폴더에서 워커를 띄웁니다 */
+      try { lib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js?v=20261211d'; } catch (e) {}
+    } else {
+      /* file:// — 워커를 띄울 수 없어 메인 스레드에서 처리(worker 스크립트는 미리 읽어 둔 상태) */
+      try { lib.PDFWorkerUtil.isWorkerDisabled = true; } catch (e) {}
+    }
+    return lib;
+  }
+
+  function pdfStat(txt) { $('#pdfStat').textContent = txt; }
+  function pdfCond(txt) { $('#pdfCond').textContent = txt; }
+
+  function pdfProg(pct, txt) {
+    $('#pdfProg').hidden = false;
+    $('#pdfBarIn').style.width = Math.max(0, Math.min(100, pct)) + '%';
+    $('#pdfProgTxt').textContent = txt;
+  }
+
+  function pdfSize(n) {
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + 'MB';
+    return Math.max(1, Math.round(n / 1024)) + 'KB';
+  }
+
+  function pdfRead(file) {
+    return new Promise((res, rej) => {
+      if (file.arrayBuffer) { file.arrayBuffer().then(res, rej); return; }
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result);
+      fr.onerror = () => rej(fr.error || new Error('read error'));
+      fr.readAsArrayBuffer(file);
+    });
+  }
+
+  function pdfOpenDoc(lib, buf) {
+    return lib.getDocument({
+      data: new Uint8Array(buf.slice(0)),
+      useSystemFonts: true
+    }).promise;
+  }
+
+  /* PDF 글자 조각을 사람이 읽는 순서로 이어 붙입니다 (줄바꿈·띄어쓰기 복원) */
+  function pdfJoinItems(items) {
+    let out = '';
+    let right = null, y = null, size = 10;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (!it) continue;
+      const str = it.str || '';
+      if (!str) { if (it.hasEOL) out += '\n'; continue; }
+      const tr = it.transform || [1, 0, 0, 1, 0, 0];
+      const x = tr[4], cy = tr[5];
+      const h = Math.abs(tr[3]) || it.height || size;
+      const w = it.width || 0;
+      if (right !== null && y !== null) {
+        if (Math.abs(cy - y) > h * 0.6) out += '\n';
+        else if (x - right > h * 0.22) out += ' ';
+      }
+      out += str;
+      right = x + w; y = cy; size = h;
+      if (it.hasEOL) { out += '\n'; right = null; y = null; }
+    }
+    return out;
+  }
+
+  /* 띄어쓰기 무시 색인 — '수술 분류표' 로 인쇄된 약관도 '수술분류표' 로 찾습니다 */
+  function pdfIndex(pageNo) {
+    if (P.idx[pageNo]) return P.idx[pageNo];
+    const t = P.texts[pageNo - 1] || '';
+    const low = t.toLowerCase();
+    const src = low.length === t.length ? low : t;
+    let m = '';
+    const pos = [];
+    for (let i = 0; i < src.length; i++) {
+      const c = src.charAt(i);
+      if (c === ' ' || c === '\n' || c === '\r' || c === '\t' || c === '\u00a0' || c === '\u3000') continue;
+      m += c; pos.push(i);
+    }
+    P.idx[pageNo] = { m: m, pos: pos };
+    return P.idx[pageNo];
+  }
+
+  function pdfNorm(s) {
+    const low = String(s || '').toLowerCase();
+    return (low.length === s.length ? low : s).replace(/[\s\u00a0\u3000]+/g, '');
+  }
+
+  /* 쪽별로 needle 이 나온 자리(원문 좌표)를 모읍니다. requireAll 이 있으면 그 말이 모두 있는 쪽만. */
+  function pdfScrape(needle, requireAll) {
+    let total = 0;
+    const items = [];
+    if (!needle) return { total: 0, items: items };
+    for (let p = 1; p <= P.total; p++) {
+      if (!P.texts[p - 1]) continue;
+      const ix = pdfIndex(p);
+      if (!ix.m) continue;
+      if (requireAll) {
+        let ok = true;
+        for (let j = 0; j < requireAll.length; j++) {
+          if (ix.m.indexOf(requireAll[j]) < 0) { ok = false; break; }
+        }
+        if (!ok) continue;
+      }
+      let k = 0, from = 0;
+      while (true) {
+        const at = ix.m.indexOf(needle, from);
+        if (at < 0) break;
+        k++;
+        if (items.length < PDF_HIT_CAP) {
+          items.push({ page: p, s: ix.pos[at], e: ix.pos[at + needle.length - 1] + 1, k: k });
+        }
+        from = at + needle.length;
+      }
+      total += k;
+    }
+    return { total: total, items: items };
+  }
+
+  function pdfSnippet(text, s, e) {
+    const before = 36, after = 62;
+    let a = Math.max(0, s - before);
+    let b = Math.min(text.length, e + after);
+    let guard = 0;
+    while (a > 0 && guard++ < 24 && s - a < before + 12 && !/\s/.test(text.charAt(a - 1))) a--;
+    guard = 0;
+    while (b < text.length && guard++ < 24 && b - e < after + 12 && !/\s/.test(text.charAt(b))) b++;
+    const clean = (x) => esc(x).replace(/\s+/g, ' ');
+    return (a > 0 ? '…' : '') + clean(text.slice(a, s)) +
+      '<mark>' + clean(text.slice(s, e)) + '</mark>' +
+      clean(text.slice(e, b)) + (b < text.length ? '…' : '');
+  }
+
+  function pdfClearResults(msg) {
+    $('#pdfResults').innerHTML = '';
+    $('#pdfPages').hidden = true;
+    $('#pdfPages').innerHTML = '';
+    $('#pdfCount').textContent = '0건';
+    const empty = $('#pdfEmpty');
+    empty.hidden = false;
+    empty.textContent = msg || '약관 PDF를 올리면 찾은 곳이 여기에 나옵니다.';
+  }
+
+  function pdfSearch() {
+    const raw = ($('#pdfQ').value || '').trim();
+    P.q = raw;
+    const empty = $('#pdfEmpty');
+    const box = $('#pdfResults');
+
+    if (!P.doc) { pdfClearResults('PDF를 먼저 올려 주세요. 위에서 약관 PDF를 고르면 바로 찾을 수 있습니다.'); return; }
+    if (!raw) { pdfClearResults('키워드를 넣거나 위 추천 키워드를 눌러 주세요.'); return; }
+
+    const terms = raw.split(/\s+/).filter(Boolean);
+    const phrase = pdfNorm(terms.join(''));
+    let total = 0, items = [];
+
+    const whole = pdfScrape(phrase, null);
+    if (whole.total) { total = whole.total; items = whole.items; }
+    else if (terms.length > 1) {
+      /* 띄어 쓴 여러 단어 — 그 말이 모두 들어 있는 쪽에서 각각 찾습니다 */
+      const tn = terms.map(pdfNorm).filter(Boolean);
+      tn.forEach((term) => {
+        const r = pdfScrape(term, tn);
+        total += r.total;
+        for (let i = 0; i < r.items.length; i++) items.push(r.items[i]);
+      });
+      items.sort((x, y2) => (x.page - y2.page) || (x.s - y2.s));
+      if (items.length > PDF_HIT_CAP) items = items.slice(0, PDF_HIT_CAP);
+    }
+
+    $('#pdfCount').textContent = total ? total + '건' : '0건';
+
+    if (P.ready < P.total) pdfCond(P.ready + ' / ' + P.total + '쪽 분석 중 — 지금까지 찾은 곳');
+    else if (P.scan) pdfCond('글자 없음(스캔 PDF)');
+    else pdfCond(P.total + '쪽 · 검색 준비 완료');
+
+    if (!total) {
+      box.innerHTML = '';
+      $('#pdfPages').hidden = true;
+      empty.hidden = false;
+      empty.textContent = '「' + raw + '」이(가) 나온 곳이 없습니다. 다른 말로 찾아보거나, PDF를 와플에게 보내 직접 분석을 맡겨 주세요.';
+      return;
+    }
+
+    empty.hidden = true;
+
+    /* 쪽 목록 */
+    const pages = [];
+    for (let i = 0; i < items.length; i++) if (pages.indexOf(items[i].page) < 0) pages.push(items[i].page);
+    pages.sort((a, b) => a - b);
+    const chips = pages.slice(0, 40).map((p) =>
+      '<button type="button" class="pdf-pchip" data-page="' + p + '">p.' + p + '</button>'
+    ).join('') + (pages.length > 40 ? '<span class="pdf-pmore">외 ' + (pages.length - 40) + '쪽</span>' : '');
+    $('#pdfPages').innerHTML = '<span class="pdf-pages-l">나온 쪽 ' + pages.length + '곳</span>' + chips;
+    $('#pdfPages').hidden = false;
+
+    box.innerHTML = items.map((it) =>
+      '<button type="button" class="pdf-hit" data-page="' + it.page + '">' +
+        '<span class="pdf-hit-top"><span class="pdf-hb">p.' + it.page + '</span>' +
+        (it.k > 1 ? '<span class="pdf-hn">이 쪽 ' + it.k + '번째</span>' : '') +
+        '<span class="pdf-hit-go">화면으로 보기 →</span></span>' +
+        '<span class="pdf-hit-snip">' + pdfSnippet(P.texts[it.page - 1] || '', it.s, it.e) + '</span>' +
+      '</button>'
+    ).join('') + (total > items.length
+      ? '<p class="pdf-more">' + total + '건 중 앞 ' + items.length + '건만 보여 줍니다 — 검색어를 더 좁혀 보세요.</p>'
+      : '');
+
+    /* 결과 카드에서 이미 보고 있는 쪽 표시 */
+    if (P.view) {
+      $$('#pdfResults .pdf-hit').forEach((b) => b.classList.toggle('on', +b.dataset.page === P.view));
+    }
+  }
+
+  async function pdfRender(n) {
+    if (!P.doc) return;
+    if (n < 1) n = 1;
+    if (n > P.total) n = P.total;
+    if (P.rt) { try { P.rt.cancel(); } catch (e) {} P.rt = null; }
+    const seq = ++P.seq;
+    let page;
+    try { page = await P.doc.getPage(n); } catch (e) { return; }
+    if (seq !== P.seq) return;
+
+    const stage = $('#pdfStage');
+    const canvas = $('#pdfCanvas');
+    const base = page.getViewport({ scale: 1 });
+    const avail = Math.max(180, (stage.clientWidth || 320) - 18);
+    const fit = Math.min(avail / base.width, 2.4);
+    const scale = Math.max(0.15, fit * P.zoom);
+    const vp = page.getViewport({ scale: scale });
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.max(1, Math.floor(vp.width * dpr));
+    canvas.height = Math.max(1, Math.floor(vp.height * dpr));
+    canvas.style.width = Math.round(vp.width) + 'px';
+    canvas.style.height = Math.round(vp.height) + 'px';
+
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const task = page.render({ canvasContext: ctx, viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
+    P.rt = task;
+    try { await task.promise; } catch (e) { return; }
+    if (P.rt === task) P.rt = null;
+    if (seq !== P.seq) return;
+
+    P.view = n;
+    $('#pdfPgNum').textContent = n + ' / ' + P.total;
+    $('#pdfViewTitle').textContent = '페이지 보기 · p.' + n;
+    $('#pdfPrev').disabled = n <= 1;
+    $('#pdfNext').disabled = n >= P.total;
+    $$('#pdfResults .pdf-hit').forEach((b) => b.classList.toggle('on', +b.dataset.page === n));
+  }
+
+  function pdfOpenPage(n) {
+    if (!P.doc) return;
+    const v = $('#pdfView');
+    const wasHidden = v.hidden;
+    v.hidden = false;
+    P.zoom = wasHidden || P.view !== n ? 1 : P.zoom;
+    pdfRender(n);
+    v.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function pdfResetDoc() {
+    P.seq++;
+    if (P.rt) { try { P.rt.cancel(); } catch (e) {} P.rt = null; }
+    if (P.doc) { try { P.doc.destroy(); } catch (e) {} }
+    P.doc = null; P.name = ''; P.total = 0; P.chars = 0; P.scan = false;
+    P.texts = []; P.idx = []; P.ready = 0; P.view = 0; P.zoom = 1;
+    $('#pdfView').hidden = true;
+    $('#pdfCanvas').width = 1; $('#pdfCanvas').height = 1;
+    $('#pdfPgNum').textContent = '- / -';
+    $('#pdfFileInfo').hidden = true;
+    $('#pdfScan').hidden = true;
+  }
+
+  async function pdfExtract(doc, token) {
+    for (let n = 1; n <= P.total; n++) {
+      if (token !== P.token) return;
+      let text = '';
+      try {
+        const page = await doc.getPage(n);
+        const tc = await page.getTextContent();
+        text = pdfJoinItems(tc.items);
+        try { page.cleanup(); } catch (e) {}
+      } catch (e) { text = ''; }
+      P.texts[n - 1] = text;
+      P.ready = n;
+      if (n % 4 === 0 || n === P.total) {
+        const pct = Math.round((n / P.total) * 100);
+        pdfProg(pct, n + ' / ' + P.total + '쪽 글자 읽는 중…');
+        pdfCond(n + ' / ' + P.total + '쪽 분석 중');
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+    if (token !== P.token) return;
+
+    let chars = 0;
+    for (let i = 0; i < P.total; i++) chars += pdfNorm(P.texts[i] || '').length;
+    P.chars = chars;
+
+    const scan = P.total > 1 && chars < P.total * 10;
+    P.scan = scan;
+    $('#pdfScan').hidden = !scan;
+    $('#pdfFileInfo').innerHTML = '<b>' + esc(P.name) + '</b> · ' + P.total + '쪽 · ' +
+      (scan ? '글자 없음(이미지)' : '글자 ' + chars.toLocaleString('ko-KR') + '자') +
+      ' · 브라우저 안에서만 열림';
+    $('#pdfFileInfo').hidden = false;
+    pdfStat(P.total + '쪽');
+    $('#pdfProg').hidden = true;
+    pdfCond(scan ? '글자 없음(스캔 PDF)' : P.total + '쪽 · 검색 준비 완료');
+    P.busy = false;
+
+    if (($('#pdfQ').value || '').trim()) pdfSearch();
+    else pdfClearResults(scan
+      ? '글자가 없는 스캔 PDF입니다. 페이지 화면은 볼 수 있지만 키워드 검색은 되지 않습니다.'
+      : '키워드를 넣거나 위 추천 키워드를 눌러 주세요.');
+  }
+
+  async function pdfLoad(file) {
+    if (!file) return;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+      if (window.PORTAL_TOAST) window.PORTAL_TOAST('PDF 파일이 아닙니다', file.name + ' — 약관 PDF를 골라 주세요');
+      return;
+    }
+    const lib = pdfGetLib();
+    if (!lib) {
+      if (window.PORTAL_TOAST) window.PORTAL_TOAST('PDF 엔진을 불러오지 못했습니다', '인터넷 연결을 확인한 뒤 새로고침해 주세요');
+      pdfStat('PDF 엔진 없음');
+      return;
+    }
+
+    const token = ++P.token;
+    pdfResetDoc();
+    P.busy = true;
+    pdfStat('여는 중…');
+    $('#pdfScan').hidden = true;
+    $('#pdfProg').hidden = false;
+    pdfProg(2, file.name + ' 여는 중…');
+    pdfCond('0 / … 쪽 분석 중');
+    pdfClearResults('글자를 읽는 중입니다…');
+
+    let buf;
+    try { buf = await pdfRead(file); }
+    catch (e) {
+      pdfStat('PDF 없음');
+      pdfProg(0, '파일을 읽지 못했습니다');
+      if (window.PORTAL_TOAST) window.PORTAL_TOAST('파일을 읽지 못했습니다', file.name);
+      P.busy = false;
+      return;
+    }
+    if (token !== P.token) return;
+
+    let doc = null, lastErr = null;
+    try { doc = await pdfOpenDoc(lib, buf); }
+    catch (e) {
+      lastErr = e;
+      const nm = (e && e.name) || '';
+      if (nm !== 'PasswordException' && nm !== 'InvalidPDFException') {
+        /* 워커를 못 띄운 환경(오프라인·file://) — 메인 스레드로 다시 시도 */
+        try { lib.PDFWorkerUtil.isWorkerDisabled = true; } catch (e2) {}
+        try { doc = await pdfOpenDoc(lib, buf); } catch (e3) { lastErr = e3; }
+      }
+    }
+    if (token !== P.token) { if (doc) { try { doc.destroy(); } catch (e) {} } return; }
+
+    if (!doc) {
+      const nm = (lastErr && lastErr.name) || '';
+      const msg = nm === 'PasswordException'
+        ? '암호가 걸린 PDF입니다. 암호를 풀어서 다시 올려 주세요.'
+        : 'PDF를 열지 못했습니다. 파일이 깨졌거나 PDF가 아닐 수 있습니다.';
+      pdfStat('PDF 없음');
+      pdfCond('열지 못했습니다');
+      pdfProg(0, msg);
+      pdfClearResults(msg);
+      P.busy = false;
+      if (window.PORTAL_TOAST) window.PORTAL_TOAST('PDF를 열지 못했습니다', msg);
+      return;
+    }
+
+    P.doc = doc;
+    P.name = file.name;
+    P.total = doc.numPages;
+    P.texts = new Array(P.total);
+    P.idx = new Array(P.total);
+    P.ready = 0;
+    P.view = 0;
+    P.zoom = 1;
+    pdfStat(P.total + '쪽');
+    pdfCond('0 / ' + P.total + '쪽 분석 중');
+    pdfProg(3, P.total + '쪽 · ' + pdfSize(file.size) + ' — 글자 읽는 중…');
+    await pdfExtract(doc, token);
+  }
+
+  function initPdf() {
+    const chips = $('#pdfChips');
+    chips.innerHTML = PDF_CHIPS.map((k) =>
+      '<button type="button" data-k="' + esc(k) + '">' + esc(k) + '</button>'
+    ).join('');
+
+    const input = $('#pdfQ');
+    let tmr = null;
+
+    chips.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-k]');
+      if (!b) return;
+      input.value = b.dataset.k;
+      $$('#pdfChips button').forEach((x) => x.classList.toggle('on', x === b));
+      pdfSearch();
+    });
+
+    input.addEventListener('input', () => {
+      if (tmr) clearTimeout(tmr);
+      tmr = setTimeout(() => {
+        const v = input.value.trim();
+        $$('#pdfChips button').forEach((x) => x.classList.toggle('on', x.dataset.k === v));
+        if (v) pdfSearch();
+        else if (P.doc) pdfClearResults('키워드를 넣거나 위 추천 키워드를 눌러 주세요.');
+      }, 200);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); if (tmr) clearTimeout(tmr); pdfSearch(); }
+    });
+    $('#pdfGo').addEventListener('click', () => { if (tmr) clearTimeout(tmr); pdfSearch(); });
+    $('#pdfClear').addEventListener('click', () => {
+      if (tmr) clearTimeout(tmr);
+      input.value = '';
+      $$('#pdfChips button').forEach((x) => x.classList.remove('on'));
+      pdfClearResults(P.doc ? '키워드를 넣거나 위 추천 키워드를 눌러 주세요.' : '약관 PDF를 올리면 찾은 곳이 여기에 나옵니다.');
+      input.focus();
+    });
+
+    /* 파일 고르기 · 끌어다 놓기 */
+    $('#pdfFile').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (f) pdfLoad(f);
+    });
+    const drop = $('#pdfDrop');
+    const over = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.dataTransfer) { try { e.dataTransfer.dropEffect = 'copy'; } catch (err) {} }
+      drop.classList.add('over');
+    };
+    drop.addEventListener('dragenter', over);
+    drop.addEventListener('dragover', over);
+    drop.addEventListener('dragleave', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      drop.classList.remove('over');
+    });
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      drop.classList.remove('over');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) pdfLoad(f);
+    });
+    /* 창 밖에 떨어뜨렸을 때 브라우저가 PDF로 넘어가지 않게 */
+    window.addEventListener('dragover', (e) => {
+      if (e.dataTransfer && e.dataTransfer.types && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) e.preventDefault();
+    });
+    window.addEventListener('drop', (e) => {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault();
+    });
+
+    /* 결과 카드 · 쪽 배지 → 그 페이지 화면 */
+    $('#pdfResults').addEventListener('click', (e) => {
+      const b = e.target.closest('.pdf-hit');
+      if (b) pdfOpenPage(+b.dataset.page);
+    });
+    $('#pdfPages').addEventListener('click', (e) => {
+      const b = e.target.closest('.pdf-pchip');
+      if (b) pdfOpenPage(+b.dataset.page);
+    });
+
+    /* 페이지 보기 조작 */
+    $('#pdfPrev').addEventListener('click', () => { if (P.doc && P.view > 1) pdfRender(P.view - 1); });
+    $('#pdfNext').addEventListener('click', () => { if (P.doc && P.view < P.total) pdfRender(P.view + 1); });
+    $('#pdfZoomIn').addEventListener('click', () => {
+      P.zoom = Math.min(3, Math.round(P.zoom * 1.25 * 100) / 100);
+      if (P.doc && P.view) pdfRender(P.view);
+    });
+    $('#pdfZoomOut').addEventListener('click', () => {
+      P.zoom = Math.max(1, Math.round((P.zoom / 1.25) * 100) / 100);
+      if (P.doc && P.view) pdfRender(P.view);
+    });
+    $('#pdfClose').addEventListener('click', () => {
+      if (P.rt) { try { P.rt.cancel(); } catch (e) {} P.rt = null; }
+      $('#pdfView').hidden = true;
+      $$('#pdfResults .pdf-hit').forEach((b) => b.classList.remove('on'));
+    });
+
+    let rz = null;
+    window.addEventListener('resize', () => {
+      if ($('#pdfView').hidden || !P.doc || !P.view) return;
+      if (rz) clearTimeout(rz);
+      rz = setTimeout(() => { if (!$('#pdfView').hidden) pdfRender(P.view); }, 220);
+    });
+
+    pdfClearResults('약관 PDF를 올리면 찾은 곳이 여기에 나옵니다.');
+  }
+
+  /* ══════════════════ 6) 카톡 안내 멘트 ══════════════════ */
   const MSGS = [
     {
       id: 'admit', icon: '🏥', title: '입원·수술 청구', when: '퇴원 후',
@@ -1070,6 +1590,7 @@
     initSilson();
     initPitfall();
     initSurgery();
+    initPdf();
     initMsgs();
     showPanel('disclose');
   }
