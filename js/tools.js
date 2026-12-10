@@ -175,7 +175,7 @@
       if (inWin && conf.chk) state = 'chk';
       let q = conf.q;
       if (conf.list) q += ' · 질병 목록은 상품(5대·10대)별로 다름';
-      if (conf.chk) q += ' · 질병확정진단까지 묻는 상품이면 대상';
+      if (conf.chk && inWin) q += ' · 질병확정진단까지 묻는 상품이면 대상';
       return { p: p, state: state, win: win, q: q, inWin: inWin };
     });
 
