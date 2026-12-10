@@ -68,10 +68,34 @@
     return false;
   }
   /* ‘노년성 백내장’ 처럼 수식어 뒤에 붙은 병명도 앞자리로 셈합니다 */
+  function isSep(ch) {
+    return ' ,\u00b7()/\u00b7-[]'.indexOf(ch) >= 0 || ch === '\u0009';
+  }
   function wordStarts(name, q) {
     var s = String(name || ''), i = s.indexOf(q);
     while (i > 0) {
-      if (/[\s,·()\/\-\[]/.test(s.charAt(i - 1))) return true;
+      if (isSep(s.charAt(i - 1))) return true;
+      i = s.indexOf(q, i + 1);
+    }
+    return false;
+  }
+  /* ‘[감기]’ 처럼 대괄호 안에 들어간 동의어 표기 */
+  function inBracket(name, q) {
+    var m = String(name || '').match(/\[[^\]]*\]/g);
+    if (!m) return false;
+    for (var i = 0; i < m.length; i++) if (m[i].indexOf(q) >= 0) return true;
+    return false;
+  }
+  /* 낱말이 통째로 같은 경우 — ‘급성 비인두염[감기]’의 ‘감기’가 ‘감기약’보다 앞섭니다 */
+  function wholeWord(name, q) {
+    var s = String(name || '');
+    if (!q) return false;
+    var i = s.indexOf(q);
+    while (i >= 0) {
+      var before = i === 0 || isSep(s.charAt(i - 1));
+      var end = i + q.length;
+      var after = end >= s.length || isSep(s.charAt(end));
+      if (before && after) return true;
       i = s.indexOf(q, i + 1);
     }
     return false;
@@ -329,17 +353,21 @@
     if (CAT === 'f') return it.g === 'i';
     return (it.cat || []).indexOf(CAT) >= 0;
   }
-  function itemScore(it, q) {
+  function itemScore(it, q, strict) {
     if (isJamo(q)) return jamoHit(it, q) === 1 ? 2 : 5;
     var f = flat(q);
     if (!f) return 0;
     if (it._codeFlat === f) return 0;
     if (it._codeFlat.indexOf(f) === 0) return 1;
     if (it._nameFlat === f) return 2;
-    if (it._nameFlat.indexOf(f) === 0 || wordStarts(it.n, q)) return 3;
-    if (it._nameFlat.indexOf(f) >= 0) return 4;
-    if (flat(it.why) === f) return 5;      /* ‘수술·입원·통원’ 같은 처치 키워드는 청구사유가 같은 항목을 먼저 */
-    return 6;
+    if (strict) {
+      if (String(it.n).slice(-q.length) === q) return 3;
+      if (wholeWord(it.n, q) || inBracket(it.n, q) || wholeWord(it.k, q)) return 3;
+    }
+    if (it._nameFlat.indexOf(f) === 0 || wordStarts(it.n, q)) return 4;
+    if (it._nameFlat.indexOf(f) >= 0) return 5;
+    if (flat(it.why) === f) return 6;      /* ‘수술·입원·통원’ 같은 처치 키워드는 청구사유가 같은 항목을 먼저 */
+    return 7;
   }
 
   /* 토큰마다 한 번만 계산해서 4만여 건에 재사용합니다 */
@@ -368,6 +396,7 @@
           if (it.c === t.cf) ok = true;
           else if (it.c.indexOf(t.cf) === 0) ok = true;
         }
+        if (!t.cf && !t.f) continue;      /* 마침표·물결만 있는 토큰은 무시 */
         if (!ok && !it.ex) {
           if (it._n.indexOf(t.f) >= 0) ok = true;
           else if (it._s && it._s.indexOf(t.f) >= 0) ok = true;
@@ -379,23 +408,31 @@
     };
   }
 
-  function kcdScore(it, q) {
+  function kcdScore(it, q, strict) {
     if (isJamo(q)) return jamoHit(it, q) === 1 ? 2 : 5;
     var cf = codeKey(q);
     var f = flat(q);
     if (it.c === cf) return 0;
     if (/^[A-Z]/.test(cf) && it.c.indexOf(cf) === 0) return 1;
     if (!it.ex) {
+      var nm = it.name || '';
       if (it._n === f) return 2;
-      if (it._n.indexOf(f) === 0 || wordStarts(it.name, q)) return 3;
-      if (it._n.indexOf(f) >= 0) return 4;
-      if (it._s && it._s.indexOf(f) >= 0) return 5;
+      if (strict) {
+        /* ‘노년백내장’(병명으로 끝) · ‘기타 백내장’(낱말 통째) · ‘[감기]’(대괄호 동의어)를 앞세웁니다 */
+        if (nm.slice(-q.length) === q) return 3;
+        if (wholeWord(nm, q) || inBracket(nm, q)) return 3;
+        if (wholeWord(it._s, q)) return 3;
+      }
+      if (it._n.indexOf(f) === 0 || wordStarts(nm, q)) return 4;
+      if (it._n.indexOf(f) >= 0) return 5;
+      if (it._s && it._s.indexOf(f) >= 0) return 6;
     }
     return 6;
   }
 
   function search() {
-    var tokens = Q.split(/\s+/).filter(Boolean);
+    var tokens = Q.split(/\s+/).filter(Boolean)
+      .filter(function (t) { return isJamo(t) || codeKey(t) || flat(t); });
     if (!tokens.length) {
       var list = ITEMS.filter(itemCatOk);
       list.sort(function (a, b) { return a._i - b._i; });
@@ -407,7 +444,7 @@
     /* 정밀 DB 중 코드 묶음(D00~D09 등)은 전체 목록에 없으므로 따로 담습니다 */
     for (i = 0; i < DB_RANGES.length; i++) {
       var r = DB_RANGES[i].it;
-      if (itemMatch(r, tokens)) hits.push({ db: r, s: itemScore(r, tokens[0]), len: String(r.n).length });
+      if (itemMatch(r, tokens)) hits.push({ db: r, s: itemScore(r, tokens[0], tokens.length === 1), len: String(r.n).length });
     }
 
     var kcd = kcdList();
@@ -417,7 +454,7 @@
       for (i = 0; i < kcd.length; i++) {
         it = kcd[i];
         if (!match(it)) continue;
-        hits.push({ kit: it, key: it.c, s: kcdScore(it, tokens[0]), incSet: incSet, len: it.name.length });
+        hits.push({ kit: it, key: it.c, s: kcdScore(it, tokens[0], tokens.length === 1), incSet: incSet, len: it.name.length });
       }
     }
 
