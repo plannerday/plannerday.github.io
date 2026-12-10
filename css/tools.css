@@ -254,6 +254,37 @@
 .msg-note{font-size:11px;color:#9aa3af;margin:0;letter-spacing:-.02em}
 
 /* ── 4) 1~5종 수술분류표 ─────────────────────────── */
+.sg-kind{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  background:#f1f5f9;border:1px solid #e2e8f0;border-radius:13px;padding:5px;
+}
+.sg-kind button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;
+  border:1px solid transparent;border-radius:10px;background:transparent;
+  font:inherit;font-size:13px;font-weight:800;color:#64748b;letter-spacing:-.03em;
+  padding:10px 8px;cursor:pointer;transition:.12s;
+}
+.sg-kind button:hover{color:#1d4ed8;background:#fafbff}
+.sg-kind button.on{
+  background:#fff;color:#1d4ed8;border-color:#dbe3ee;
+  box-shadow:0 6px 14px -12px rgba(15,23,42,.6);
+}
+.sg-kind-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-kind-n{
+  flex:0 0 auto;font-size:10.5px;font-weight:800;color:#64748b;background:#eef2f8;
+  border-radius:999px;padding:2px 7px;font-variant-numeric:tabular-nums;
+}
+.sg-kind button.on .sg-kind-n{color:#1d4ed8;background:#eff4ff}
+.sg-mode-note{
+  margin:0;font-size:11.5px;line-height:1.65;color:#6b7280;letter-spacing:-.02em;
+  word-break:keep-all;border-left:3px solid #e2e8f0;padding-left:9px;
+}
+.sg-mode-note b{color:#475569;font-weight:800}
+.sg-head{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.sg-meta{
+  font-size:10.5px;font-weight:700;color:#94a3b8;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
 .sg-caveat{
   margin:0;font-size:12px;line-height:1.6;color:#8a4b06;background:#fffbeb;
   border:1px solid #fde68a;border-radius:11px;padding:9px 12px;letter-spacing:-.02em;
@@ -420,6 +451,8 @@
   .sg-list{grid-template-columns:1fr}
 }
 @media (max-width:640px){
+  .sg-kind button{font-size:12px;padding:9px 6px;gap:5px}
+  .sg-kind-n{font-size:10px;padding:2px 6px}
   .pf-head{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"tag cat chev" "text text text";row-gap:6px}
   .pf-tag{grid-area:tag;justify-self:start}
   .pf-cat{grid-area:cat;justify-self:start}

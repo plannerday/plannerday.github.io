@@ -29,10 +29,10 @@
   "description": "34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 담보·구비서류 찾기, 고지의무·실손 계산기와 카톡 안내 멘트를 한 화면에서 쓰는 보험설계사 업무 포털"
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261211d">
-<link rel="stylesheet" href="css/claim.css?v=20261211d">
-<link rel="stylesheet" href="css/coverage.css?v=20261211d">
-<link rel="stylesheet" href="css/tools.css?v=20261211d">
+<link rel="stylesheet" href="css/style.css?v=20261211e">
+<link rel="stylesheet" href="css/claim.css?v=20261211e">
+<link rel="stylesheet" href="css/coverage.css?v=20261211e">
+<link rel="stylesheet" href="css/tools.css?v=20261211e">
 </head>
 <body>
 <header class="topbar">
@@ -578,11 +578,22 @@
       <section class="tool-card">
         <div class="tool-card-head">
           <h2>1~5종 수술분류표</h2>
-          <span class="tool-hint-inline">표준 생명보험 기준 · 참고용</span>
+          <span class="tool-hint-inline" id="sgModeHint">생보 표준 별표 Ⅰ 1~88항 · Ⅱ · Ⅲ</span>
           <span class="tool-chip" id="sgCount">0 / 0</span>
         </div>
 
-        <p class="sg-caveat"><b>※ 참고용 1차 안내 기준입니다.</b> 정확한 종수는 가입시기 약관의 <b>‘수술분류표’</b> 확인이 필수입니다.</p>
+        <div class="sg-kind" id="sgKind" role="group" aria-label="보험 종류 선택">
+          <button type="button" data-kind="life" class="on" aria-pressed="true">
+            <span class="sg-kind-t">생명보험 1~5종</span>
+            <span class="sg-kind-n" id="sgLifeN">0</span>
+          </button>
+          <button type="button" data-kind="nonlife" aria-pressed="false">
+            <span class="sg-kind-t">손해보험 1~5종</span>
+            <span class="sg-kind-n" id="sgNonN">0</span>
+          </button>
+        </div>
+
+        <p class="sg-caveat"><b>※ 참고용</b>이며 최종 종수 및 지급 여부는 가입 시점 약관(<b>수술분류표 별표</b>)을 반드시 확인하세요.</p>
 
         <div class="sg-search">
           <input type="search" id="sgQ" placeholder="수술명 · 키워드 · 초성 (예: 용종, 백내장, ㅊㅎ, ㅈㅇㅈㄱ)" aria-label="수술명·키워드 검색" autocomplete="off">
@@ -596,15 +607,16 @@
           <button type="button" data-k="3" aria-pressed="false">3종</button>
           <button type="button" data-k="4" aria-pressed="false">4종</button>
           <button type="button" data-k="5" aria-pressed="false">5종</button>
-          <button type="button" data-k="warn" aria-pressed="false">⚠️ 변동·주의</button>
+          <button type="button" data-k="warn" aria-pressed="false">면책·주의</button>
         </div>
 
-        <p class="sg-legend"><span class="sg-warn-demo">⚠️ 회사·가입시기별 상이 (약관 확인)</span> 가 붙은 수술은 <b>보험사·가입시기마다 종수가 달라집니다.</b> 용종·치핵·백내장은 특히 1종↔2종 변경이 많으니 단정하지 마세요.</p>
+        <p class="sg-legend" id="sgLegend"><span class="sg-warn-demo">⚠️ 회사·가입시기별 상이 (약관 확인)</span> 가 붙은 수술은 <b>보험사·가입시기마다 종수가 달라집니다.</b></p>
+        <p class="sg-mode-note" id="sgModeNote"></p>
 
         <div class="sg-list" id="sgList"></div>
         <p class="sg-empty" id="sgEmpty" hidden>찾는 수술이 없습니다. <b>용종</b>·<b>백내장</b>처럼 짧게, 또는 초성(<b>ㅂㄴㅈ</b>)으로도 찾아보세요.</p>
 
-        <p class="tool-fine">※ 표준 1~5종은 생명보험 정액수술비 기준입니다. 손해보험의 <b>N대 질병수술비</b>는 같은 시술도 질환 목록·종수·지급액이 달라 별도 확인이 필요합니다.</p>
+        <p class="tool-fine">※ 종수는 수술 이름이 아니라 <b>약관 분류표의 항목 문구</b>로 정해집니다. 같은 시술도 <b>관혈(절개) / 내시경 / 카테터(경피적)</b> 방법에 따라 종수가 바뀌므로(예: 회전근개 봉합 관혈 1종 ↔ 관절경 2종) 수술확인서의 실제 처치명을 확인하세요.</p>
       </section>
 
       <section class="tool-card">
@@ -727,15 +739,16 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261211d"></script>
-<script src="js/claim-forms.js?v=20261211d"></script>
-<script src="js/claim-engine.js?v=20261211d"></script>
-<script src="js/coverage-data.js?v=20261211d"></script>
-<script src="js/kcd-all.js?v=20261211d"></script>
-<script src="js/app.js?v=20261211d"></script>
-<script src="js/coverage.js?v=20261211d"></script>
-<script src="vendor/pdf.min.js?v=20261211d"></script>
-<script src="vendor/pdf.worker.min.js?v=20261211d"></script>
-<script src="js/tools.js?v=20261211d"></script>
+<script src="js/insurers.js?v=20261211e"></script>
+<script src="js/claim-forms.js?v=20261211e"></script>
+<script src="js/claim-engine.js?v=20261211e"></script>
+<script src="js/coverage-data.js?v=20261211e"></script>
+<script src="js/kcd-all.js?v=20261211e"></script>
+<script src="js/app.js?v=20261211e"></script>
+<script src="js/coverage.js?v=20261211e"></script>
+<script src="vendor/pdf.min.js?v=20261211e"></script>
+<script src="vendor/pdf.worker.min.js?v=20261211e"></script>
+<script src="js/surgery-data.js?v=20261211e"></script>
+<script src="js/tools.js?v=20261211e"></script>
 </body>
 </html>
