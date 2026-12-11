@@ -394,6 +394,30 @@ window.CLAIM_FORMS = [
      "if": {
       "claimantDiff": true
      }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 434,
+     "y": 679,
+     "sz": 8.5,
+     "w": 88,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 475,
+     "y": 667,
+     "w": 42,
+     "h": 16,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "1": [
@@ -550,6 +574,30 @@ window.CLAIM_FORMS = [
      "if": {
       "claimantDiff": true
      }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 402,
+     "y": 426.5,
+     "sz": 9,
+     "w": 78,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 475,
+     "y": 415,
+     "w": 42,
+     "h": 16,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "5": [
@@ -627,6 +675,30 @@ window.CLAIM_FORMS = [
      "w": 42,
      "h": 16,
      "if": {
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 406,
+     "y": 535.5,
+     "sz": 9,
+     "w": 78,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 475,
+     "y": 524,
+     "w": 42,
+     "h": 16,
+     "if": {
+      "legalRep": true,
       "claimantDiff": true
      }
     }
@@ -1310,6 +1382,32 @@ window.CLAIM_FORMS = [
      "if": {
       "consent": "req"
      }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 320,
+     "y": 545,
+     "sz": 9.5,
+     "w": 50,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 452.2,
+     "y": 527.2,
+     "w": 78.2,
+     "h": 27.7,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -1714,6 +1812,30 @@ window.CLAIM_FORMS = [
      "if": {
       "claimantDiff": true
      }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 415,
+     "y": 709.6,
+     "sz": 10,
+     "w": 84,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 503,
+     "y": 690,
+     "w": 46,
+     "h": 20,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "1": [
@@ -1881,6 +2003,30 @@ window.CLAIM_FORMS = [
      "w": 46,
      "h": 20,
      "if": {
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 415,
+     "y": 695,
+     "sz": 10,
+     "w": 84,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 503,
+     "y": 675.5,
+     "w": 46,
+     "h": 20,
+     "if": {
+      "legalRep": true,
       "claimantDiff": true
      }
     }
@@ -2306,6 +2452,30 @@ window.CLAIM_FORMS = [
      "sz": 9,
      "w": 158,
      "fw": 600
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 445,
+     "y": 756,
+     "sz": 10,
+     "w": 85,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 518,
+     "y": 742,
+     "w": 44,
+     "h": 20,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "1": [
@@ -2453,6 +2623,30 @@ window.CLAIM_FORMS = [
      "y": 610,
      "sz": 10,
      "w": 16
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 258,
+     "y": 537,
+     "sz": 9.5,
+     "w": 80,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 350,
+     "y": 508,
+     "w": 42,
+     "h": 40,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -3008,6 +3202,32 @@ window.CLAIM_FORMS = [
      "w": 86,
      "h": 26,
      "who": "claimant"
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 395,
+     "y": 493,
+     "sz": 9.5,
+     "w": 70,
+     "bg": true,
+     "bw": 70,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 480,
+     "y": 475,
+     "w": 86,
+     "h": 26,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -3371,6 +3591,18 @@ window.CLAIM_FORMS = [
      "sz": 11.5,
      "w": 280,
      "fw": 600
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 474,
+     "y": 701.3,
+     "w": 50,
+     "h": 15.5,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "1": [
@@ -3504,6 +3736,30 @@ window.CLAIM_FORMS = [
      "y": 679.5,
      "w": 40,
      "h": 15.0
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 432,
+     "y": 718,
+     "sz": 10.5,
+     "w": 56,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 488,
+     "y": 702.5,
+     "w": 40,
+     "h": 15,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -3989,6 +4245,32 @@ window.CLAIM_FORMS = [
      "if": {
       "consent": "req"
      }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 440,
+     "y": 767,
+     "sz": 9.5,
+     "w": 44,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 474,
+     "y": 752,
+     "w": 42,
+     "h": 15,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "4": [
@@ -4062,6 +4344,32 @@ window.CLAIM_FORMS = [
      "w": 18,
      "if": {
       "consent": "opt"
+     }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 404,
+     "y": 617,
+     "sz": 9.5,
+     "w": 44,
+     "if": {
+      "consent": "opt",
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 452,
+     "y": 602.5,
+     "w": 34,
+     "h": 15,
+     "if": {
+      "consent": "opt",
+      "legalRep": true,
+      "claimantDiff": true
      }
     }
    ]
@@ -4828,6 +5136,32 @@ window.CLAIM_FORMS = [
      "if": {
       "consent": "opt"
      }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 302,
+     "y": 272.7,
+     "w": 74,
+     "h": 17,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 302,
+     "y": 692.9,
+     "w": 74,
+     "h": 17,
+     "if": {
+      "consent": "opt",
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -5429,6 +5763,32 @@ window.CLAIM_FORMS = [
      "h": 19.0,
      "if": {
       "consent": "req"
+     }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 420,
+     "y": 757,
+     "sz": 10,
+     "w": 66,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 496,
+     "y": 747,
+     "w": 58,
+     "h": 19,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
      }
     }
    ]
@@ -6468,6 +6828,32 @@ window.CLAIM_FORMS = [
      "if": {
       "claimantDiff": true
      }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 420,
+     "y": 467,
+     "sz": 10,
+     "w": 48,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 482,
+     "y": 452,
+     "w": 40,
+     "h": 16,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -6980,6 +7366,32 @@ window.CLAIM_FORMS = [
      "h": 18.2,
      "if": {
       "consent": "req"
+     }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 392,
+     "y": 751.6,
+     "sz": 10.5,
+     "w": 62,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 462,
+     "y": 739.2,
+     "w": 90,
+     "h": 18.2,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
      }
     }
    ]
@@ -7617,6 +8029,19 @@ window.CLAIM_FORMS = [
      "h": 26,
      "if": {
       "consent": "req"
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 485,
+     "y": 733,
+     "w": 48,
+     "h": 16,
+     "if": {
+      "consent": "req",
+      "legalRep": true,
+      "claimantDiff": true
      }
     }
    ]
@@ -9109,7 +9534,8 @@ window.CLAIM_FORMS = [
      "w": 52,
      "h": 17.5,
      "if": {
-      "claimantDiff": true
+      "claimantDiff": true,
+      "legalRep": true
      },
      "who": "claimant"
     },
@@ -9159,6 +9585,18 @@ window.CLAIM_FORMS = [
      "y": 604.0,
      "sz": 9.5,
      "w": 18
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 400,
+     "y": 578,
+     "sz": 10,
+     "w": 100,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -9580,6 +10018,30 @@ window.CLAIM_FORMS = [
     "y": 411.2,
     "sz": 9.5,
     "w": 58
+   },
+   {
+    "t": "txt",
+    "k": "claimant",
+    "x": 455,
+    "y": 693,
+    "sz": 9,
+    "w": 60,
+    "if": {
+     "legalRep": true,
+     "claimantDiff": true
+    }
+   },
+   {
+    "t": "sig",
+    "who": "claimant",
+    "x": 520,
+    "y": 680,
+    "w": 40,
+    "h": 14,
+    "if": {
+     "legalRep": true,
+     "claimantDiff": true
+    }
    }
   ],
   "1": [
@@ -10289,6 +10751,18 @@ window.CLAIM_FORMS = [
     "y": 715.4,
     "w": 56,
     "h": 15.2
+   },
+   {
+    "t": "sig",
+    "who": "claimant",
+    "x": 440,
+    "y": 708,
+    "w": 85,
+    "h": 15,
+    "if": {
+     "legalRep": true,
+     "claimantDiff": true
+    }
    }
   ],
   "1": [
@@ -10454,6 +10928,18 @@ window.CLAIM_FORMS = [
     "w": 48,
     "h": 17,
     "who": "claimant"
+   },
+   {
+    "t": "sig",
+    "who": "claimant",
+    "x": 400,
+    "y": 733,
+    "w": 50,
+    "h": 17,
+    "if": {
+     "legalRep": true,
+     "claimantDiff": true
+    }
    }
   ]
  }
@@ -10953,6 +11439,30 @@ window.CLAIM_FORMS = [
      "h": 25,
      "who": "claimant",
      "if": {
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 425,
+     "y": 734,
+     "sz": 9.5,
+     "w": 60,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 558,
+     "y": 717,
+     "w": 33,
+     "h": 16,
+     "if": {
+      "legalRep": true,
       "claimantDiff": true
      }
     }
@@ -11490,6 +12000,30 @@ window.CLAIM_FORMS = [
      "h": 42,
      "who": "claimant",
      "if": {
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 90,
+     "y": 748,
+     "sz": 9,
+     "w": 65,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 170,
+     "y": 732,
+     "w": 45,
+     "h": 18,
+     "if": {
+      "legalRep": true,
       "claimantDiff": true
      }
     }
@@ -12036,6 +12570,18 @@ window.CLAIM_FORMS = [
      "w": 34.5,
      "h": 16,
      "who": "claimant"
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 520,
+     "y": 680,
+     "w": 40,
+     "h": 16,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -12640,6 +13186,30 @@ window.CLAIM_FORMS = [
      "w": 96,
      "h": 26,
      "who": "claimant"
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 385,
+     "y": 675,
+     "sz": 9,
+     "w": 60,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 480,
+     "y": 660,
+     "w": 90,
+     "h": 16,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -13157,6 +13727,30 @@ window.CLAIM_FORMS = [
      "w": 56,
      "h": 16,
      "who": "claimant"
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 350,
+     "y": 670,
+     "sz": 8,
+     "w": 30,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 390,
+     "y": 657,
+     "w": 70,
+     "h": 14,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -13883,6 +14477,18 @@ window.CLAIM_FORMS = [
      "w": 90,
      "h": 16,
      "who": "claimant"
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 413,
+     "y": 583,
+     "w": 90,
+     "h": 16,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "6": [
@@ -13934,6 +14540,18 @@ window.CLAIM_FORMS = [
      "y": 664.0,
      "w": 90,
      "h": 15
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 417,
+     "y": 680,
+     "w": 90,
+     "h": 15,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -14571,6 +15189,30 @@ window.CLAIM_FORMS = [
      "y": 620.0,
      "sz": 11.0,
      "w": 24
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 360,
+     "y": 528,
+     "sz": 9,
+     "w": 55,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 478,
+     "y": 516,
+     "w": 60,
+     "h": 14,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -15160,6 +15802,30 @@ window.CLAIM_FORMS = [
      "w": 30,
      "h": 11,
      "who": "claimant"
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 220,
+     "y": 625,
+     "sz": 9,
+     "w": 60,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 335,
+     "y": 612,
+     "w": 35,
+     "h": 14,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -15898,6 +16564,30 @@ window.CLAIM_FORMS = [
      "y": 682.0,
      "sz": 11,
      "w": 26
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 420,
+     "y": 515,
+     "sz": 9.5,
+     "w": 100,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 480,
+     "y": 508,
+     "w": 55,
+     "h": 16,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -16184,6 +16874,30 @@ window.CLAIM_FORMS = [
      "if": {
       "claimantDiff": true
      }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 368,
+     "y": 727,
+     "sz": 9,
+     "w": 95,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 492,
+     "y": 711,
+     "w": 65,
+     "h": 20,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "1": [
@@ -16366,6 +17080,30 @@ window.CLAIM_FORMS = [
      "h": 20,
      "who": "claimant",
      "if": {
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 368,
+     "y": 698,
+     "sz": 9,
+     "w": 95,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 492,
+     "y": 682,
+     "w": 65,
+     "h": 20,
+     "if": {
+      "legalRep": true,
       "claimantDiff": true
      }
     }
@@ -16932,6 +17670,18 @@ window.CLAIM_FORMS = [
      "if": {
       "claimantDiff": true
      }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 518,
+     "y": 652,
+     "w": 48,
+     "h": 16,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -17354,6 +18104,30 @@ window.CLAIM_FORMS = [
      "w": 50,
      "h": 15.5,
      "who": "claimant"
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 400,
+     "y": 775,
+     "sz": 9,
+     "w": 100,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 470,
+     "y": 765,
+     "w": 45,
+     "h": 15.5,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "1": [
@@ -17541,6 +18315,30 @@ window.CLAIM_FORMS = [
      "w": 55,
      "h": 20,
      "who": "claimant"
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 400,
+     "y": 728,
+     "sz": 9,
+     "w": 100,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 472,
+     "y": 715,
+     "w": 45,
+     "h": 20,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "4": [
@@ -18249,6 +19047,30 @@ window.CLAIM_FORMS = [
      "y": 742.2,
      "sz": 9.7,
      "w": 28
+    },
+    {
+     "t": "txt",
+     "k": "claimant",
+     "x": 395,
+     "y": 676,
+     "sz": 9.5,
+     "w": 70,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 520,
+     "y": 662,
+     "w": 70,
+     "h": 16,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ],
    "5": [
@@ -18958,6 +19780,18 @@ window.CLAIM_FORMS = [
      "y": 782.0,
      "sz": 9.5,
      "w": 20
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 505,
+     "y": 724,
+     "w": 50,
+     "h": 18,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -19678,6 +20512,18 @@ window.CLAIM_FORMS = [
      "w": 70,
      "h": 22,
      "who": "claimant"
+    },
+    {
+     "t": "sig",
+     "who": "claimant",
+     "x": 400,
+     "y": 682,
+     "w": 70,
+     "h": 16,
+     "if": {
+      "legalRep": true,
+      "claimantDiff": true
+     }
     }
    ]
   }
@@ -20263,6 +21109,30 @@ window.CLAIM_FORMS = [
     "if": {
      "claimantDiff": true
     }
+   },
+   {
+    "t": "txt",
+    "k": "claimant",
+    "x": 45,
+    "y": 668,
+    "sz": 9,
+    "w": 110,
+    "if": {
+     "legalRep": true,
+     "claimantDiff": true
+    }
+   },
+   {
+    "t": "sig",
+    "who": "claimant",
+    "x": 135,
+    "y": 655,
+    "w": 75,
+    "h": 14,
+    "if": {
+     "legalRep": true,
+     "claimantDiff": true
+    }
    }
   ],
   "4": [
@@ -20838,6 +21708,30 @@ window.CLAIM_FORMS = [
     "y": 776.5,
     "sz": 9.5,
     "w": 30
+   },
+   {
+    "t": "txt",
+    "k": "claimant",
+    "x": 405,
+    "y": 732,
+    "sz": 9.5,
+    "w": 70,
+    "if": {
+     "legalRep": true,
+     "claimantDiff": true
+    }
+   },
+   {
+    "t": "sig",
+    "who": "claimant",
+    "x": 485,
+    "y": 714,
+    "w": 60,
+    "h": 16,
+    "if": {
+     "legalRep": true,
+     "claimantDiff": true
+    }
    }
   ]
  }

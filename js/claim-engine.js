@@ -41,6 +41,7 @@
     med: false,
     bank: '', account: '', holder: '', hrrn: '',
     sign_date: today(), claimant_same: true, claimant: '', claimant_rrn: '', claimant_phone: '',
+    legal_rep: false,
     id_type: '', id_issue_date: '', id_license_no: '', id_license_serial: '',
     consent_req: true, consent_opt: true
   };
@@ -247,6 +248,8 @@
       if (k === 'cvNone' && (v || []).some(covOn)) return false;
       /* claimantDiff: 보험금 수익자가 피보험자와 다른 사람일 때만 (동의서 수익자 칸·서명란) */
       if (k === 'claimantDiff' && isDiff() !== !!v) return false;
+      /* legalRep: '법정대리인(친권자) 동의란 채우기'를 체크했을 때만 (만 14세 미만 자녀 등) */
+      if (k === 'legalRep' && !!S.legal_rep !== !!v) return false;
       if (k === 'med' && !!S.med !== !!v) return false;
       if (k === 'additional' && !!S.additional !== !!v) return false;
       if (k === 'other_ins' && !!S.other_ins !== !!v) return false;
@@ -598,6 +601,19 @@
     if (sig2Note) sig2Note.textContent = same
       ? '피보험자 서명이 수익자(청구인) 서명란에도 그대로 찍힙니다.'
       : '수익자·대리인 서명란에 이 서명이 찍힙니다.';
+    /* 법정대리인(친권자) 동의란 — 피보험자와 청구인이 다를 때만 고를 수 있습니다 */
+    var lrow = $('#claim-legalRow'), lnote = $('#claim-legalNote'), lchk = $('#cl-legalRep');
+    if (lrow && lchk) {
+      lrow.classList.toggle('dim', !diff);
+      lchk.disabled = !diff;
+      if (lnote) {
+        lnote.textContent = !diff
+          ? '피보험자와 청구인이 다를 때(자녀 청구·부모 대리 등) 체크할 수 있습니다.'
+          : (S.legal_rep
+            ? '법정대리인(친권자) 칸에 청구인 이름과 청구인 서명이 함께 찍힙니다.'
+            : '필요할 때만 체크하세요. 체크하지 않으면 법정대리인 칸은 비어 있습니다.');
+      }
+    }
     var sigLab = $('#claim-sigLabel');
     if (sigLab) sigLab.textContent = diff ? '피보험자 서명' : '피보험자(청구인) 서명';
     var sigNote = $('#claim-sighintNote');
