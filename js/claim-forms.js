@@ -2414,7 +2414,7 @@ window.CLAIM_FORMS = [
     },
     {
      "t": "txt",
-     "k": "claimant",
+     "k": "insured_name",
      "x": 58,
      "y": 537,
      "sz": 9.5,
@@ -2427,8 +2427,7 @@ window.CLAIM_FORMS = [
      "x": 138,
      "y": 508,
      "w": 88,
-     "h": 46,
-     "who": "claimant"
+     "h": 46
     },
     {
      "t": "date",
@@ -3493,7 +3492,7 @@ window.CLAIM_FORMS = [
     },
     {
      "t": "txt",
-     "k": "claimant",
+     "k": "insured_name",
      "x": 432.0,
      "y": 695.29,
      "sz": 10.5,
@@ -3504,8 +3503,7 @@ window.CLAIM_FORMS = [
      "x": 488.0,
      "y": 679.5,
      "w": 40,
-     "h": 15.0,
-     "who": "claimant"
+     "h": 15.0
     }
    ]
   }
@@ -3944,7 +3942,7 @@ window.CLAIM_FORMS = [
      "y": 752.0,
      "sz": 9.5,
      "w": 44,
-     "k": "claimant",
+     "k": "insured_name",
      "if": {
       "consent": "req"
      }
@@ -3957,8 +3955,7 @@ window.CLAIM_FORMS = [
      "h": 15.0,
      "if": {
       "consent": "req"
-     },
-     "who": "claimant"
+     }
     },
     {
      "t": "date",
@@ -4019,7 +4016,7 @@ window.CLAIM_FORMS = [
      "y": 592.5,
      "sz": 9.5,
      "w": 44,
-     "k": "claimant",
+     "k": "insured_name",
      "if": {
       "consent": "opt"
      }
@@ -4032,8 +4029,7 @@ window.CLAIM_FORMS = [
      "h": 15.0,
      "if": {
       "consent": "opt"
-     },
-     "who": "claimant"
+     }
     },
     {
      "t": "date",
@@ -4667,7 +4663,7 @@ window.CLAIM_FORMS = [
      "y": 285.0,
      "sz": 10.0,
      "w": 56,
-     "k": "claimant",
+     "k": "insured_name",
      "if": {
       "consent": "req"
      }
@@ -4680,8 +4676,7 @@ window.CLAIM_FORMS = [
      "h": 17.0,
      "if": {
       "consent": "req"
-     },
-     "who": "claimant"
+     }
     },
     {
      "t": "wipe",
@@ -4754,7 +4749,7 @@ window.CLAIM_FORMS = [
      "y": 705.2,
      "sz": 10.0,
      "w": 56,
-     "k": "claimant",
+     "k": "insured_name",
      "if": {
       "consent": "opt"
      }
@@ -4767,8 +4762,7 @@ window.CLAIM_FORMS = [
      "h": 17.0,
      "if": {
       "consent": "opt"
-     },
-     "who": "claimant"
+     }
     },
     {
      "t": "wipe",
@@ -5412,7 +5406,7 @@ window.CLAIM_FORMS = [
      "y": 730.0,
      "sz": 10.0,
      "w": 66,
-     "k": "claimant",
+     "k": "insured_name",
      "if": {
       "consent": "req"
      }
@@ -5435,8 +5429,7 @@ window.CLAIM_FORMS = [
      "h": 19.0,
      "if": {
       "consent": "req"
-     },
-     "who": "claimant"
+     }
     }
    ]
   }
@@ -5954,7 +5947,7 @@ window.CLAIM_FORMS = [
     },
     {
      "t": "txt",
-     "k": "claimant",
+     "k": "insured_name",
      "x": 162,
      "y": 688.5,
      "sz": 11.0,
@@ -5971,8 +5964,7 @@ window.CLAIM_FORMS = [
      "h": 26.0,
      "if": {
       "consent": "req"
-     },
-     "who": "claimant"
+     }
     }
    ]
   }
@@ -6971,7 +6963,7 @@ window.CLAIM_FORMS = [
     },
     {
      "t": "txt",
-     "k": "claimant",
+     "k": "insured_name",
      "x": 392,
      "y": 731.62,
      "sz": 10.5,
@@ -6988,8 +6980,7 @@ window.CLAIM_FORMS = [
      "h": 18.2,
      "if": {
       "consent": "req"
-     },
-     "who": "claimant"
+     }
     }
    ]
   }
