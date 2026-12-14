@@ -104,7 +104,7 @@ window.PORTAL_INSURERS = [
   "tel": "1688-1688",
   "incall": "1688-6997",
   "help": "031-786-8088",
-  "portal": "https://sales.heungkukfire.co.kr/#/login",
+  "portal": "https://salesup.heungkukfire.co.kr",
   "terms": "https://www.heungkukfire.co.kr/FRW/announce/insGoodsGongsiSale.do",
   "claim": "https://www.heungkukfire.co.kr/FRW/compensation/accidentInfo.do",
   "home": "https://www.heungkukfire.co.kr",
