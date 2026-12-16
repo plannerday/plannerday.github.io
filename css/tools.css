@@ -505,3 +505,63 @@
 @media print{
   #view-tools{display:none!important}
 }
+
+/* ── 7) 12월 마감·한시 체크 (2026-12-17) ───────────── */
+.ye-lead{margin:0;font-size:12.5px;line-height:1.7;color:#475569;letter-spacing:-.02em}
+.ye-lead b{color:#1d4ed8;font-weight:800}
+.ye-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ye-chips button{
+  border:1px solid #dbe3ee;background:#fff;color:#64748b;font:inherit;font-size:12px;font-weight:700;
+  padding:6px 11px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;transition:background .14s,border-color .14s,color .14s;
+}
+.ye-chips button:hover{border-color:#c7d2fe;background:#fafbff;color:#1d4ed8}
+.ye-chips button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;box-shadow:0 6px 14px -10px rgba(29,78,216,.9)}
+.ye-chips button em{font-style:normal;font-weight:800;opacity:.65;margin-left:3px}
+.ye-search{display:flex;gap:8px;align-items:center}
+.ye-search input{
+  flex:1 1 auto;min-width:0;font:inherit;font-size:13px;font-weight:600;color:#0f172a;
+  border:1.5px solid #dbe3ee;border-radius:10px;background:#fff;padding:9px 11px;
+}
+.ye-search input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px #eff4ff}
+.ye-search input::-webkit-search-cancel-button{display:none}
+.ye-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.ye-card{
+  border:1px solid #e7eaf0;border-radius:14px;background:#fff;padding:13px 14px 12px;
+  display:flex;flex-direction:column;gap:6px;min-width:0;border-left:3px solid #2563eb;
+}
+.ye-card.k-mak{border-left-color:#dc2626}
+.ye-card.k-han{border-left-color:#2563eb}
+.ye-card.k-ye{border-left-color:#94a3b8}
+.ye-card.ended{opacity:.62;background:#fafbfc}
+.ye-card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ye-date{font-size:12px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ye-dday{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eff4ff;color:#1d4ed8;font-variant-numeric:tabular-nums}
+.ye-dday.hot{background:#fee2e2;color:#b91c1c}
+.ye-dday.soon{background:#fef3c7;color:#b45309}
+.ye-dday.over{background:#f1f5f9;color:#64748b}
+.ye-g{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#f3f4f6;color:#4b5563}
+.ye-g.g-생명{background:#e7f7f5;color:#0f766e}
+.ye-tag{margin-left:auto;font-size:10.5px;font-weight:700;color:#64748b;background:#f8fafc;border:1px solid #e7eaf0;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.ye-co{font-size:11.5px;font-weight:800;color:#1d4ed8;letter-spacing:-.02em}
+.ye-title{margin:0;font-size:13.5px;font-weight:800;line-height:1.45;letter-spacing:-.03em;color:#0f172a}
+.ye-body{margin:0;font-size:12px;line-height:1.68;color:#475569;letter-spacing:-.02em}
+.ye-tip{margin-top:3px;border-radius:10px;background:#f7f9fc;border:1px solid #edf0f5;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.ye-tip-lb{font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:.02em}
+.ye-tip p{margin:0;font-size:12px;line-height:1.6;color:#334155;letter-spacing:-.02em}
+.ye-copy{align-self:flex-start;border:1px solid #dbe3ee;background:#fff;color:#1d4ed8;font:inherit;font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;cursor:pointer}
+.ye-copy:hover{background:#eff4ff;border-color:#c7d2fe}
+.ye-copy.done{background:#2563eb;border-color:#2563eb;color:#fff}
+.ye-empty{margin:0;text-align:center;font-size:12.5px;color:#94a3b8;padding:18px 0}
+.ye-reset{border:1px solid #dbe3ee;background:#fff;color:#1d4ed8;font:inherit;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer}
+.ye-caution{border-color:#fde68a;background:#fffdf7}
+.ye-caution .tool-card-head h2::before{background:#d97706}
+.ye-rules{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:7px}
+.ye-rules li{font-size:12px;line-height:1.65;color:#475569;letter-spacing:-.02em}
+.ye-rules b{color:#0f172a;font-weight:800}
+@media (max-width:1000px){
+  .ye-list{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .ye-search{flex-wrap:nowrap}
+  .ye-card{padding:12px 12px 11px}
+}

@@ -52,7 +52,7 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['disclose', 'silson', 'pitfall', 'surgery', 'pdf', 'kakao'].forEach((k) => {
+    ['disclose', 'silson', 'pitfall', 'surgery', 'pdf', 'kakao', 'yearend'].forEach((k) => {
       const p = $('#tool-' + k);
       if (p) p.hidden = k !== id;
     });
@@ -1417,6 +1417,209 @@
     });
   }
 
+  /* ══════════════════ 7) 12월 마감·한시 체크 ══════════════════
+     2026년 12월 GA 소식지(손해 12개사 · 생명 16개사, 12-15 정리)에서
+     12/31 마감·한시 특판·1월 개정 항목만 골랐습니다. */
+  const YE_ITEMS = [
+    /* ── 손해보험 ── */
+    { id: 'meritz-surg', co: '메리츠화재', g: '손해', date: '2026-12-31', kind: '마감', tag: '한도 상향 종료',
+      title: '1~5종 수술비 체증형 한도 상향 종료',
+      body: '12월 한정으로 2종 50만·3종 300만(최대 2종 100만·3종 600만)까지 상향 운영 중입니다. 1월부터는 원래 한도로 돌아갑니다.',
+      tip: '12월 31일까지 1~5종 수술비 체증형 한도가 올라가 있고, 1월부터는 원래 한도로 돌아갑니다. 지금 조건으로 비교해 보시겠어요?' },
+    { id: 'hana-gogo', co: '하나손보', g: '손해', date: '2026-12-31', kind: '한시', tag: '한도 상향',
+      title: '5N5 1640 고고당 한도 상향 (12월)',
+      body: '40세까지 300만·30세까지 500만으로 한도가 상향 운영 중이며 12월 31일 종료됩니다. 같은 날 하나손보 판매종료 4종도 함께 끝납니다.',
+      tip: '이번 달엔 5N5 고고당 한도가 40세까지 300만·30세까지 500만까지 열려 있고, 12월 31일까지 적용됩니다.' },
+    { id: 'hana-noex', co: '하나손보', g: '손해', date: '', when: '12월 한시', kind: '한시', tag: '한시 운영',
+      title: '무고지 운전자보험 한시 운영',
+      body: '12월 한시로 무고지 운전자보험을 운영 중입니다. 정확한 종료일은 공지 원문을 확인하세요.',
+      tip: '무고지 운전자보험은 12월 한시로 운영 중입니다.' },
+    { id: 'nhfire-2', co: '농협손보', g: '손해', date: '2026-12-31', kind: '마감', tag: '판매종료·할인 삭제',
+      title: '상품 2종 종료(27.1.1) + 매월 5% 할인·5만 프리패스·고액할인 삭제',
+      body: '12월 31일 마감 후 2027년 1월 1일 상품 2종이 종료되고 매월 5% 할인·5만 프리패스·고액할인이 삭제됩니다. 간편실손 보험료는 40,200원→54,872원 인상이 확정됐습니다.',
+      tip: '12월 31일 이후 상품 2종이 종료되고 할인 특약도 없어집니다. 간편실손 보험료 인상도 확정된 상태라 지금 조건을 확인해 보시는 게 좋습니다.' },
+    { id: 'heungkuk-0545', co: '흥국화재', g: '손해', date: '2026-12-31', kind: '한시', tag: '조건 개정 예고',
+      title: '0545 납입면제 조건 1월 개정 · 더플러스 최저P 1만 연장',
+      body: '12월 31일까지 더플러스 최저 보험료 1만 원 연장이 적용되고, 0545 납입면제 조건은 1월에 개정됩니다.',
+      tip: '더플러스 최저 보험료 1만 원 연장은 12월 31일까지이고, 0545 납입면제 조건은 1월부터 바뀝니다.' },
+    { id: 'lina-325', co: '라이나손보', g: '손해', date: '2026-12-31', kind: '한시', tag: '한시 판매',
+      title: "3.2.5 '5년 내 암만 고지' 마지막 달",
+      body: '라이나손보 3.2.5 유병자 상품의 5년 내 암만 고지하는 조건이 12월까지 운영됩니다.',
+      tip: '5년 내 암만 고지하는 3.2.5 조건은 12월이 마지막입니다. 해당되시면 청약 전 인수 조건을 확인해 보세요.' },
+    { id: 'heungkuk-silson', co: '흥국화재', g: '손해', date: '2026-12-21', kind: '마감', tag: '보험료 조정',
+      title: '단독실손 보험료 조정 (12/21~ · 폭 미정)',
+      body: '12월 21일부터 단독실손 보험료가 조정됩니다(폭 미정). 계약전환·단체전환·개인재개·재매입·유병자실손은 제외입니다.',
+      tip: '12월 21일부터 단독실손 보험료가 조정됩니다. 대상 계약인지 미리 확인해 보세요.' },
+    { id: 'hyundai-2q', co: '현대해상', g: '손해', date: '', when: '12월 중(미정)', kind: '한시', tag: '한시 종료',
+      title: '간편 2Q-PASS 간병인사용일당 20만 종료',
+      body: '12월 중 종료 예정이며 정확한 종료일은 아직 정해지지 않았습니다. 12월 안에 조건 확인이 필요합니다.',
+      tip: '간편 2Q-PASS 간병인사용일당 20만 조건이 12월 중 종료됩니다. 정확한 날짜가 정해지지 않아 미리 확인해 두시는 게 좋습니다.' },
+    /* ── 생명보험 ── */
+    { id: 'kbcard', co: 'KB라이프', g: '생명', date: '2026-12-31', kind: '한시', tag: '카드 프로모션',
+      title: 'KB카드 자동납부 프로모션 — 24개월 월 최대 18,000원',
+      body: '12월 1일~31일 신청분 대상. KB카드 자동납부 시 24개월 동안 월 최대 18,000원 할인.',
+      tip: 'KB카드 자동납부로 24개월 월 최대 18,000원 할인이 되고, 12월 31일까지입니다.' },
+    { id: 'mirae-fc', co: '미래에셋생명', g: '생명', date: '2026-12-26', kind: '마감', tag: '신청 마감',
+      title: 'FC 본인·가족계약 마감 (건강보험군 예외)',
+      body: '12월 26일 마감. 건강보험군은 예외입니다.',
+      tip: 'FC 본인·가족계약 마감이 12월 26일입니다(건강보험군 예외).' },
+    { id: 'kblife-cancer', co: 'KB라이프', g: '생명', date: '2026-12-31', kind: '마감', tag: '판매 종료',
+      kw: '암주치 암주요치료 암주요치료특약',
+      title: '하이클래스 암주요치료 특약 판매 종료',
+      body: '비급여에 더해 급여 전액본인부담금까지 연 2,000만×10년=최대 2억, 40세 남 7,880원. 12월 31일 판매 종료.',
+      tip: '하이클래스 암주요치료 특약이 12월 31일 판매 종료됩니다. 급여 전액본인부담금까지 담는 구조예요.' },
+    { id: 'samsunglife-cancer', co: '삼성생명', g: '생명', date: '2026-12-31', kind: '마감', tag: '12월 한정 판매',
+      title: '「10년 암치료비」·프리미엄 암치료비플랜 판매 종료',
+      body: '진단 후 10년을 보장하는 구조. 프리미엄 플랜은 8대 항암 각 2,000만, 최고 16억. 12월 한정입니다.',
+      tip: '10년 암치료비와 프리미엄 암치료비플랜은 12월이 마지막 판매입니다.' },
+    { id: 'linalife-end', co: '라이나생명', g: '생명', date: '2026-12-31', kind: '마감', tag: '판매 종료',
+      title: '1-5종 2,000만 앙코르·레켐비 3,500만·수술특약 등 판매 종료',
+      body: '1-5종 2,000만 앙코르, 레켐비 3,500만, 수술특약·3.2.5 어무디·5·10·5 수술특약이 12월 31일 판매 종료됩니다. THE채우는 유병자 UW 완화도 종료됩니다.',
+      tip: '1-5종 앙코르·레켐비 3,500만·수술특약이 12월 31일 판매 종료되고 유병자 UW 완화도 끝납니다.' },
+    { id: 'mirae-uw', co: '미래에셋생명', g: '생명', date: '2026-12-31', kind: '한시', tag: '인수 한도 상향',
+      title: '인수한도 상향 — 항암방사선 7,000만·간병 합산 20만·대상포진 100만',
+      body: '12월 31일까지 인수 한도가 상향 운영됩니다.',
+      tip: '미래에셋생명 인수한도가 12월 31일까지 상향 운영됩니다.' },
+    { id: 'heungkuklife-disc', co: '흥국생명', g: '생명', date: '2026-12-31', kind: '한시', tag: '할인 연장',
+      title: '고액할인제도 특별 연장 + 전 상품 고객할인',
+      body: '건강체 8만·유병자 10만 초과분 50%, 최대 5,000원/월. 전 상품 고객할인도 12월까지입니다.',
+      tip: '고액할인 특별 연장과 전 상품 고객할인은 12월 31일까지입니다.' },
+    { id: 'hanhwalife-end', co: '한화생명', g: '생명', date: '2026-12-31', kind: '마감', tag: '판매중지',
+      title: '치매담은간병플러스·밸류플러스 2.0 판매중지 · 보장통장 3종 종료',
+      body: '12월 31일 판매중지. 2027년 1월 가입분부터 1~5등급 복합재가급여가 월 82만→20만 원 수준으로 줄어듭니다.',
+      tip: '치매담은간병플러스는 12월 31일 판매중지되고, 1월부터 복합재가급여가 월 20만 원 수준으로 줄어듭니다.' },
+    { id: 'nhlife-close', co: '농협생명', g: '생명', date: '2026-12-31', kind: '마감', tag: '신계약 마감',
+      title: '신계약 마감 21:00 (전자청약 즉시출금 23:00)',
+      body: '12월 31일은 오후 9시까지 신계약 청약을 받고, 전자청약 즉시출금은 밤 11시까지입니다.',
+      tip: '농협생명 신계약 마감은 12월 31일 21시, 전자청약 즉시출금은 23시까지입니다.' },
+    /* ── 2027.1.1 예고 ── */
+    { id: 'hyundai-jan', co: '현대해상', g: '손해', date: '2027-01-01', kind: '예고', tag: '1월 개정',
+      title: '내삶엔N 개정·보장한도 축소',
+      body: '2027년 1월 1일부터 내삶엔N이 개정되고 보장한도가 축소됩니다.',
+      tip: '1월부터 내삶엔N 조건이 바뀌니, 새 계약 전에 현재 조건을 확인해 두세요.' },
+    { id: 'commission-4y', co: '하나손보·롯데손보', g: '손해', date: '2027-01-01', kind: '예고', tag: '수수료 분급',
+      title: '수수료 4년 분급 시작 (하나 2027.1 · 롯데 27.1)',
+      body: '하나손보와 롯데손보가 2027년 1월 접수분부터 수수료 4년 분급을 시작합니다. 롯데는 2029년 1월부터 7년 분급 예정입니다.',
+      tip: '' },
+    { id: 'linalife-jan', co: '라이나생명', g: '생명', date: '2027-01-01', kind: '예고', tag: '1월 개정',
+      title: '보험료 인상·판매종료·저해지 환급률 인하',
+      body: '2027년 1월 1일부터 라이나생명 일부 상품의 보험료 인상·판매종료·저해지 환급률 인하가 적용됩니다.',
+      tip: '' },
+    { id: 'hanhwa-jan', co: '한화생명', g: '생명', date: '2027-01-01', kind: '예고', tag: '1월 개정',
+      title: '뇌심 진단비 20% 이상·무관디·관절질환치료 약 15% 인상 · 하나로H종신 10년 환급률 40%대',
+      body: '2027년 1월 1일부터 뇌심 진단비 인상 등이 적용됩니다.',
+      tip: '' },
+    { id: 'shinhan-bike', co: '신한라이프', g: '생명', date: '2027-01-01', kind: '예고', tag: '1월 개정',
+      title: '이륜차 부담보 특약 도입 — 12월에 운행 여부 확인',
+      body: '2027년 1월 1일부터 이륜차 부담보 특약이 도입됩니다. 12월에 이륜차 운행 여부를 확인해 두세요.',
+      tip: '' }
+  ];
+
+  const YE_CATS = [
+    ['all', '전체'], ['mak', '12월 마감'], ['han', '한시·프로모션'], ['ye', '1월 예고'],
+    ['손해', '손해보험'], ['생명', '생명보험']
+  ];
+
+  function yeCatOk(it, c) {
+    if (c === 'all') return true;
+    if (c === 'mak') return it.kind === '마감';
+    if (c === 'han') return it.kind === '한시';
+    if (c === 'ye') return it.kind === '예고';
+    return it.g === c;
+  }
+
+  function yeDday(it) {
+    if (!it.date) return { cls: '', text: it.when || '일정 미정', over: false };
+    const d = parseDate(it.date);
+    const days = Math.round((d - today0()) / 86400000);
+    if (days < 0) return { cls: 'over', text: '종료', over: true };
+    if (days === 0) return { cls: 'hot', text: 'D-DAY', over: false };
+    if (days <= 7) return { cls: 'hot', text: 'D-' + days, over: false };
+    if (days <= 14) return { cls: 'soon', text: 'D-' + days, over: false };
+    return { cls: '', text: 'D-' + days, over: false };
+  }
+
+  function yeCard(it) {
+    const dd = yeDday(it);
+    const md = it.date ? (+it.date.slice(5, 7)) + '.' + (+it.date.slice(8, 10)) : (it.when || '일정 미정');
+    const kindCls = it.kind === '마감' ? 'k-mak' : (it.kind === '한시' ? 'k-han' : 'k-ye');
+    return '<article class="ye-card ' + kindCls + (dd.over ? ' ended' : '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="ye-card-top">' +
+        '<span class="ye-date">' + esc(md) + '</span>' +
+        '<span class="ye-dday ' + dd.cls + '">' + esc(dd.text) + '</span>' +
+        '<span class="ye-g g-' + esc(it.g) + '">' + esc(it.g) + '</span>' +
+        '<span class="ye-tag">' + esc(it.tag) + '</span>' +
+      '</div>' +
+      '<span class="ye-co">' + esc(it.co) + '</span>' +
+      '<h3 class="ye-title">' + esc(it.title) + '</h3>' +
+      '<p class="ye-body">' + esc(it.body) + '</p>' +
+      (it.tip ? '<div class="ye-tip"><span class="ye-tip-lb">고객 안내 한 줄</span><p>' + esc(it.tip) + '</p>' +
+        '<button type="button" class="ye-copy" data-id="' + esc(it.id) + '">문구 복사</button></div>' : '') +
+    '</article>';
+  }
+
+  function initYearend() {
+    const box = $('#yeList');
+    if (!box) return;
+    const chips = $('#yeChips'), qEl = $('#yeQ');
+    let cat = 'all';
+
+    function render() {
+      const q = (qEl.value || '').trim().toLowerCase();
+      const rows = YE_ITEMS.filter((it) => {
+        if (!yeCatOk(it, cat)) return false;
+        if (!q) return true;
+        return (it.co + ' ' + it.title + ' ' + it.body + ' ' + it.tag + ' ' + it.g + ' ' + (it.kw || '')).toLowerCase().indexOf(q) >= 0;
+      });
+      rows.sort((a, b) => {
+        const ao = yeDday(a).over ? 1 : 0, bo = yeDday(b).over ? 1 : 0;
+        if (ao !== bo) return ao - bo;
+        const ad = a.date || '9999-12-31', bd = b.date || '9999-12-31';
+        if (ad !== bd) return ad < bd ? -1 : 1;
+        return a.co.localeCompare(b.co, 'ko');
+      });
+      box.innerHTML = rows.map(yeCard).join('');
+      const empty = $('#yeEmpty');
+      if (empty) empty.hidden = rows.length > 0;
+      const cnt = $('#yeCount');
+      if (cnt) cnt.textContent = rows.length + '건';
+      if (chips) {
+        chips.innerHTML = YE_CATS.map((c) => {
+          const n = YE_ITEMS.filter((it) => yeCatOk(it, c[0])).length;
+          return '<button type="button" data-cat="' + esc(c[0]) + '" class="' + (c[0] === cat ? 'on' : '') + '">' +
+            esc(c[1]) + '<em>' + n + '</em></button>';
+        }).join('');
+      }
+    }
+
+    if (chips) chips.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cat]');
+      if (!b) return;
+      cat = b.dataset.cat;
+      render();
+    });
+    if (qEl) qEl.addEventListener('input', render);
+    const clr = $('#yeClear');
+    if (clr) clr.addEventListener('click', () => { qEl.value = ''; render(); qEl.focus(); });
+    const rst = $('#yeReset');
+    if (rst) rst.addEventListener('click', () => { cat = 'all'; if (qEl) qEl.value = ''; render(); });
+
+    box.addEventListener('click', (e) => {
+      const btn = e.target.closest('.ye-copy');
+      if (!btn) return;
+      const it = YE_ITEMS.filter((x) => x.id === btn.dataset.id)[0];
+      if (!it || !it.tip) return;
+      copyText(it.tip).then((ok) => {
+        if (!ok) { if (window.PORTAL_TOAST) window.PORTAL_TOAST('복사하지 못했습니다', '문구를 길게 눌러 직접 복사해 주세요'); return; }
+        btn.classList.add('done');
+        btn.textContent = '복사됨 ✓';
+        setTimeout(() => { btn.classList.remove('done'); btn.textContent = '문구 복사'; }, 1800);
+      });
+    });
+
+    render();
+  }
+
   /* ---------------- 도구 ---------------- */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1431,6 +1634,7 @@
     initSurgery();
     initPdf();
     initMsgs();
+    initYearend();
     showPanel('disclose');
   }
 

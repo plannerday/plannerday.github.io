@@ -64,6 +64,17 @@
     return a.name.localeCompare(b.name, 'ko');
   }
 
+  /* 초성 추출 — 'ㅎㄷ' 로 '현대해상' 찾기 (청구서 탭 검색과 같은 규칙) */
+  const CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+  function choOf(s) {
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) out += CHO[Math.floor((c - 0xAC00) / 588)];
+    }
+    return out;
+  }
+
   function buildTile(f, favs) {
     const on = favs.indexOf(f.id) >= 0;
     const tile = document.createElement('article');
@@ -107,7 +118,9 @@
     const favs = load(LS.favs, []);
     const grid = $('#portalGrid');
     grid.innerHTML = '';
-    const hit = (f) => (!q || (f.name + ' ' + f.short + ' ' + f.id).toLowerCase().indexOf(q) >= 0) &&
+    const choQ = /^[ㄱ-ㅎ]+$/.test(q) ? q : '';
+    const hit = (f) => (!q || (f.name + ' ' + f.short + ' ' + f.id).toLowerCase().indexOf(q) >= 0 ||
+      (choQ && choOf(f.name).indexOf(choQ) >= 0)) &&
       (!favOnly || favs.indexOf(f.id) >= 0);
     let total = 0;
     GROUPS.forEach((group) => {
@@ -277,6 +290,14 @@
       const on = e.currentTarget.getAttribute('aria-pressed') === 'true';
       e.currentTarget.setAttribute('aria-pressed', on ? 'false' : 'true');
       renderPortal();
+    });
+
+    /* 연말 마감·한시 배너 → 상담 도구의 12월 마감·한시 패널 */
+    const yeBanner = $('#yeBanner');
+    if (yeBanner) yeBanner.addEventListener('click', (e) => {
+      e.preventDefault();
+      showTab('tools');
+      if (window.PORTAL_TOOLS) window.PORTAL_TOOLS.show('yearend');
     });
 
     const dlg = $('#insSheet');
