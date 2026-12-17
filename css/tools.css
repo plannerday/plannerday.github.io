@@ -565,3 +565,27 @@
   .ye-search{flex-wrap:nowrap}
   .ye-card{padding:12px 12px 11px}
 }
+
+/* ── 7-1) 12월 마감·한시 — 상태줄·종료 숨기기 (2026-12-17) ───── */
+.ye-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-2px}
+.ye-stat{font-size:11.5px;font-weight:700;color:#64748b;letter-spacing:-.02em}
+.ye-stat.is-archived{color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:5px 9px}
+.ye-hide{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:11.5px;font-weight:700;color:#64748b;cursor:pointer;letter-spacing:-.02em}
+.ye-hide input{width:14px;height:14px;accent-color:#2563eb;cursor:pointer}
+
+/* ── 8) 2027년 새해 변경점 (2026-12-17) ───── */
+.ny-card{border-left-color:#0f766e}
+.ny-card.s-plan{border-left-color:#d97706}
+.ny-card.s-und{border-left-color:#94a3b8;background:#fcfcfd}
+.ny-card.s-live{border-left-color:#1d4ed8}
+.ny-st{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#f1f5f9;color:#475569;letter-spacing:-.02em}
+.ny-st.s-fix{background:#e7f7f5;color:#0f766e}
+.ny-st.s-plan{background:#fff7ed;color:#b45309}
+.ny-st.s-live{background:#eff4ff;color:#1d4ed8}
+.ny-st.s-und{background:#f1f5f9;color:#64748b}
+.ny-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:#94a3b8;letter-spacing:-.02em}
+.ny-legend .ny-st{margin-left:6px}
+.ny-legend .ny-st:first-child{margin-left:0}
+.ny-src{margin:2px 0 0;font-size:10.5px;line-height:1.5;color:#94a3b8;letter-spacing:-.02em}
+.ny-src a{color:#64748b;text-decoration:none;border-bottom:1px dotted #cbd5e1}
+.ny-src a:hover{color:#1d4ed8;border-bottom-color:#93c5fd}

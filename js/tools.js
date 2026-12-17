@@ -52,7 +52,7 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['disclose', 'silson', 'pitfall', 'surgery', 'pdf', 'kakao', 'yearend'].forEach((k) => {
+    ['disclose', 'silson', 'pitfall', 'surgery', 'pdf', 'kakao', 'yearend', 'newyear'].forEach((k) => {
       const p = $('#tool-' + k);
       if (p) p.hidden = k !== id;
     });
@@ -1332,6 +1332,37 @@
         '- 신분증 사본 (주민등록증 또는 운전면허증)\n' +
         '- 보험금 청구 위임장 (제가 보내 드리는 양식에 서명해 주시면 됩니다)\n\n' +
         '위임장은 카톡으로 보내 드릴게요. 서명해서 사진으로 회신해 주시면 접수부터 지급까지 제가 맡아서 진행하겠습니다.'
+    },
+    {
+      id: 'ny-greet', icon: '🎍', title: '새해 인사', when: '1월 초',
+      text:
+        '안녕하세요, 고객님. 새해 인사드리려고 연락드렸어요.\n\n' +
+        '작년 한 해 잘 마무리하셨는지요. 올해는 병원 갈 일 없이 편안하게 지내시면 좋겠습니다.\n\n' +
+        '연말에 다니신 병원이 있거나 청구할 게 남아 있으면 언제든 말씀 주세요. 제가 챙겨 드릴게요.\n\n' +
+        '올해도 잘 부탁드립니다.'
+    },
+    {
+      id: 'ny-check', icon: '🔎', title: '새해 보장점검 제안', when: '1월',
+      text:
+        '고객님, 새해 복 많이 받으세요.\n\n' +
+        '새해에 보장 한 번 정리해 드리면 좋을 것 같아 연락드렸어요. 작년에 다니신 병원, 새로 태어난 가족, 바뀐 직장 같은 게 있으면 지금 보장이랑 맞는지 같이 봐 드리고 싶어서요.\n\n' +
+        '증권 사진만 보내 주시면 제가 담보랑 보험료 정리해서 표로 보내 드릴게요. 한 30분이면 정리돼요.\n\n' +
+        '바쁘시면 편하실 때 보내 주셔도 됩니다.'
+    },
+    {
+      id: 'ny-silson', icon: '💧', title: '실손 5세대 전환 할인 안내', when: '~2027.5.22',
+      text:
+        '고객님, 실손보험 5세대 전환 할인 이야기가 있어서 연락드렸어요.\n\n' +
+        '2013년 3월 전에 실손 드셨고 재가입 조건이 없으면, 5월 22일까지 5세대로 바꿨을 때 3년 동안 보험료를 반값으로 내요.\n\n' +
+        '대신 도수치료나 비급여 주사처럼 자주 쓰시는 보장은 줄어듭니다. 그래서 무조건 바꾸는 게 아니라, 지금 어떻게 쓰고 계신지 보고 비교해 드리는 게 맞아요.\n\n' +
+        '증권 있으시면 사진 한 장만 보내 주세요. 나이랑 지금 보험료 보고 얼마 차이 나는지 계산해 드릴게요.'
+    },
+    {
+      id: 'ny-tax', icon: '🧾', title: '연말정산 보장성보험료 안내', when: '1~2월',
+      text:
+        '고객님, 연말정산 때 보장성보험료 100만원까지 12% 돌려받는 거 아시죠?\n\n' +
+        '실손보험료랑 자동차보험료도 같은 100만원에 합쳐 계산돼서, 많이들 그걸로 한도를 다 채우세요.\n\n' +
+        '혹시 놓치신 것 같거나 납입증명서가 필요하시면 말씀 주세요. 발급 방법부터 알려 드릴게요.'
     }
   ];
 
@@ -1372,6 +1403,8 @@
   }
 
   function initMsgs() {
+    const cnt = $('#msgCount');
+    if (cnt) cnt.textContent = MSGS.length + '종';
     renderMsgs();
     autosizeMsgs();
     window.addEventListener('resize', () => { if (!$('#tool-kakao').hidden) autosizeMsgs(); });
@@ -1430,7 +1463,7 @@
       title: '5N5 1640 고고당 한도 상향 (12월)',
       body: '40세까지 300만·30세까지 500만으로 한도가 상향 운영 중이며 12월 31일 종료됩니다. 같은 날 하나손보 판매종료 4종도 함께 끝납니다.',
       tip: '이번 달엔 5N5 고고당 한도가 40세까지 300만·30세까지 500만까지 열려 있고, 12월 31일까지 적용됩니다.' },
-    { id: 'hana-noex', co: '하나손보', g: '손해', date: '', when: '12월 한시', kind: '한시', tag: '한시 운영',
+    { id: 'hana-noex', co: '하나손보', g: '손해', date: '', by: '2026-12-31', when: '12월 한시', kind: '한시', tag: '한시 운영',
       title: '무고지 운전자보험 한시 운영',
       body: '12월 한시로 무고지 운전자보험을 운영 중입니다. 정확한 종료일은 공지 원문을 확인하세요.',
       tip: '무고지 운전자보험은 12월 한시로 운영 중입니다.' },
@@ -1450,7 +1483,7 @@
       title: '단독실손 보험료 조정 (12/21~ · 폭 미정)',
       body: '12월 21일부터 단독실손 보험료가 조정됩니다(폭 미정). 계약전환·단체전환·개인재개·재매입·유병자실손은 제외입니다.',
       tip: '12월 21일부터 단독실손 보험료가 조정됩니다. 대상 계약인지 미리 확인해 보세요.' },
-    { id: 'hyundai-2q', co: '현대해상', g: '손해', date: '', when: '12월 중(미정)', kind: '한시', tag: '한시 종료',
+    { id: 'hyundai-2q', co: '현대해상', g: '손해', date: '', by: '2026-12-31', when: '12월 중(미정)', kind: '한시', tag: '한시 종료',
       title: '간편 2Q-PASS 간병인사용일당 20만 종료',
       body: '12월 중 종료 예정이며 정확한 종료일은 아직 정해지지 않았습니다. 12월 안에 조건 확인이 필요합니다.',
       tip: '간편 2Q-PASS 간병인사용일당 20만 조건이 12월 중 종료됩니다. 정확한 날짜가 정해지지 않아 미리 확인해 두시는 게 좋습니다.' },
@@ -1529,10 +1562,18 @@
   }
 
   function yeDday(it) {
-    if (!it.date) return { cls: '', text: it.when || '일정 미정', over: false };
-    const d = parseDate(it.date);
+    /* 날짜가 없는 항목도 by(기간 말일)가 있으면 그 날을 기준으로 만료를 판단합니다.
+       예: '12월 한시'는 2026-12-31 이 지나면 종료로 표시 */
+    const endV = it.date || it.by || '';
+    if (!endV) return { cls: '', text: it.when || '일정 미정', over: false };
+    const d = parseDate(endV);
+    if (!d) return { cls: '', text: it.when || '일정 미정', over: false };
     const days = Math.round((d - today0()) / 86400000);
-    if (days < 0) return { cls: 'over', text: '종료', over: true };
+    if (days < 0) {
+      /* 1월 예고처럼 '시행일'인 항목은 지난 뒤에 '종료'가 아니라 '적용'입니다 */
+      if (it.kind === '예고') return { cls: 'over', text: '적용', over: false };
+      return { cls: 'over', text: '종료', over: true };
+    }
     if (days === 0) return { cls: 'hot', text: 'D-DAY', over: false };
     if (days <= 7) return { cls: 'hot', text: 'D-' + days, over: false };
     if (days <= 14) return { cls: 'soon', text: 'D-' + days, over: false };
@@ -1562,11 +1603,16 @@
     const box = $('#yeList');
     if (!box) return;
     const chips = $('#yeChips'), qEl = $('#yeQ');
+    const hideEl = $('#yeHideEnded'), statEl = $('#yeStat');
     let cat = 'all';
+    let hideEnded = false;
+
+    /* 2026년 12월 소식지 기준 자료라, 12/31이 지나면 그 사실을 화면에 알립니다 */
+    const ARCHIVED = today0() > parseDate('2026-12-31');
 
     function render() {
       const q = (qEl.value || '').trim().toLowerCase();
-      const rows = YE_ITEMS.filter((it) => {
+      let rows = YE_ITEMS.filter((it) => {
         if (!yeCatOk(it, cat)) return false;
         if (!q) return true;
         return (it.co + ' ' + it.title + ' ' + it.body + ' ' + it.tag + ' ' + it.g + ' ' + (it.kw || '')).toLowerCase().indexOf(q) >= 0;
@@ -1574,15 +1620,24 @@
       rows.sort((a, b) => {
         const ao = yeDday(a).over ? 1 : 0, bo = yeDday(b).over ? 1 : 0;
         if (ao !== bo) return ao - bo;
-        const ad = a.date || '9999-12-31', bd = b.date || '9999-12-31';
+        const ad = a.date || a.by || '9999-12-31', bd = b.date || b.by || '9999-12-31';
         if (ad !== bd) return ad < bd ? -1 : 1;
         return a.co.localeCompare(b.co, 'ko');
       });
+      const endedAll = rows.filter((it) => yeDday(it).over).length;
+      if (hideEnded) rows = rows.filter((it) => !yeDday(it).over);
       box.innerHTML = rows.map(yeCard).join('');
       const empty = $('#yeEmpty');
       if (empty) empty.hidden = rows.length > 0;
       const cnt = $('#yeCount');
       if (cnt) cnt.textContent = rows.length + '건';
+      if (statEl) {
+        const total = YE_ITEMS.filter((it) => yeCatOk(it, cat)).length;
+        statEl.className = 'ye-stat' + (ARCHIVED ? ' is-archived' : '');
+        statEl.textContent = ARCHIVED
+          ? '2026년 12월 소식지 기준 · 기간이 지나 ' + endedAll + '건이 종료로 표시됩니다. 2027년 1월 소식지로 새로 정리해 올립니다.'
+          : '이 화면 ' + total + '건 · 진행 ' + (total - endedAll) + '건 · 종료 ' + endedAll + '건';
+      }
       if (chips) {
         chips.innerHTML = YE_CATS.map((c) => {
           const n = YE_ITEMS.filter((it) => yeCatOk(it, c[0])).length;
@@ -1591,6 +1646,8 @@
         }).join('');
       }
     }
+
+    if (hideEl) hideEl.addEventListener('change', () => { hideEnded = hideEl.checked; render(); });
 
     if (chips) chips.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-cat]');
@@ -1620,6 +1677,201 @@
     render();
   }
 
+  /* ══════════════════ 8) 2027년 새해 변경점 ══════════════════
+     2026.12.17 기준 공개 자료(금융위·금감원 보도자료, 2026.12.2 국회 통과 법률안, 재정경제부 보도참고자료)만 담았습니다.
+     확정 / 예정 / 미확정 / 시행 중을 구분해, 확정되지 않은 숫자를 사실처럼 안내하지 않게 했습니다. */
+  const NY_ITEMS = [
+    { id: 'car-8wk', g: '자동차', when: '2026.9.10 사고부터', date: '2026-09-10', status: '시행 중', org: '국토교통부',
+      title: '경상환자 8주 넘게 치료하면 자배원 심사 (8주룰)',
+      body: '상해 12~14급 염좌·단순 타박상 환자가 8주를 넘겨 치료하려면 자동차손해배상진흥원의 치료 필요성 검토를 받아야 합니다. 사고일부터 7주 안에 보험사에 서류를 내고, 진흥원이 7일 안에 결과를 알려 줍니다. 영유아·임산부는 원칙적으로 심사 대상이 아니고, 골절 등 1~11급은 대상이 아닙니다.',
+      tip: '사고 나고 8주 넘게 치료받으실 땐 진흥원 심사를 먼저 받으셔야 해요. 서류 준비는 제가 도와드릴게요.',
+      src: '자동차손해배상 보장법 시행령 개정 · 2026.9.10 이후 사고부터',
+      url: 'https://www.fsc.go.kr/po010103' },
+    { id: 'car-future', g: '자동차', when: '2027년 갱신 계약 대부분', date: '2026-10-25', status: '시행 중', org: '금융감독원',
+      title: '경상환자 향후치료비는 원칙적으로 지급하지 않음',
+      body: '2026.9.10 이후 개정 약관으로 맺고 10.25 이후 보험기간이 시작되는 계약부터 적용됩니다. 향후치료비는 1~11급 중상환자 가운데 장래 치료 필요성이 객관적으로 인정되는 경우에만 지급하고, 염좌·타박상 경상환자(12~14급)에게는 실제 발생한 치료비만 보상합니다. 자동차보험은 1년마다 갱신되므로 2027년 갱신 계약은 대부분 새 기준입니다.',
+      tip: '2027년에 자동차보험 갱신하시면 경상환자 향후치료비 기준이 새로 적용돼요. 사고 났을 때 치료비 청구 방식이 달라집니다.',
+      src: '자동차보험 표준약관 개정 · 2026.10.25 이후 보험기간 개시 계약',
+      url: 'https://www.fsc.go.kr/po010103' },
+    { id: 'fee-cap', g: '보험 제도', when: '2027.1.1 계약부터', date: '2027-01-01', status: '확정', org: '금융위·금감원',
+      title: '판매수수료 지급한도 상한 — 계약체결비용·표준해약공제액 중 적은 금액',
+      body: '2027년 1월 1일 이후 체결되는 계약부터 행정지도가 적용됩니다. 선지급수수료와 유지관리수수료를 각각 계약체결비용 이내에서, 계약체결비용과 표준해약공제액(종신사망보험은 1.4배) 중 적은 금액을 넘지 않게 지급합니다. 계약체결비용 공시 확대는 2027년 2월 1일 이후 체결 계약부터입니다.',
+      tip: '2027년 1월부터 새로 맺는 계약은 수수료 기준이 바뀌어요. 보험료에 어떻게 반영되는지 회사 공지 나오면 정리해서 알려 드릴게요.',
+      src: '금융위·금감원 보도자료 2026.11.26',
+      url: 'https://www.fsc.go.kr/po010103/88236' },
+    { id: 'car-none', g: '자동차', when: '2027.1.1', date: '2027-01-01', status: '확정', org: '국토부·금감원',
+      title: '2027년 1월 1일 새로 시행되는 자동차보험 제도는 없음',
+      body: '2027년 1월 1일에 맞춰 새로 시행된다고 발표된 자동차보험 제도는 없습니다. 다만 2027년에 갱신하는 계약은 대부분 2026년에 바뀐 보상 기준(향후치료비·8주룰)으로 다시 맺어집니다. 2027년 자동차보험료 인상·동결도 아직 협의 중입니다.',
+      tip: '자동차보험은 1월에 새로 바뀌는 건 없어요. 갱신 시기가 오면 달라진 보상 기준으로 비교해 드릴게요.',
+      src: '국토교통부·금융감독원 발표(2026.11 기준)',
+      url: 'https://www.fsc.go.kr/po010103' },
+    { id: 'tax-dep', g: '연말정산', when: '2027년 소득분부터', date: '2027-01-01', status: '확정', org: '소득세법 개정',
+      title: '부양가족 소득요건 완화 — 100만원 → 300만원 (총급여 500만 → 750만원)',
+      body: '2027년 소득분부터 기본공제대상자 소득요건이 소득금액 100만원에서 300만원으로, 근로소득만 있으면 총급여 500만원에서 750만원으로 올라갑니다. 보장성보험료 공제는 기본공제대상자를 피보험자로 해야 하므로, 피보험자로 인정되는 가족 범위가 넓어질 수 있습니다. 2026년 12월 2일 국회를 통과했고 공포 전입니다.',
+      tip: '2027년 소득분부터 부양가족 소득 기준이 올라가요. 소득 있는 자녀 보험이 공제 대상이 되는지 그때 확인해 보시면 좋아요.',
+      src: '소득세법 일부개정법률안(대안) 2026.12.2 국회 의결',
+      url: 'https://nabo.go.kr/board/file/down.do?fid=33319791' },
+    { id: 'tax-card', g: '연말정산', when: '2027년 사용분부터', date: '2027-01-01', status: '확정', org: '조세특례제한법 개정',
+      title: '카드 소득공제 개편 — 대중교통 40% 우대 폐지, 신용 15% · 체크·현금 30%',
+      body: '2027년에 쓴 금액부터 적용됩니다. 대중교통 40% 우대가 없어지고 신용카드 15%, 체크카드·현금영수증 30%로 바뀝니다. 2027년 1~2월에 하는 2026년 사용분 연말정산은 현행 기준 그대로입니다.',
+      tip: '카드 공제는 2027년에 쓰는 것부터 바뀌어요. 2027년 초 연말정산(2026년 사용분)은 지금 기준 그대로입니다.',
+      src: '조세특례제한법 일부개정법률안(대안) 2026.12.2 국회 의결',
+      url: 'https://nabo.go.kr/board/file/down.do?fid=33319791' },
+    { id: 'tax-rent', g: '연말정산', when: '2027년 지급분부터', date: '2027-01-01', status: '확정', org: '조세특례제한법 개정',
+      title: '월세 세액공제 한도 1,000만원 → 1,400만원',
+      body: '2027년에 지급하는 월세부터 공제 대상 월세 한도가 연 1,400만원으로 올라갑니다. 무주택 청년은 2029년까지 17% 공제율이 적용됩니다(종합소득 4,500만원 초과 7,000만원 이하).',
+      tip: '2027년부터 월세 공제 한도가 1,400만원으로 올라요. 월세 내시는 분께 알려 드리면 좋겠네요.',
+      src: '조세특례제한법 개정 · 재정경제부 보도참고자료 2026.12.3',
+      url: 'https://www.mofe.go.kr/nw/nes/detailNesDtaView.do?menuNo=4010100&searchBbsId1=MOSFBBS_000000000028&searchNttId1=MOSF_000000000080140' },
+    { id: 'inh-trust', g: '상속·증여', when: '2027.1.1 증여분부터', date: '2027-01-01', status: '확정', org: '상속세 및 증여세법 개정',
+      title: '장애인신탁 증여세 불산입 한도 5억원 → 10억원',
+      body: '장애인이 증여받은 재산을 신탁했을 때 증여세 과세가액에 넣지 않는 한도가 5억원에서 10억원으로 올라갑니다. 같은 날부터 국세청이 상속·증여세를 조사할 때 가상자산사업자에게도 자료를 일괄 조회하고 질문·조사할 수 있게 됩니다.',
+      tip: '장애인 자녀 신탁은 2027년부터 10억까지 증여세를 매기지 않아요. 준비하고 계셨으면 시기를 맞춰 보세요.',
+      src: '상속세 및 증여세법 개정 · 2027.1.1 이후 증여분',
+      url: 'https://nabo.go.kr/board/file/down.do?fid=33319791' },
+    { id: 'tax-ins', g: '연말정산', when: '2027년 1~2월 연말정산', date: '2027-02-01', status: '확정', org: '국세청·소득세법',
+      title: '보장성보험료 세액공제 — 연 100만원 12% 그대로',
+      body: '2027년 1~2월에 하는 2026년 귀속 연말정산도 지금 기준 그대로입니다. 일반 보장성보험료는 연 100만원까지 12%, 장애인전용은 따로 연 100만원까지 15%를 세액공제합니다. 자동차보험료·실손보험료도 같은 100만원 한도에 합쳐 계산합니다. 2026년 세법개정안에는 보험료 공제를 바꾸는 조항이 없었습니다.',
+      tip: '연말정산 때 보장성보험료 100만원까지 12% 돌려받는 건 그대로예요. 실손이랑 자동차보험료도 합쳐서 계산됩니다.',
+      src: '소득세법 제59조의4 · 2026년 세제개편안에 변경 없음',
+      url: 'https://www.mofe.go.kr/nw/nes/detailNesDtaView.do?menuNo=4010100&searchBbsId1=MOSFBBS_000000000028&searchNttId1=MOSF_000000000080140' },
+    { id: 'law-enf', g: '보험 제도', when: '2027.3.9 시행 예정', date: '2027-03-09', status: '예정', org: '금융위원회',
+      title: '보험업법 시행령 — 보험사기 등 위반자는 보험 모집 못 함',
+      body: '모집종사자 결격사유 기준에 보험사기방지법 등이 더해지고, 대리점 업무정지에 갈음하는 과징금도 들어갑니다. 2026년 11월 25일부터 2027년 1월 4일까지 입법예고 중이고, 2027년 3월 9일 시행 예정입니다.',
+      tip: '',
+      src: '금융위 보도자료 2026.11.24 · 입법예고',
+      url: 'https://www.fsc.go.kr/po010103' },
+    { id: 'terms', g: '보험 제도', when: '2027년 2분기 예정', date: '2027-04-01', status: '예정', org: '금융감독원',
+      title: '표준약관 개선 — 가입한 특약만 담은 약관, 지급 기준 명확화',
+      body: '생명·질병상해·실손·자동차 표준약관을 2027년 2분기에 개정할 예정입니다(보험업감독업무시행세칙 개정, 일정은 바뀔 수 있음). 가입한 특약만 담은 맞춤형 약관, 보험기간이 끝난 뒤 장해가 된 경우 지급 대상임을 명확히, 제3자 의료자문 전 사전 통지, 뇌혈관질환 검사에 MRA 명시, 자동차보험 휴대품(스마트워치 등) 보상과 견인비 기준 정리가 담겼습니다.',
+      tip: '2027년 2분기부터는 약관이 가입한 특약만 담아서 나와요. 어려운 말도 쉬워지니 그때 다시 한 번 확인해 드릴게요.',
+      src: '금감원 보도자료 2026.12.7',
+      url: 'https://www.yna.co.kr/view/AKR20261207080400002' },
+    { id: 'desc', g: '보험 제도', when: '2027.4부터 예정', date: '2027-04-01', status: '예정', org: '금융감독원',
+      title: '상품설명서 첫 장에 보험료·보장·해약환급금 요약표',
+      body: '2027년 4월부터 상품설명서 첫 장에 계약 요약표가 들어갑니다. 내용이 겹치던 약관요약서는 없어지고, 가입한 뒤에도 상품설명서를 조회할 수 있습니다. 자동차보험·실손의료보험은 이번 개편에서 제외됩니다.',
+      tip: '4월부터 가입하면 설명서 첫 장에서 보험료랑 해약환급금을 한눈에 보실 수 있어요. 실손·자동차는 그대로입니다.',
+      src: '금감원 보도자료 2026.12.14',
+      url: 'https://www.fss.or.kr/fss/bbs/B0000188/view.do?nttId=250493&menuNo=200218' },
+    { id: 'silson-switch', g: '실손', when: '2027.5.22 신청 마감', date: '2027-05-22', status: '확정', org: '금융위원회',
+      title: '1·2세대 실손 5세대 전환 할인 — 3년 50%, 5월 22일까지',
+      body: '2013년 3월 이전에 가입했고 약관 변경(재가입) 조건이 없는 실손은 5세대로 전환하면 3년 동안 5세대 보험료의 50%를 할인받습니다. 신청 기간은 2026년 11월 23일~2027년 5월 22일이고 연장 여부는 정해지지 않았습니다. 전환은 별도 심사 없이 되고, 보험금을 받지 않았다면 6개월 안에 청약을 철회할 수 있습니다.',
+      tip: '2013년 3월 전에 실손 드셨으면 5월 22일까지 바꾸면 3년 반값이에요. 대신 도수·비급여 주사 같은 보장은 줄어드니 증권 보고 비교해 드릴게요.',
+      src: '금융위 보도자료 2026.11.19 · 계약전환 할인제도',
+      url: 'https://www.fsc.go.kr/po010103/88173' },
+    { id: 'inh-biz', g: '상속·증여', when: '2027.7.1 상속개시분부터', date: '2027-07-01', status: '확정', org: '상증세법·조특법 개정',
+      title: '가업상속공제 — 경영 20년 이상, 한도 경영연수×20억(최대 1,000억)',
+      body: '피상속인이 20년 이상 경영해야 공제 대상이 되고, 한도는 경영연수×20억원(최대 1,000억원)입니다. 사후관리기간은 10년 이상으로 늘고, 일정 규모 이상은 이행상황을 매년 공시해야 합니다. 가업승계 증여세 과세특례도 2027년 7월 1일 증여분부터 같은 방향으로 바뀝니다.',
+      tip: '가업 승계 상담하시는 분들은 7월 1일 전후로 요건이 달라져요. 상속·증여 일정 있으시면 미리 확인해 드릴게요.',
+      src: '상속세 및 증여세법·조세특례제한법 개정 · 2027.7.1 시행',
+      url: 'https://www.bkl.co.kr/law/insight/newsletter/6892' },
+    { id: 'inh-pbr', g: '상속·증여', when: '2028.1.1 상속·증여분부터', date: '2028-01-01', status: '예정', org: '상증세법 개정',
+      title: '저PBR 상장주식 평가 특례 — 시가보다 높게 평가될 수 있음',
+      body: '최대주주 등이 보유한 PBR 0.8배 미만 상장주식은 보충적 평가방법으로 평가합니다. 국회 심의에서 적용 시기가 2027년 4월 1일에서 2028년 1월 1일 이후 상속·증여분으로 미뤄졌습니다. 세부 기준은 시행령으로 정합니다.',
+      tip: '',
+      src: '상속세 및 증여세법 개정 · 2028.1.1 시행',
+      url: 'https://www.bkl.co.kr/law/insight/newsletter/6892' },
+    { id: 'silson24', g: '실손', when: '2027년 1분기 중', date: '', by: '2027-03-31', status: '예정', org: '금융위원회',
+      title: "실손24 '미청구 보험금 찾기' — 최근 3년 안 받은 실손보험금 안내",
+      body: '2027년 1분기 중 시작합니다. 앱에서 금융마이데이터 조회에 동의하면 카드 결제정보로 확인한 방문일자를 보험금 청구·지급정보와 비교해, 청구하지 않은 실손보험금을 알려 줍니다. 병원이 실손24에 연계돼 있으면 앱에서 바로 청구할 수 있습니다.',
+      tip: '2027년 초부터 실손24에서 3년치 못 받은 실손보험금을 찾아준대요. 나오면 한 번 조회해 보세요.',
+      src: '금융위 보도자료 2026.11.19',
+      url: 'https://www.fsc.go.kr/po010103/88173' },
+    { id: 'silson-rate', g: '실손', when: '2026년 12월 말 확정 예정', date: '', status: '미확정', org: '보험업계·금융당국',
+      title: '2027년 실손보험료 인상폭 — 아직 확정 전',
+      body: '업계가 당국에 낸 인상 요인은 1·2세대 4~6%, 3세대 15% 안팎, 4세대 18~20%이고, 전체 평균 8~10% 수준으로 보도됐습니다. 최종 인상률은 2026년 12월 말에 정해집니다. 1월 1일에 일괄 적용되는 게 아니라 각자 증권의 갱신일부터 반영되고, 보험사별 요율은 그 뒤에 따로 정해집니다.',
+      tip: '실손 보험료 인상 폭은 아직 확정 전이에요. 확정되면 갱신 안내문에 찍혀 오니 그때 금액 보고 말씀드릴게요.',
+      src: '2026.12.8~15 보도 · 업계 건의안(확정 아님)',
+      url: '' }
+  ];
+
+  const NY_CATS = [
+    ['all', '전체'], ['보험 제도', '보험 제도'], ['실손', '실손'], ['자동차', '자동차'],
+    ['연말정산', '연말정산·세법'], ['상속·증여', '상속·증여']
+  ];
+
+  const NY_ST_CLS = { '확정': 's-fix', '예정': 's-plan', '미확정': 's-und', '시행 중': 's-live' };
+
+  function nyDday(it) {
+    const endV = it.date || it.by || '';
+    if (!endV) return null;
+    const d = parseDate(endV);
+    if (!d) return null;
+    return Math.round((d - today0()) / 86400000);
+  }
+
+  function nyCard(it) {
+    const dd = nyDday(it);
+    const showDday = dd !== null && dd >= 0 && dd <= 120;
+    const left = showDday ? (dd === 0 ? 'D-DAY' : 'D-' + dd) : '';
+    return '<article class="ye-card ny-card ' + (NY_ST_CLS[it.status] || '') + '" data-id="' + esc(it.id) + '">' +
+      '<div class="ye-card-top">' +
+        '<span class="ye-date">' + esc(it.when) + '</span>' +
+        '<span class="ny-st ' + (NY_ST_CLS[it.status] || '') + '">' + esc(it.status) + '</span>' +
+        (left ? '<span class="ye-dday">' + esc(left) + '</span>' : '') +
+        '<span class="ye-g">' + esc(it.g) + '</span>' +
+        '<span class="ye-tag">' + esc(it.org) + '</span>' +
+      '</div>' +
+      '<h3 class="ye-title">' + esc(it.title) + '</h3>' +
+      '<p class="ye-body">' + esc(it.body) + '</p>' +
+      (it.tip ? '<div class="ye-tip"><span class="ye-tip-lb">고객 안내 한 줄</span><p>' + esc(it.tip) + '</p>' +
+        '<button type="button" class="ye-copy ny-copy" data-id="' + esc(it.id) + '">문구 복사</button></div>' : '') +
+      '<p class="ny-src">' + (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">근거 · ' + esc(it.src) + ' ↗</a>' : '근거 · ' + esc(it.src)) + '</p>' +
+    '</article>';
+  }
+
+  function initNewyear() {
+    const box = $('#nyList');
+    if (!box) return;
+    const chips = $('#nyChips');
+    let cat = 'all';
+
+    function render() {
+      let rows = NY_ITEMS.filter((it) => cat === 'all' || it.g === cat);
+      rows.sort((a, b) => {
+        const ad = a.date || a.by || '9999-12-31', bd = b.date || b.by || '9999-12-31';
+        if (ad !== bd) return ad < bd ? -1 : 1;
+        return 0;
+      });
+      box.innerHTML = rows.map(nyCard).join('');
+      const empty = $('#nyEmpty');
+      if (empty) empty.hidden = rows.length > 0;
+      const cnt = $('#nyCount');
+      if (cnt) cnt.textContent = rows.length + '건';
+      if (chips) {
+        chips.innerHTML = NY_CATS.map((c) => {
+          const n = NY_ITEMS.filter((it) => c[0] === 'all' || it.g === c[0]).length;
+          return '<button type="button" data-cat="' + esc(c[0]) + '" class="' + (c[0] === cat ? 'on' : '') + '">' +
+            esc(c[1]) + '<em>' + n + '</em></button>';
+        }).join('');
+      }
+    }
+
+    if (chips) chips.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cat]');
+      if (!b) return;
+      cat = b.dataset.cat;
+      render();
+    });
+    const rst = $('#nyReset');
+    if (rst) rst.addEventListener('click', () => { cat = 'all'; render(); });
+
+    box.addEventListener('click', (e) => {
+      const btn = e.target.closest('.ny-copy');
+      if (!btn) return;
+      const it = NY_ITEMS.filter((x) => x.id === btn.dataset.id)[0];
+      if (!it || !it.tip) return;
+      copyText(it.tip).then((ok) => {
+        if (!ok) { if (window.PORTAL_TOAST) window.PORTAL_TOAST('복사하지 못했습니다', '문구를 길게 눌러 직접 복사해 주세요'); return; }
+        btn.classList.add('done');
+        btn.textContent = '복사됨 ✓';
+        setTimeout(() => { btn.classList.remove('done'); btn.textContent = '문구 복사'; }, 1800);
+      });
+    });
+
+    render();
+  }
+
   /* ---------------- 도구 ---------------- */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1635,6 +1887,7 @@
     initPdf();
     initMsgs();
     initYearend();
+    initNewyear();
     showPanel('disclose');
   }
 

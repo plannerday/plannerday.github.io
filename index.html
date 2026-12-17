@@ -29,10 +29,10 @@
   "description": "34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 담보·구비서류 찾기, 고지의무·실손 계산기와 카톡 안내 멘트를 한 화면에서 쓰는 보험설계사 업무 포털"
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261217a">
-<link rel="stylesheet" href="css/claim.css?v=20261217a">
-<link rel="stylesheet" href="css/coverage.css?v=20261217a">
-<link rel="stylesheet" href="css/tools.css?v=20261217a">
+<link rel="stylesheet" href="css/style.css?v=20261217b">
+<link rel="stylesheet" href="css/claim.css?v=20261217b">
+<link rel="stylesheet" href="css/coverage.css?v=20261217b">
+<link rel="stylesheet" href="css/tools.css?v=20261217b">
 </head>
 <body>
 <header class="topbar">
@@ -459,7 +459,7 @@
   <section class="content">
     <div class="page-head">
       <h1>상담 도구</h1>
-      <p class="page-sub">상담 자리에서 바로 쓰는 일곱 가지 — <b>고지의무 날짜 판별</b>, <b>실손 1~5세대 예상 환급</b>, <b>진단코드 함정·분쟁</b>, <b>1~5종 수술분류표 참고 검색</b>, <b>약관 PDF 키워드 검색</b>, <b>고객 카톡 안내 멘트</b>, <b>12월 마감·한시 체크</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
+      <p class="page-sub">상담 자리에서 바로 쓰는 여덟 가지 — <b>고지의무 날짜 판별</b>, <b>실손 1~5세대 예상 환급</b>, <b>진단코드 함정·분쟁</b>, <b>1~5종 수술분류표 참고 검색</b>, <b>약관 PDF 키워드 검색</b>, <b>고객 카톡 안내 멘트</b>, <b>12월 마감·한시 체크</b>, <b>2027년 새해 변경점</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
     </div>
 
     <div class="tool-tabs" role="tablist" aria-label="상담 도구 선택">
@@ -470,6 +470,7 @@
       <button type="button" class="tool-tab" data-panel="pdf" role="tab" aria-selected="false">📄 약관 PDF 검색</button>
       <button type="button" class="tool-tab" data-panel="kakao" role="tab" aria-selected="false">💬 카톡 안내 멘트</button>
       <button type="button" class="tool-tab" data-panel="yearend" role="tab" aria-selected="false">📌 12월 마감·한시</button>
+      <button type="button" class="tool-tab" data-panel="newyear" role="tab" aria-selected="false">🎍 2027년 새해 변경점</button>
     </div>
 
     <!-- 1) 고지의무 날짜 계산기 -->
@@ -703,7 +704,7 @@
     <div class="tool-panel" id="tool-kakao" role="tabpanel" aria-label="카톡 안내 멘트" hidden>
       <section class="tool-card">
         <div class="tool-card-head">
-          <h2>상황별 안내 멘트 8종</h2>
+          <h2>상황별 안내 멘트 <span id="msgCount">12종</span></h2>
           <span class="tool-hint-inline">문구는 그 자리에서 고쳐 쓰세요 · 고친 내용은 이 브라우저에 저장됩니다</span>
         </div>
         <div class="msg-list" id="msgList"></div>
@@ -724,7 +725,11 @@
           <input type="search" id="yeQ" placeholder="회사명 · 상품명 검색 (예: 메리츠, 수술비, 암주요치료)" aria-label="마감·한시 검색" autocomplete="off">
           <button type="button" class="btn-tool" id="yeClear">지우기</button>
         </div>
-        <p class="tool-fine">D-day는 오늘 기준으로 자동 계산됩니다. 지난 항목은 <b>종료</b>로 표시됩니다.</p>
+        <div class="ye-meta">
+          <span class="ye-stat" id="yeStat"></span>
+          <label class="ye-hide"><input type="checkbox" id="yeHideEnded"><span>종료된 항목 숨기기</span></label>
+        </div>
+        <p class="tool-fine">D-day는 오늘 기준으로 자동 계산됩니다. 지난 항목은 <b>종료</b>로 표시되고 아래로 밀립니다.</p>
       </section>
 
       <div class="ye-list" id="yeList"></div>
@@ -739,6 +744,40 @@
           <li><b>원문 조건 기준</b> — 한도·보험료는 각사 12월 GA 소식지 원문에 적힌 조건(나이·성별·담보·납기) 기준입니다. 청약 전 최신 소식지·인수지침을 다시 확인하세요.</li>
         </ul>
         <p class="tool-fine">※ AIG손보는 소식지 본문이 대부분 이미지라 가격·한시 조건이 확인되지 않았습니다(자료 사용기한 12/31). 표준교안·상품별 인수지침으로 따로 확인하세요.</p>
+      </section>
+    </div>
+
+    <!-- 8) 2027년 새해 변경점 -->
+    <div class="tool-panel" id="tool-newyear" role="tabpanel" aria-label="2027년 새해 변경점" hidden>
+      <section class="tool-card">
+        <div class="tool-card-head">
+          <h2>2027년 보험·세법 핵심 변경점</h2>
+          <span class="tool-chip" id="nyCount">0건</span>
+          <span class="tool-hint-inline">2026.12.17 기준 · 확정 / 예정 / 미확정 구분</span>
+        </div>
+        <p class="ye-lead">2027년 1월 1일부터 <b>시행이 정해진 것</b>, 날짜만 잡힌 <b>예정</b>, 아직 <b>확정되지 않은 것</b>을 나눠 정리했습니다. 고객에게는 <b>확정된 것만 사실로</b> 안내하세요.</p>
+        <div class="ny-legend">
+          <span class="ny-st s-fix">확정</span> 시행일·내용이 정해짐
+          <span class="ny-st s-plan">예정</span> 시행 예고(일정 변동 가능)
+          <span class="ny-st s-live">시행 중</span> 이미 적용 중
+          <span class="ny-st s-und">미확정</span> 숫자·일정 미정
+        </div>
+        <div class="ye-chips" id="nyChips" role="group" aria-label="분야 필터"></div>
+        <p class="tool-fine">근거는 금융위원회·금융감독원 보도자료, 2026.12.2 국회 통과 법률안, 재정경제부 보도참고자료입니다. 공포·시행령 개정으로 세부가 바뀔 수 있습니다.</p>
+      </section>
+
+      <div class="ye-list" id="nyList"></div>
+      <p class="ye-empty" id="nyEmpty" hidden>조건에 맞는 항목이 없습니다. <button type="button" class="ye-reset" id="nyReset">전체로 보기</button></p>
+
+      <section class="tool-card ye-caution">
+        <div class="tool-card-head"><h2>고객에게 안내할 때 지킬 선</h2></div>
+        <ul class="ye-rules">
+          <li><b>확정되지 않은 숫자는 단정하지 않기</b> — 2027년 실손·자동차보험료 인상률은 아직 확정 전입니다. “내년에 ○% 오른다”가 아니라 “인상 폭은 12월 말에 정해지고, 갱신 안내문에 찍혀 나온다”로 안내하세요.</li>
+          <li><b>절판 마케팅 금지</b> — 한도·조건·할인 기간이 바뀐다는 사실만 전하고, 결정은 고객에게 남깁니다.</li>
+          <li><b>실손 전환은 부당승환 주의</b> — 전환 신청 전 6개월 안에 실손 외 보장을 해지하면 할인을 받지 못합니다. 청약철회 6개월·숙려기간 2영업일을 함께 알려 주세요.</li>
+          <li><b>세법은 공포·시행령 확인 후 안내</b> — 국회를 통과했어도 공포 전이고, 세부 기준은 시행령으로 정해집니다. 2026년 귀속 연말정산은 현행 기준 그대로입니다.</li>
+          <li><b>확인 날짜 남기기</b> — “2026년 12월 17일 기준”처럼 안내 시점을 같이 적어 두면, 나중에 바뀐 내용과 구분됩니다.</li>
+        </ul>
       </section>
     </div>
   </section>
@@ -783,16 +822,16 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261217a"></script>
-<script src="js/claim-forms.js?v=20261217a"></script>
-<script src="js/claim-engine.js?v=20261217a"></script>
-<script src="js/coverage-data.js?v=20261217a"></script>
-<script src="js/kcd-all.js?v=20261217a"></script>
-<script src="js/app.js?v=20261217a"></script>
-<script src="js/coverage.js?v=20261217a"></script>
-<script src="vendor/pdf.min.js?v=20261217a"></script>
-<script src="vendor/pdf.worker.min.js?v=20261217a"></script>
-<script src="js/surgery-data.js?v=20261217a"></script>
-<script src="js/tools.js?v=20261217a"></script>
+<script src="js/insurers.js?v=20261217b"></script>
+<script src="js/claim-forms.js?v=20261217b"></script>
+<script src="js/claim-engine.js?v=20261217b"></script>
+<script src="js/coverage-data.js?v=20261217b"></script>
+<script src="js/kcd-all.js?v=20261217b"></script>
+<script src="js/app.js?v=20261217b"></script>
+<script src="js/coverage.js?v=20261217b"></script>
+<script src="vendor/pdf.min.js?v=20261217b"></script>
+<script src="vendor/pdf.worker.min.js?v=20261217b"></script>
+<script src="js/surgery-data.js?v=20261217b"></script>
+<script src="js/tools.js?v=20261217b"></script>
 </body>
 </html>
