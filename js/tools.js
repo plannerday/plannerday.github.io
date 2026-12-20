@@ -52,7 +52,7 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['disclose', 'silson', 'pitfall', 'surgery', 'pdf', 'kakao', 'yearend', 'newyear'].forEach((k) => {
+    ['disclose', 'insage', 'silson', 'pitfall', 'surgery', 'pdf', 'kakao', 'yearend', 'newyear'].forEach((k) => {
       const p = $('#tool-' + k);
       if (p) p.hidden = k !== id;
     });
@@ -205,6 +205,139 @@
       });
     });
     judge();
+  }
+
+  /* ══════════════════ 1-1) 보험나이·상령일 계산기 ══════════════════
+     표준약관(생명보험 제21조·질병상해보험 제23조): 계약일 현재 만 나이에서
+     6개월 미만 끝수는 버리고, 6개월 이상은 1년으로 계산합니다.
+     상령일 = 생일 + 6개월(그 달에 같은 날이 없으면 말일). */
+  const IA_WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const iaYmd = (d) => d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + IA_WD[d.getDay()] + ')';
+  const iaMd = (d) => (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  const iaYmdShort = (d) => d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate());
+  const iaDiff = (from, to) => Math.round((new Date(to.getFullYear(), to.getMonth(), to.getDate()) - new Date(from.getFullYear(), from.getMonth(), from.getDate())) / 86400000);
+
+  /* 생일 + 6개월 · 그 달에 같은 날짜가 없으면 말일 */
+  function iaAdd6(d) {
+    const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+    const t = new Date(y, m + 6, 1);
+    const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    return new Date(t.getFullYear(), t.getMonth(), Math.min(day, last));
+  }
+  /* 2월 29일생은 평년에 3월 1일을 생일로 봅니다 */
+  function iaBirthdayIn(year, bm, bd) {
+    if (bm === 2 && bd === 29 && new Date(year, 1, 29).getMonth() !== 1) return new Date(year, 2, 1);
+    return new Date(year, bm - 1, bd);
+  }
+  function iaState(birth, base) {
+    const by = birth.getFullYear(), bm = birth.getMonth() + 1, bd = birth.getDate();
+    const thisB = iaBirthdayIn(base.getFullYear(), bm, bd);
+    const passed = base >= thisB;
+    const man = base.getFullYear() - by - (passed ? 0 : 1);
+    const lastB = passed ? thisB : iaBirthdayIn(base.getFullYear() - 1, bm, bd);
+    const cycleSang = iaAdd6(lastB);
+    const bumped = base >= cycleSang;
+    const ins = man + (bumped ? 1 : 0);
+    const nextCycleB = iaBirthdayIn(passed ? base.getFullYear() + 1 : base.getFullYear(), bm, bd);
+    let target, isToday = false, nextLater = null;
+    if (base < cycleSang) {
+      target = cycleSang;
+    } else if (base.getTime() === cycleSang.getTime()) {
+      target = cycleSang;
+      isToday = true;
+      nextLater = iaAdd6(nextCycleB);
+    } else {
+      target = iaAdd6(nextCycleB);
+    }
+    const last = new Date(target.getFullYear(), target.getMonth(), target.getDate() - 1);
+    return {
+      man: man, ins: ins, bumped: bumped, target: target, last: last,
+      days: iaDiff(base, target), isToday: isToday, nextLater: nextLater,
+      nextLaterDays: nextLater ? iaDiff(base, nextLater) : null,
+      clamped: target.getDate() !== bd && !(bm === 2 && bd === 29),
+      feb29: bm === 2 && bd === 29
+    };
+  }
+
+  function iaBuildMsg(st) {
+    if (st.isToday) {
+      const ln = new Date(st.nextLater.getFullYear(), st.nextLater.getMonth(), st.nextLater.getDate() - 1);
+      return '고객님, 오늘(' + iaMd(st.target) + ')이 상령일이라 알려드려요.\n\n' +
+        '오늘부터 보험나이가 ' + st.ins + '세로 한 살 올라갔어요. 같은 보장이라도 보험료가 조금 달라질 수 있어요.\n\n' +
+        '다음 상령일은 ' + iaMd(st.nextLater) + '이고, ' + iaMd(ln) + '까지는 지금 나이 기준으로 가입할 수 있어요.\n\n' +
+        '궁금하신 점 있으시면 편하게 말씀 주세요.';
+    }
+    const md = iaMd(st.target), lastMd = iaMd(st.last);
+    const when = st.days === 1 ? '내일(' + md + ')' : md;
+    return '고객님, ' + when + '이 상령일이라 미리 알려드려요.\n\n' +
+      '상령일이 지나면 보험나이가 ' + st.ins + '세에서 ' + (st.ins + 1) + '세로 한 살 올라가요. ' +
+      '보험료가 오르기 전 마지막 날은 ' + lastMd + '이에요.\n\n' +
+      '가입 예정이거나 궁금하신 점 있으시면 편하게 말씀 주세요. 제가 확인해서 알려드릴게요.';
+  }
+
+  function renderInsage() {
+    const bEl = $('#iaBirth'), baseEl = $('#iaBase');
+    if (!bEl || !baseEl) return;
+    const birth = parseDate(bEl.value);
+    const base = parseDate(baseEl.value) || today0();
+    const wait = $('#iaWait'), res = $('#iaResult'), chip = $('#iaChip');
+    const msg = $('#iaMsg'), copy = $('#iaCopy'), note = $('#iaNote'), tile = $('#iaDdayTile');
+    function empty(txt) {
+      wait.hidden = false; wait.textContent = txt; res.hidden = true;
+      chip.textContent = '생년월일을 입력하세요';
+      msg.value = ''; copy.disabled = true; note.hidden = true; note.innerHTML = '';
+    }
+    if (!birth) { empty('생년월일을 입력하면 만 나이와 보험나이, 다음 상령일까지 남은 날을 바로 계산해 드립니다.'); return; }
+    if (birth > base) { empty('생년월일이 기준일보다 늦습니다. 기준일을 생년월일 이후로 맞춰 주세요.'); return; }
+
+    const st = iaState(birth, base);
+    wait.hidden = true; res.hidden = false; note.innerHTML = '';
+    $('#iaMan').textContent = st.man + '세';
+    const thisB = iaBirthdayIn(base.getFullYear(), birth.getMonth() + 1, birth.getDate());
+    $('#iaManSub').textContent = '생일 ' + (birth.getMonth() + 1) + '월 ' + birth.getDate() + '일 · ' + (base >= thisB ? '생일 지남' : '생일 전');
+    $('#iaIns').textContent = st.ins + '세';
+    $('#iaInsSub').textContent = st.bumped ? '만 나이 + 1' : '만 나이와 같음';
+    $('#iaDday').textContent = st.days === 0 ? 'D-DAY' : 'D-' + st.days;
+    $('#iaDdaySub').textContent = iaYmdShort(st.target);
+    tile.classList.toggle('hot', st.days === 0 || st.days <= 7);
+
+    if (st.isToday) {
+      const ln = new Date(st.nextLater.getFullYear(), st.nextLater.getMonth(), st.nextLater.getDate() - 1);
+      $('#iaNextDate').innerHTML = esc(iaYmd(st.nextLater)) + ' <em>D-' + st.nextLaterDays + '</em>';
+      $('#iaLastDate').innerHTML = esc(iaYmd(ln)) + ' <em>D-' + (st.nextLaterDays - 1) + '</em>';
+      note.innerHTML = '오늘이 상령일이라 보험나이가 <b>' + st.ins + '세</b>로 올라갔어요. 위 날짜는 내년 상령일이고, 그 전날까지는 지금 나이 기준으로 가입할 수 있어요.';
+    } else {
+      $('#iaNextDate').innerHTML = esc(iaYmd(st.target)) + ' <em>D-' + st.days + '</em>';
+      const left = st.days - 1;
+      $('#iaLastDate').innerHTML = esc(iaYmd(st.last)) + ' <em>' + (left === 0 ? '오늘' : 'D-' + left) + '</em>';
+      if (st.feb29) {
+        note.innerHTML = '2월 29일생은 평년에 3월 1일을 생일로 보고 계산했습니다. 보험사 화면에 따라 하루 이틀 다를 수 있어요.';
+      } else if (st.clamped) {
+        note.innerHTML = '생일이 ' + (birth.getMonth() + 1) + '월 ' + birth.getDate() + '일이라 6개월 뒤 같은 날짜가 없는 달은 말일을 상령일로 계산했습니다. 보험사 청약 화면에 따라 하루 이틀 다를 수 있어요.';
+      }
+    }
+    note.hidden = !note.innerHTML;
+    chip.textContent = st.ins + '세 · ' + (st.isToday ? '오늘 상령일' : 'D-' + st.days);
+    msg.value = iaBuildMsg(st);
+    autosize(msg);
+    copy.disabled = false;
+  }
+
+  function initInsage() {
+    const bEl = $('#iaBirth'), baseEl = $('#iaBase');
+    if (!bEl || !baseEl) return;
+    baseEl.value = fmtIso(today0());
+    bEl.addEventListener('change', renderInsage);
+    bEl.addEventListener('input', renderInsage);
+    baseEl.addEventListener('change', renderInsage);
+    baseEl.addEventListener('input', renderInsage);
+    $('#iaToday').addEventListener('click', () => { baseEl.value = fmtIso(today0()); renderInsage(); });
+    $('#iaCopy').addEventListener('click', () => {
+      const text = ($('#iaMsg').value || '').trim();
+      if (!text) return;
+      copyText(text).then((ok) => copyFlash($('#iaCopy'), ok, '복사됨 ✓', '카톡 문구 복사', '상령일 카톡 문구를 복사했습니다', '카톡에 붙여넣어 보내세요'));
+    });
+    renderInsage();
   }
 
   /* ══════════════════ 2) 실손 세대별 비교 ══════════════════ */
@@ -1389,6 +1522,19 @@
     return ok;
   }
 
+  /* 복사 결과를 버튼 글자와 토스트로 함께 알립니다 */
+  function copyFlash(btn, ok, doneLabel, resetLabel, mainMsg, subMsg) {
+    if (!ok) {
+      if (window.PORTAL_TOAST) window.PORTAL_TOAST('복사하지 못했습니다', '문구를 길게 눌러 직접 복사해 주세요');
+      return;
+    }
+    if (window.PORTAL_TOAST) window.PORTAL_TOAST(mainMsg || '복사했습니다', subMsg || '카톡에 붙여넣어 보내세요');
+    if (!btn) return;
+    btn.classList.add('done');
+    btn.textContent = doneLabel || '복사됨 ✓';
+    setTimeout(() => { btn.classList.remove('done'); btn.textContent = resetLabel || '문구 복사'; }, 1800);
+  }
+
   function renderMsgs() {
     $('#msgList').innerHTML = MSGS.map((m) =>
       '<div class="msg-item" data-id="' + m.id + '">' +
@@ -1533,19 +1679,19 @@
     { id: 'commission-4y', co: '하나손보·롯데손보', g: '손해', date: '2027-01-01', kind: '예고', tag: '수수료 분급',
       title: '수수료 4년 분급 시작 (하나 2027.1 · 롯데 27.1)',
       body: '하나손보와 롯데손보가 2027년 1월 접수분부터 수수료 4년 분급을 시작합니다. 롯데는 2029년 1월부터 7년 분급 예정입니다.',
-      tip: '' },
+      tip: '2027년 1월부터 새로 맺는 계약은 보험사 수수료 기준이 바뀌어요. 고객님 보험료에 어떻게 반영되는지는 회사 공지가 나오면 정리해서 알려드릴게요.' },
     { id: 'linalife-jan', co: '라이나생명', g: '생명', date: '2027-01-01', kind: '예고', tag: '1월 개정',
       title: '보험료 인상·판매종료·저해지 환급률 인하',
       body: '2027년 1월 1일부터 라이나생명 일부 상품의 보험료 인상·판매종료·저해지 환급률 인하가 적용됩니다.',
-      tip: '' },
+      tip: '2027년 1월부터 라이나생명 일부 상품의 보험료가 오르거나 판매가 종료되고, 저해지 환급률도 인하돼요. 가입 예정이시면 12월 안에 지금 조건을 확인해 보세요.' },
     { id: 'hanhwa-jan', co: '한화생명', g: '생명', date: '2027-01-01', kind: '예고', tag: '1월 개정',
       title: '뇌심 진단비 20% 이상·무관디·관절질환치료 약 15% 인상 · 하나로H종신 10년 환급률 40%대',
       body: '2027년 1월 1일부터 뇌심 진단비 인상 등이 적용됩니다.',
-      tip: '' },
+      tip: '2027년 1월부터 한화생명 뇌심 진단비 보험료가 20% 넘게 오르고, 관절질환 치료 담보도 15% 안팎 올라요. 가입 예정이시면 미리 확인해 보세요.' },
     { id: 'shinhan-bike', co: '신한라이프', g: '생명', date: '2027-01-01', kind: '예고', tag: '1월 개정',
       title: '이륜차 부담보 특약 도입 — 12월에 운행 여부 확인',
       body: '2027년 1월 1일부터 이륜차 부담보 특약이 도입됩니다. 12월에 이륜차 운행 여부를 확인해 두세요.',
-      tip: '' }
+      tip: '2027년 1월부터 신한라이프에 이륜차 부담보 특약이 생겨요. 이륜차 운행 중이시면 미리 확인해 두시면 좋아요.' }
   ];
 
   const YE_CATS = [
@@ -1595,8 +1741,32 @@
       '<h3 class="ye-title">' + esc(it.title) + '</h3>' +
       '<p class="ye-body">' + esc(it.body) + '</p>' +
       (it.tip ? '<div class="ye-tip"><span class="ye-tip-lb">고객 안내 한 줄</span><p>' + esc(it.tip) + '</p>' +
-        '<button type="button" class="ye-copy" data-id="' + esc(it.id) + '">문구 복사</button></div>' : '') +
+        '<div class="ye-tip-acts">' +
+          '<button type="button" class="ye-copy" data-id="' + esc(it.id) + '" data-kind="line">문구 복사</button>' +
+          '<button type="button" class="ye-copy kakao" data-id="' + esc(it.id) + '" data-kind="kakao">카톡 문구 복사</button>' +
+        '</div></div>' : '') +
     '</article>';
+  }
+
+  /* 고객에게 바로 붙여넣어 보내는 카톡 안내 문구 */
+  function yeKakaoMsg(it) {
+    if (!it.tip) return '';
+    const head = it.kind === '마감' ? '고객님, 연말에 마감되는 보험 조건이 있어서 미리 알려드려요.'
+      : (it.kind === '한시' ? '고객님, 이번 달까지 열려 있는 보험 조건이 있어서 미리 알려드려요.'
+      : '고객님, 새해부터 바뀌는 보험 조건이 있어서 미리 알려드려요.');
+    return head + '\n\n' + it.tip + '\n\n' +
+      '가입이나 변경 생각하고 계시면 편하게 말씀 주세요. 지금 조건이 맞는지 확인해서 알려드릴게요.';
+  }
+
+  function yeSummaryMsg(rows) {
+    const list = rows.filter((it) => it.tip && !yeDday(it).over);
+    if (!list.length) return '';
+    const shown = list.slice(0, 6);
+    let s = '고객님, 연말에 챙겨두시면 좋은 보험 조건만 추려서 알려드려요.\n\n';
+    s += shown.map((it) => '• ' + it.co + ' — ' + it.tip).join('\n');
+    if (list.length > shown.length) s += '\n• 외 ' + (list.length - shown.length) + '건은 고객님께 맞는 것만 골라서 알려드릴게요.';
+    s += '\n\n궁금하신 점 있으시면 편하게 말씀 주세요.';
+    return s;
   }
 
   function initYearend() {
@@ -1606,6 +1776,7 @@
     const hideEl = $('#yeHideEnded'), statEl = $('#yeStat');
     let cat = 'all';
     let hideEnded = false;
+    let lastRows = [];
 
     /* 2026년 12월 소식지 기준 자료라, 12/31이 지나면 그 사실을 화면에 알립니다 */
     const ARCHIVED = today0() > parseDate('2026-12-31');
@@ -1626,6 +1797,7 @@
       });
       const endedAll = rows.filter((it) => yeDday(it).over).length;
       if (hideEnded) rows = rows.filter((it) => !yeDday(it).over);
+      lastRows = rows;
       box.innerHTML = rows.map(yeCard).join('');
       const empty = $('#yeEmpty');
       if (empty) empty.hidden = rows.length > 0;
@@ -1666,12 +1838,18 @@
       if (!btn) return;
       const it = YE_ITEMS.filter((x) => x.id === btn.dataset.id)[0];
       if (!it || !it.tip) return;
-      copyText(it.tip).then((ok) => {
-        if (!ok) { if (window.PORTAL_TOAST) window.PORTAL_TOAST('복사하지 못했습니다', '문구를 길게 눌러 직접 복사해 주세요'); return; }
-        btn.classList.add('done');
-        btn.textContent = '복사됨 ✓';
-        setTimeout(() => { btn.classList.remove('done'); btn.textContent = '문구 복사'; }, 1800);
+      const isKakao = btn.dataset.kind === 'kakao';
+      copyText(isKakao ? yeKakaoMsg(it) : it.tip).then((ok) => {
+        copyFlash(btn, ok, '복사됨 ✓', isKakao ? '카톡 문구 복사' : '문구 복사',
+          isKakao ? '카톡 안내 문구를 복사했습니다' : '고객 안내 한 줄을 복사했습니다', '카톡에 붙여넣어 보내세요');
       });
+    });
+
+    const sumBtn = $('#yeSummaryCopy');
+    if (sumBtn) sumBtn.addEventListener('click', () => {
+      const txt = yeSummaryMsg(lastRows);
+      if (!txt) { if (window.PORTAL_TOAST) window.PORTAL_TOAST('복사할 항목이 없습니다', '종료되지 않은 항목이 있을 때 쓸 수 있어요'); return; }
+      copyText(txt).then((ok) => copyFlash(sumBtn, ok, '요약 복사됨 ✓', '보이는 항목 요약 카톡 복사', '보이는 항목 요약을 복사했습니다', '카톡에 붙여넣어 보내세요'));
     });
 
     render();
@@ -1738,7 +1916,7 @@
     { id: 'law-enf', g: '보험 제도', when: '2027.3.9 시행 예정', date: '2027-03-09', status: '예정', org: '금융위원회',
       title: '보험업법 시행령 — 보험사기 등 위반자는 보험 모집 못 함',
       body: '모집종사자 결격사유 기준에 보험사기방지법 등이 더해지고, 대리점 업무정지에 갈음하는 과징금도 들어갑니다. 2026년 11월 25일부터 2027년 1월 4일까지 입법예고 중이고, 2027년 3월 9일 시행 예정입니다.',
-      tip: '',
+      tip: '2027년 3월부터 보험사기 등으로 처벌받은 사람은 보험을 모집할 수 없게 돼요. 모집 질서를 위한 제도 개선이에요.',
       src: '금융위 보도자료 2026.11.24 · 입법예고',
       url: 'https://www.fsc.go.kr/po010103' },
     { id: 'terms', g: '보험 제도', when: '2027년 2분기 예정', date: '2027-04-01', status: '예정', org: '금융감독원',
@@ -1768,7 +1946,7 @@
     { id: 'inh-pbr', g: '상속·증여', when: '2028.1.1 상속·증여분부터', date: '2028-01-01', status: '예정', org: '상증세법 개정',
       title: '저PBR 상장주식 평가 특례 — 시가보다 높게 평가될 수 있음',
       body: '최대주주 등이 보유한 PBR 0.8배 미만 상장주식은 보충적 평가방법으로 평가합니다. 국회 심의에서 적용 시기가 2027년 4월 1일에서 2028년 1월 1일 이후 상속·증여분으로 미뤄졌습니다. 세부 기준은 시행령으로 정합니다.',
-      tip: '',
+      tip: '2028년부터 최대주주 등이 가진 저PBR 상장주식은 시가보다 높게 평가될 수 있어요. 상속·증여 준비하시는 분들은 일정 확인해 보시면 좋아요.',
       src: '상속세 및 증여세법 개정 · 2028.1.1 시행',
       url: 'https://www.bkl.co.kr/law/insight/newsletter/6892' },
     { id: 'silson24', g: '실손', when: '2027년 1분기 중', date: '', by: '2027-03-31', status: '예정', org: '금융위원회',
@@ -1815,9 +1993,32 @@
       '<h3 class="ye-title">' + esc(it.title) + '</h3>' +
       '<p class="ye-body">' + esc(it.body) + '</p>' +
       (it.tip ? '<div class="ye-tip"><span class="ye-tip-lb">고객 안내 한 줄</span><p>' + esc(it.tip) + '</p>' +
-        '<button type="button" class="ye-copy ny-copy" data-id="' + esc(it.id) + '">문구 복사</button></div>' : '') +
+        '<div class="ye-tip-acts">' +
+          '<button type="button" class="ye-copy ny-copy" data-id="' + esc(it.id) + '" data-kind="line">문구 복사</button>' +
+          '<button type="button" class="ye-copy ny-copy kakao" data-id="' + esc(it.id) + '" data-kind="kakao">카톡 문구 복사</button>' +
+        '</div></div>' : '') +
       '<p class="ny-src">' + (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">근거 · ' + esc(it.src) + ' ↗</a>' : '근거 · ' + esc(it.src)) + '</p>' +
     '</article>';
+  }
+
+  function nyKakaoMsg(it) {
+    if (!it.tip) return '';
+    const head = it.status === '시행 중'
+      ? '고객님, 최근 달라진 보험·자동차보험 기준이 있어서 알려드려요.'
+      : '고객님, 새해부터 달라지는 내용 중에 알려드릴 게 있어서 연락드렸어요.';
+    return head + '\n\n' + it.tip + '\n\n' +
+      '고객님께 해당되는지 궁금하시면 편하게 말씀 주세요. 제가 확인해서 알려드릴게요.';
+  }
+
+  function nySummaryMsg(rows) {
+    const list = rows.filter((it) => it.tip);
+    if (!list.length) return '';
+    const shown = list.slice(0, 6);
+    let s = '고객님, 새해부터 달라지는 보험·세법 내용 중에 알아두시면 좋은 것만 추려서 알려드려요.\n\n';
+    s += shown.map((it) => '• [' + it.g + '] ' + it.tip).join('\n');
+    if (list.length > shown.length) s += '\n• 외 ' + (list.length - shown.length) + '건은 고객님께 해당되는 것만 골라서 알려드릴게요.';
+    s += '\n\n고객님께 해당되는지 궁금하시면 편하게 말씀 주세요.';
+    return s;
   }
 
   function initNewyear() {
@@ -1825,6 +2026,7 @@
     if (!box) return;
     const chips = $('#nyChips');
     let cat = 'all';
+    let lastRows = [];
 
     function render() {
       let rows = NY_ITEMS.filter((it) => cat === 'all' || it.g === cat);
@@ -1833,6 +2035,7 @@
         if (ad !== bd) return ad < bd ? -1 : 1;
         return 0;
       });
+      lastRows = rows;
       box.innerHTML = rows.map(nyCard).join('');
       const empty = $('#nyEmpty');
       if (empty) empty.hidden = rows.length > 0;
@@ -1861,12 +2064,18 @@
       if (!btn) return;
       const it = NY_ITEMS.filter((x) => x.id === btn.dataset.id)[0];
       if (!it || !it.tip) return;
-      copyText(it.tip).then((ok) => {
-        if (!ok) { if (window.PORTAL_TOAST) window.PORTAL_TOAST('복사하지 못했습니다', '문구를 길게 눌러 직접 복사해 주세요'); return; }
-        btn.classList.add('done');
-        btn.textContent = '복사됨 ✓';
-        setTimeout(() => { btn.classList.remove('done'); btn.textContent = '문구 복사'; }, 1800);
+      const isKakao = btn.dataset.kind === 'kakao';
+      copyText(isKakao ? nyKakaoMsg(it) : it.tip).then((ok) => {
+        copyFlash(btn, ok, '복사됨 ✓', isKakao ? '카톡 문구 복사' : '문구 복사',
+          isKakao ? '카톡 안내 문구를 복사했습니다' : '고객 안내 한 줄을 복사했습니다', '카톡에 붙여넣어 보내세요');
       });
+    });
+
+    const sumBtn = $('#nySummaryCopy');
+    if (sumBtn) sumBtn.addEventListener('click', () => {
+      const txt = nySummaryMsg(lastRows);
+      if (!txt) { if (window.PORTAL_TOAST) window.PORTAL_TOAST('복사할 항목이 없습니다', '안내 문구가 있는 항목이 없어요'); return; }
+      copyText(txt).then((ok) => copyFlash(sumBtn, ok, '요약 복사됨 ✓', '보이는 항목 요약 카톡 복사', '보이는 항목 요약을 복사했습니다', '카톡에 붙여넣어 보내세요'));
     });
 
     render();
@@ -1881,6 +2090,7 @@
     if (!$('#view-tools')) return;
     $$('#view-tools .tool-tab').forEach((b) => b.addEventListener('click', () => showPanel(b.dataset.panel)));
     initDisclose();
+    initInsage();
     initSilson();
     initPitfall();
     initSurgery();
