@@ -639,3 +639,39 @@
 .ny-src{margin:2px 0 0;font-size:10.5px;line-height:1.5;color:#94a3b8;letter-spacing:-.02em}
 .ny-src a{color:#64748b;text-decoration:none;border-bottom:1px dotted #cbd5e1}
 .ny-src a:hover{color:#1d4ed8;border-bottom-color:#93c5fd}
+
+/* ── 9) 실손 인상·비대면진료 (2026-12-21) ───────────── */
+.is-hero{border-color:#bfdbfe;background:linear-gradient(#f8fbff,#fff)}
+.is-quick,.is-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ye-summary.is-ghost{background:#fff;color:#1d4ed8;border:1px solid #bfdbfe;box-shadow:none}
+.ye-summary.is-ghost:hover{background:#eff6ff;filter:none}
+.ye-summary.is-ghost.done{background:#2563eb;border-color:#2563eb;color:#fff}
+.is-banner{margin:0;padding:9px 11px;border:1px solid #bfdbfe;border-radius:11px;background:#f5f9ff;font-size:12px;line-height:1.65;color:#334155;letter-spacing:-.02em}
+.is-banner b{color:#1d4ed8;font-weight:800}
+.is-banner-btn{border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:800;color:#1d4ed8;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.is-banner-btn:hover{color:#1e40af}
+.is-facts{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:7px}
+.is-facts li{font-size:12px;line-height:1.68;color:#475569;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.is-facts b{color:#0f172a;font-weight:800}
+.is-gens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.is-gen{border:1px solid #eef1f6;border-radius:12px;background:#fbfcfe;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.is-gen-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.is-gen-h b{font-size:13px;font-weight:800;color:#0f172a;letter-spacing:-.03em}
+.is-gen-h span{font-size:10.5px;font-weight:700;color:#94a3b8;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.is-gen-r{margin:0;font-size:11.5px;line-height:1.5;color:#475569;letter-spacing:-.02em;word-break:keep-all}
+.is-gen-c{margin:0;font-size:11.5px;line-height:1.62;color:#64748b;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.is-gen-c em{font-style:normal;display:inline-block;font-size:10px;font-weight:800;color:#1d4ed8;background:#eff4ff;border-radius:999px;padding:1px 6px;margin-right:4px}
+.is-checks{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:5px}
+.is-checks li{font-size:11.5px;line-height:1.62;color:#334155;letter-spacing:-.02em;word-break:keep-all}
+.is-checks b{color:#0f172a;font-weight:800}
+.is-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.is-kind{border:1px solid #e7eaf0;border-radius:12px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.is-kind>b{font-size:12.5px;font-weight:800;color:#1d4ed8;letter-spacing:-.02em}
+.is-kind p{margin:0;font-size:11.5px;line-height:1.62;color:#475569;letter-spacing:-.02em;word-break:keep-all}
+.is-kind p b{color:#0f172a;font-weight:800}
+@media (max-width:640px){
+  .is-gens,.is-two{grid-template-columns:1fr}
+  .is-quick .ye-summary{flex:1 1 auto}
+}
+#tool-issue .tool-card-head h2,
+#tool-issue .ye-lead{word-break:keep-all}

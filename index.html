@@ -29,10 +29,10 @@
   "description": "34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 담보·구비서류 찾기, 고지의무·실손 계산기와 카톡 안내 멘트를 한 화면에서 쓰는 보험설계사 업무 포털"
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261221a">
-<link rel="stylesheet" href="css/claim.css?v=20261221a">
-<link rel="stylesheet" href="css/coverage.css?v=20261221a">
-<link rel="stylesheet" href="css/tools.css?v=20261221a">
+<link rel="stylesheet" href="css/style.css?v=20261221b">
+<link rel="stylesheet" href="css/claim.css?v=20261221b">
+<link rel="stylesheet" href="css/coverage.css?v=20261221b">
+<link rel="stylesheet" href="css/tools.css?v=20261221b">
 </head>
 <body>
 <header class="topbar">
@@ -459,7 +459,7 @@
   <section class="content">
     <div class="page-head">
       <h1>상담 도구</h1>
-      <p class="page-sub">상담 자리에서 바로 쓰는 아홉 가지 — <b>고지의무 날짜 판별</b>, <b>보험나이·상령일 계산</b>, <b>실손 1~5세대 예상 환급</b>, <b>진단코드 함정·분쟁</b>, <b>1~5종 수술분류표 참고 검색</b>, <b>약관 PDF 키워드 검색</b>, <b>고객 카톡 안내 멘트</b>, <b>12월 마감·한시 체크</b>, <b>2027년 새해 변경점</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
+      <p class="page-sub">상담 자리에서 바로 쓰는 열 가지 — <b>고지의무 날짜 판별</b>, <b>보험나이·상령일 계산</b>, <b>실손 1~5세대 예상 환급</b>, <b>진단코드 함정·분쟁</b>, <b>1~5종 수술분류표 참고 검색</b>, <b>약관 PDF 키워드 검색</b>, <b>고객 카톡 안내 멘트</b>, <b>12월 마감·한시 체크</b>, <b>2027년 새해 변경점</b>, <b>실손 인상·비대면진료</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
     </div>
 
     <div class="tool-tabs" role="tablist" aria-label="상담 도구 선택">
@@ -472,6 +472,7 @@
       <button type="button" class="tool-tab" data-panel="kakao" role="tab" aria-selected="false">💬 카톡 안내 멘트</button>
       <button type="button" class="tool-tab" data-panel="yearend" role="tab" aria-selected="false">📌 12월 마감·한시</button>
       <button type="button" class="tool-tab" data-panel="newyear" role="tab" aria-selected="false">🎍 2027년 새해 변경점</button>
+      <button type="button" class="tool-tab" data-panel="issue" role="tab" aria-selected="false">🩺 실손 인상·비대면진료</button>
     </div>
 
     <!-- 1) 고지의무 날짜 계산기 -->
@@ -816,6 +817,7 @@
           <span class="tool-hint-inline">2026.12.17 기준 · 확정 / 예정 / 미확정 구분</span>
         </div>
         <p class="ye-lead">2027년 1월 1일부터 <b>시행이 정해진 것</b>, 날짜만 잡힌 <b>예정</b>, 아직 <b>확정되지 않은 것</b>을 나눠 정리했습니다. 고객에게는 <b>확정된 것만 사실로</b> 안내하세요.</p>
+        <p class="is-banner">📣 <b>실손보험료 인상·5세대 전환 체크포인트</b>와 <b>12/24 비대면진료 이용 조건</b> 고객 안내 카톡 문구는 <button type="button" class="is-banner-btn" id="nyGoIssue">🩺 실손 인상·비대면진료 탭에서 바로 복사 →</button></p>
         <div class="ny-legend">
           <span class="ny-st s-fix">확정</span> 시행일·내용이 정해짐
           <span class="ny-st s-plan">예정</span> 시행 예고(일정 변동 가능)
@@ -837,6 +839,117 @@
           <li><b>실손 전환은 부당승환 주의</b> — 전환 신청 전 6개월 안에 실손 외 보장을 해지하면 할인을 받지 못합니다. 청약철회 6개월·숙려기간 2영업일을 함께 알려 주세요.</li>
           <li><b>세법은 공포·시행령 확인 후 안내</b> — 국회를 통과했어도 공포 전이고, 세부 기준은 시행령으로 정해집니다. 2026년 귀속 연말정산은 현행 기준 그대로입니다.</li>
           <li><b>확인 날짜 남기기</b> — “2026년 12월 17일 기준”처럼 안내 시점을 같이 적어 두면, 나중에 바뀐 내용과 구분됩니다.</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- 9) 실손 인상·비대면진료 (2026-12-21) -->
+    <div class="tool-panel" id="tool-issue" role="tabpanel" aria-label="실손 인상·비대면진료" hidden>
+      <section class="tool-card is-hero">
+        <div class="tool-card-head">
+          <h2>이번 주 고객 안내 — 실손보험료 인상 &amp; 비대면진료</h2>
+          <span class="tool-chip" id="isTodayChip">2026.12.21 기준</span>
+        </div>
+        <p class="ye-lead">2027년 실손보험료는 <b>전 세대 평균 8~9% 인상 전망</b>(최종 확정 전)이고, <b>12월 24일</b>부터는 비대면진료가 정식 시행됩니다. 고객에게 바로 보낼 수 있는 카톡 문구를 아래에서 한 번에 복사하세요. <b>확정되지 않은 숫자는 ‘전망’으로만</b> 안내합니다.</p>
+        <div class="is-quick">
+          <button type="button" class="ye-summary" id="isCopySilson">실손 인상·전환 카톡 복사</button>
+          <button type="button" class="ye-summary" id="isCopyTele">비대면진료 카톡 복사</button>
+          <button type="button" class="ye-summary is-ghost" id="isCopyAll">두 내용 한 번에 복사</button>
+        </div>
+      </section>
+
+      <section class="tool-card" id="isSilsonCard">
+        <div class="tool-card-head">
+          <h2>💧 2027년 실손보험료 인상 — 1~4세대 vs 5세대 전환 체크포인트</h2>
+          <span class="tool-chip">전망 · 확정 전</span>
+        </div>
+        <ul class="is-facts">
+          <li><b>전 세대 평균 8~9% 인상 전망</b> — 보험사가 희망 인상률을 보험개발원에 제출해 요율 검증이 막바지이고, 생·손보협회 협의를 거쳐 이르면 이번 주 발표 예정입니다. <b>최종 인상률은 아직 확정 전</b>입니다.</li>
+          <li><b>1월 1일 일괄 아님</b> — 고객마다 증권에 적힌 <b>갱신일</b>부터 적용되고, 세대·상품·보험사별 실제 인상률은 따로 정해집니다.</li>
+          <li><b>최근 평균 인상률</b> — 2022년 14.2% → 2023년 8.9% → 2024년 1.5% → 2025년 7.5% → 2026년 7.8% → 2027년 8~9% 전망(3년 연속 확대).</li>
+          <li><b>배경</b> — 손해보험사 실손 적자는 최근 5년(2021~2025) 누적 10조 1,400억 원, 위험손해율 117~132.5%.</li>
+        </ul>
+        <div class="is-gens">
+          <div class="is-gen">
+            <div class="is-gen-h"><b>1세대</b><span>~2009.9</span></div>
+            <p class="is-gen-r">급여·비급여 자기부담 거의 없음(손보 0%·생보 20%)</p>
+            <p class="is-gen-c"><em>5세대 전환</em> 2013.3 이전 가입·재가입 조건 없는 계약이면 3년 50% 할인 대상(~2027.5.22). 대신 급여·비급여 자기부담이 생기고 도수·비급여 주사 등 보장은 줄어듭니다.</p>
+          </div>
+          <div class="is-gen">
+            <div class="is-gen-h"><b>2세대</b><span>2009.10~2017.3</span></div>
+            <p class="is-gen-r">급여 10~20% · 비급여 20% · 통원 정액 공제</p>
+            <p class="is-gen-c"><em>5세대 전환</em> 2013.3 이전 가입분은 전환 대상. 할인 폭이 크지만 자기부담률과 통원 공제가 달라지므로 지난 청구 내역과 비교해야 합니다.</p>
+          </div>
+          <div class="is-gen">
+            <div class="is-gen-h"><b>3세대</b><span>2017.4~2021.6</span></div>
+            <p class="is-gen-r">급여 10~20% · 비급여 20% · 3대 비급여 30%</p>
+            <p class="is-gen-c"><em>5세대 전환</em> 전환 할인 대상이 아닙니다. 갱신 때 인상률만 확인하면 됩니다.</p>
+          </div>
+          <div class="is-gen">
+            <div class="is-gen-h"><b>4세대</b><span>2021.7~2026.5</span></div>
+            <p class="is-gen-r">급여 20% · 비급여 30% · 통원 최소 공제</p>
+            <p class="is-gen-c"><em>5세대 전환</em> 전환 대상이 아닙니다. 업계 요청 인상률이 세대 중 가장 높게(18~20% 안팎) 보도된 만큼 갱신 보험료를 확인하세요.</p>
+          </div>
+          <div class="is-gen">
+            <div class="is-gen-h"><b>5세대</b><span>2026.5.6~</span></div>
+            <p class="is-gen-r">급여 20% · 비급여 중증 30% · 비중증 50%</p>
+            <p class="is-gen-c"><em>신규 가입</em> 지금은 5세대만 가입됩니다. 도수치료·체외충격파·비급여 주사는 비중증 특약에서 빠지고, 중증 특약은 상급·종합병원 입원 자기부담 연 500만 원 상한입니다.</p>
+          </div>
+        </div>
+        <div class="ye-tip">
+          <span class="ye-tip-lb">전환 전 5가지 체크포인트</span>
+          <ol class="is-checks">
+            <li><b>세대·갱신일부터 확인</b> — 증권에서 가입 시기와 갱신월을 먼저 봅니다. 1월 1일 일괄 인상이 아닙니다.</li>
+            <li><b>5세대 전환 대상인지</b> — 2013년 3월 이전 가입 + 약관 변경(재가입) 조건이 없는 1·2세대만. 신청 마감은 2027년 5월 22일.</li>
+            <li><b>할인만 보지 않기</b> — 3년 50% 할인 뒤에는 5세대 자기부담(급여 20%·비급여 중증 30%·비중증 50%)이 적용되고, 도수치료·체외충격파·비급여 주사는 비중증 특약에서 빠집니다.</li>
+            <li><b>부당승환 주의</b> — 전환 신청 6개월 안에 실손 외 보장을 해지하면 할인을 받지 못합니다. 청약철회 6개월·숙려기간 2영업일도 함께 안내.</li>
+            <li><b>확정 전 숫자는 단정하지 않기</b> — “8~9% 확정”이 아니라 “8~9% 전망, 최종 발표는 이번 주 예정”으로 안내합니다.</li>
+          </ol>
+        </div>
+        <div class="is-acts">
+          <button type="button" class="ye-summary" id="isSilsonCopy1">실손 인상·갱신 카톡 복사</button>
+          <button type="button" class="ye-summary is-ghost" id="isSilsonCopy2">5세대 전환 체크 카톡 복사</button>
+        </div>
+        <p class="tool-fine">근거: <a href="https://www.yna.co.kr/view/AKR20261219036100002" target="_blank" rel="noopener noreferrer">연합뉴스 2026.12.20 ↗</a> · 금융위 5세대 실손 보도자료(2026.5.6) · 계약전환 할인제도(2026.11.19). 인상률은 최종 발표 전까지 확정값이 아닙니다.</p>
+      </section>
+
+      <section class="tool-card" id="isTeleCard">
+        <div class="tool-card-head">
+          <h2>🩺 12.24 비대면진료 정식 시행 — 이용 조건</h2>
+          <span class="tool-chip" id="isTeleDday">2026.12.24 시행</span>
+          <span class="tool-hint-inline">2025.12 개정 의료법 · 시행 초기 6개월 계도기간</span>
+        </div>
+        <div class="is-two">
+          <div class="is-kind">
+            <b>일반(재진)</b>
+            <p>최근 6개월 이내 <b>같은 의료기관</b>에서 <b>같은 증상</b>으로 대면진료를 받은 적이 있으면 — 지역·처방일수 제한 없음.</p>
+          </div>
+          <div class="is-kind">
+            <b>초진</b>
+            <p>대면 이력이 없으면 — 주민등록상 주소지·실거주지와 <b>같은 시·도 의원</b>에서만. 처방은 <b>7일 이내</b> 원칙, 진료·처방 이력이 확인되고 기존 치료를 이어가야 하면 <b>환자당 연 1회 30일 이내</b>.</p>
+          </div>
+        </div>
+        <ul class="is-facts">
+          <li><b>진료 방법</b> — 피부·안질환처럼 시각 정보가 필수인 질환은 화상통신 의무, 그 외는 전화 등 음성통신도 가능.</li>
+          <li><b>건강보험</b> — 같은 의료기관에서 <b>월 2회까지</b> 적용. 그 횟수를 넘기면 <b>전액 본인부담</b>. 이용 횟수 자체에는 제한이 없습니다.</li>
+          <li><b>처방 제한</b> — 마약·향정신성의약품, 오·남용 우려 의약품, 비만치료제, 사후피임약은 처방 불가. 초진 비대면진료에서는 이소트레티노인·트라마돌 경구제 등도 추가 제한됩니다.</li>
+          <li><b>약·증명서</b> — 약은 약국에서 본인·대리인 수령이 원칙. 약 배송은 섬·벽지 거주자, 장기요양 수급자, 등록장애인, 희귀질환자 등만 허용. 진단서 등 증명서는 <b>대면진료</b>로 발급받아야 합니다.</li>
+          <li><b>실시 범위</b> — 의원급 원칙(희귀질환자·제1형 당뇨병·수술 후 경과 관찰 등은 병원급 가능). 의료기관별 전체 진료의 반기 30% 이내.</li>
+          <li><b>실손 청구</b> — 비대면진료도 진료이니 <b>진료비 영수증·세부내역서</b>를 챙겨 두면 실손 청구에 쓸 수 있습니다. 지급액은 가입 세대·약관의 통원 한도와 공제 기준에 따릅니다.</li>
+        </ul>
+        <div class="is-acts">
+          <button type="button" class="ye-summary" id="isTeleCopy">비대면진료 이용 조건 카톡 복사</button>
+        </div>
+        <p class="tool-fine">근거: <a href="https://www.yna.co.kr/view/AKR20261217185700530" target="_blank" rel="noopener noreferrer">연합뉴스 2026.12.20(보건복지부 발표) ↗</a> · 의료법 제34조의2~제34조의9(2026.12.24 시행) · 보험업계 실손보험료 보도(2026.12.20). 공포·시행령에 따라 세부가 바뀔 수 있습니다.</p>
+      </section>
+
+      <section class="tool-card ye-caution">
+        <div class="tool-card-head"><h2>고객 안내 시 지킬 선</h2></div>
+        <ul class="ye-rules">
+          <li><b>인상률은 ‘전망’으로만</b> — 최종 발표 전에는 “8~9% 확정”이라고 단정하지 말고 “8~9% 전망, 이르면 이번 주 발표 예정”으로 안내합니다.</li>
+          <li><b>갱신일은 사람마다 달라요</b> — 1월 1일 일괄 인상이 아니라 각자 증권의 갱신일부터 반영됩니다.</li>
+          <li><b>5세대 전환은 손익 비교가 먼저</b> — 할인만 강조하지 말고 자기부담·보장 축소를 함께 안내하고, 전환 6개월 안에 실손 외 보장을 해지하면 할인을 못 받는다는 점(부당승환 주의)을 꼭 알립니다.</li>
+          <li><b>비대면진료는 대면이 원칙</b> — 응급·증명서·처방 제한 의약품은 대면진료로 안내합니다. 비대면진료를 받았다고 실손 청구가 자동으로 되는 것은 아닙니다.</li>
         </ul>
       </section>
     </div>
@@ -882,16 +995,16 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261221a"></script>
-<script src="js/claim-forms.js?v=20261221a"></script>
-<script src="js/claim-engine.js?v=20261221a"></script>
-<script src="js/coverage-data.js?v=20261221a"></script>
-<script src="js/kcd-all.js?v=20261221a"></script>
-<script src="js/app.js?v=20261221a"></script>
-<script src="js/coverage.js?v=20261221a"></script>
-<script src="vendor/pdf.min.js?v=20261221a"></script>
-<script src="vendor/pdf.worker.min.js?v=20261221a"></script>
-<script src="js/surgery-data.js?v=20261221a"></script>
-<script src="js/tools.js?v=20261221a"></script>
+<script src="js/insurers.js?v=20261221b"></script>
+<script src="js/claim-forms.js?v=20261221b"></script>
+<script src="js/claim-engine.js?v=20261221b"></script>
+<script src="js/coverage-data.js?v=20261221b"></script>
+<script src="js/kcd-all.js?v=20261221b"></script>
+<script src="js/app.js?v=20261221b"></script>
+<script src="js/coverage.js?v=20261221b"></script>
+<script src="vendor/pdf.min.js?v=20261221b"></script>
+<script src="vendor/pdf.worker.min.js?v=20261221b"></script>
+<script src="js/surgery-data.js?v=20261221b"></script>
+<script src="js/tools.js?v=20261221b"></script>
 </body>
 </html>
