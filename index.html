@@ -29,10 +29,10 @@
   "description": "34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 담보·구비서류 찾기, 고지의무·실손 계산기와 카톡 안내 멘트를 한 화면에서 쓰는 보험설계사 업무 포털"
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261221b">
-<link rel="stylesheet" href="css/claim.css?v=20261221b">
-<link rel="stylesheet" href="css/coverage.css?v=20261221b">
-<link rel="stylesheet" href="css/tools.css?v=20261221b">
+<link rel="stylesheet" href="css/style.css?v=20261221c">
+<link rel="stylesheet" href="css/claim.css?v=20261221c">
+<link rel="stylesheet" href="css/coverage.css?v=20261221c">
+<link rel="stylesheet" href="css/tools.css?v=20261221c">
 </head>
 <body>
 <header class="topbar">
@@ -459,7 +459,7 @@
   <section class="content">
     <div class="page-head">
       <h1>상담 도구</h1>
-      <p class="page-sub">상담 자리에서 바로 쓰는 열 가지 — <b>고지의무 날짜 판별</b>, <b>보험나이·상령일 계산</b>, <b>실손 1~5세대 예상 환급</b>, <b>진단코드 함정·분쟁</b>, <b>1~5종 수술분류표 참고 검색</b>, <b>약관 PDF 키워드 검색</b>, <b>고객 카톡 안내 멘트</b>, <b>12월 마감·한시 체크</b>, <b>2027년 새해 변경점</b>, <b>실손 인상·비대면진료</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
+      <p class="page-sub">상담 자리에서 바로 쓰는 열한 가지 — <b>고지의무 날짜 판별</b>, <b>보험나이·상령일 계산</b>, <b>실손 1~5세대 예상 환급</b>, <b>진단코드 함정·분쟁</b>, <b>1~5종 수술분류표 참고 검색</b>, <b>약관 PDF 키워드 검색</b>, <b>고객 카톡 안내 멘트</b>, <b>12월 마감·한시 체크</b>, <b>2027년 새해 변경점</b>, <b>실손 인상·비대면진료</b>, <b>고객 단골 질문 Q&amp;A</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
     </div>
 
     <div class="tool-tabs" role="tablist" aria-label="상담 도구 선택">
@@ -473,6 +473,7 @@
       <button type="button" class="tool-tab" data-panel="yearend" role="tab" aria-selected="false">📌 12월 마감·한시</button>
       <button type="button" class="tool-tab" data-panel="newyear" role="tab" aria-selected="false">🎍 2027년 새해 변경점</button>
       <button type="button" class="tool-tab" data-panel="issue" role="tab" aria-selected="false">🩺 실손 인상·비대면진료</button>
+      <button type="button" class="tool-tab" data-panel="qa" role="tab" aria-selected="false">❓ 고객 단골 질문 Q&amp;A</button>
     </div>
 
     <!-- 1) 고지의무 날짜 계산기 -->
@@ -953,6 +954,47 @@
         </ul>
       </section>
     </div>
+
+    <!-- 10) 고객 단골 질문 Q&A (2026-12-21) -->
+    <div class="tool-panel" id="tool-qa" role="tabpanel" aria-label="고객 단골 질문 Q&amp;A" hidden>
+      <section class="tool-card is-hero">
+        <div class="tool-card-head">
+          <h2>고객 단골 질문 Q&amp;A — 카톡 답변 + 설계사 체크포인트</h2>
+          <span class="tool-chip" id="qaTodayChip">15문항 · 2026.12.21 기준</span>
+        </div>
+        <p class="ye-lead">상담 자리에서 가장 많이 나오는 질문 <b>15가지</b>를 골라, ① 고객에게 바로 보낼 <b>카톡 답변</b>과 ② 놓치면 분쟁이 되는 <b>설계사 체크포인트</b>를 함께 담았습니다. 질문을 누르면 펼쳐지고, 답변은 그 자리에서 고쳐 <b>한 번에 복사</b>할 수 있어요. 고친 문구는 이 브라우저에만 저장됩니다.</p>
+        <div class="is-quick">
+          <button type="button" class="ye-summary is-ghost" id="qaToggleAll">전체 펼치기</button>
+          <button type="button" class="ye-summary is-ghost" id="qaCopyOpen">펼친 질문 카톡 답변 복사</button>
+        </div>
+      </section>
+
+      <section class="tool-card">
+        <div class="tool-card-head">
+          <h2>질문 찾기</h2>
+          <span class="tool-chip" id="qaCount">15문항</span>
+          <span class="tool-hint-inline">질문·키워드로 찾고, 카테고리로 좁혀 보세요</span>
+        </div>
+        <div class="ye-chips" id="qaChips"></div>
+        <div class="ye-search qa-search">
+          <input type="search" id="qaSearch" autocomplete="off" placeholder="예) 5세대 전환 · 3·2·5 · 도수치료 · 표적항암 · 운전자 범위" aria-label="고객 질문 검색">
+        </div>
+        <p class="ye-empty" id="qaEmpty" hidden>조건에 맞는 질문이 없습니다. <button type="button" class="ye-reset" id="qaReset">전체로 보기</button></p>
+        <div class="qa-list" id="qaList"></div>
+      </section>
+
+      <section class="tool-card ye-caution">
+        <div class="tool-card-head"><h2>고객에게 답하기 전 지킬 선</h2></div>
+        <ul class="ye-rules">
+          <li><b>단정·과장 금지</b> — “무조건 받는다”, “다 보장된다”고 말하지 않고 “약관·심사 결과가 기준”임을 함께 적습니다. 특정 상품명·수익률·타사 비교는 쓰지 않습니다.</li>
+          <li><b>확정 전 숫자는 ‘전망’으로</b> — 2027년 실손보험료 인상률(8~9%)처럼 최종 발표 전인 숫자는 “전망”이라고만 안내합니다.</li>
+          <li><b>고지의무·부당승환</b> — 고지는 청약서 질문표에 적힌 대로 사실대로만. 기존 계약 해지를 조건으로 한 갈아타기 권유는 하지 않습니다.</li>
+          <li><b>민감정보 카톡 주의</b> — 주민등록번호·계약번호·상세 진단명은 가리고 받습니다. 답변은 일반 정보이고 개별 계약의 최종 기준은 약관·증권임을 밝힙니다.</li>
+          <li><b>기준일 남기기</b> — “2026년 12월 21일 기준”처럼 안내 시점을 적어 두면 나중에 바뀐 제도와 구분됩니다.</li>
+        </ul>
+        <p class="tool-fine">※ 이 Q&amp;A는 2026년 12월 21일까지 공표된 제도·약관·보도자료를 바탕으로 정리한 일반 정보입니다. 특정 상품의 모집·권유·광고가 아니며, 보장 여부와 지급 금액은 가입한 계약의 약관과 증권, 심사 결과에 따라 달라집니다.</p>
+      </section>
+    </div>
   </section>
 </main>
 
@@ -995,16 +1037,16 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261221b"></script>
-<script src="js/claim-forms.js?v=20261221b"></script>
-<script src="js/claim-engine.js?v=20261221b"></script>
-<script src="js/coverage-data.js?v=20261221b"></script>
-<script src="js/kcd-all.js?v=20261221b"></script>
-<script src="js/app.js?v=20261221b"></script>
-<script src="js/coverage.js?v=20261221b"></script>
-<script src="vendor/pdf.min.js?v=20261221b"></script>
-<script src="vendor/pdf.worker.min.js?v=20261221b"></script>
-<script src="js/surgery-data.js?v=20261221b"></script>
-<script src="js/tools.js?v=20261221b"></script>
+<script src="js/insurers.js?v=20261221c"></script>
+<script src="js/claim-forms.js?v=20261221c"></script>
+<script src="js/claim-engine.js?v=20261221c"></script>
+<script src="js/coverage-data.js?v=20261221c"></script>
+<script src="js/kcd-all.js?v=20261221c"></script>
+<script src="js/app.js?v=20261221c"></script>
+<script src="js/coverage.js?v=20261221c"></script>
+<script src="vendor/pdf.min.js?v=20261221c"></script>
+<script src="vendor/pdf.worker.min.js?v=20261221c"></script>
+<script src="js/surgery-data.js?v=20261221c"></script>
+<script src="js/tools.js?v=20261221c"></script>
 </body>
 </html>
