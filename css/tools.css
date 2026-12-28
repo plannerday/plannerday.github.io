@@ -6,12 +6,14 @@
 #view-tools .page-sub b{color:#1d4ed8;font-weight:700}
 
 /* ── 알약형 서브탭 ─────────────────────────────────── */
-.tool-tabs{display:flex;flex-wrap:wrap;gap:8px}
+/* 서브탭 12개 — 균등 그리드로 깔끔하게 정렬 */
+.tool-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .tool-tab{
-  display:inline-flex;align-items:center;gap:4px;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;
   border:1px solid #dbe3ee;background:#fff;color:#475569;
   font:inherit;font-size:13px;font-weight:700;letter-spacing:-.03em;
-  padding:9px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  padding:9px 8px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
   transition:background .14s,border-color .14s,color .14s,box-shadow .14s;
 }
 .tool-tab:hover{border-color:#c7d2fe;background:#fafbff;color:#1d4ed8}
@@ -261,19 +263,17 @@
 .pf-reset:hover{background:#f6f8ff;border-color:#c7d2fe}
 .pf-note{margin:0;font-size:11.5px;line-height:1.65;color:#9aa3af;letter-spacing:-.02em}
 
-/* ── 4) 카톡 멘트 ─────────────────────────────────── */
-.msg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.msg-item{border:1px solid #e7eaf0;border-radius:14px;padding:13px 14px 12px;background:#fff;display:flex;flex-direction:column;gap:8px}
-.msg-top{display:flex;align-items:center;gap:7px}
-.msg-top h3{font-size:13px;font-weight:800;color:#1f2937;letter-spacing:-.03em}
-.msg-when{font-size:10.5px;font-weight:700;color:#1d4ed8;background:#eff4ff;border-radius:999px;padding:3px 8px;white-space:nowrap;margin-left:auto}
-.msg-item textarea{
-  width:100%;min-height:118px;resize:vertical;
-  font:inherit;font-size:12.5px;line-height:1.7;color:#27313f;letter-spacing:-.02em;
-  border:1px solid #e7eaf0;border-radius:10px;background:#fbfcfe;padding:10px 11px;
-}
-.msg-item textarea:focus{outline:none;border-color:#2563eb;background:#fff;box-shadow:0 0 0 3px #eff4ff}
-.msg-foot{display:flex;align-items:center;gap:7px}
+/* ── 6) 카톡 멘트 (2026-12-29 개편: 제목 + 핵심 한 줄 + 원클릭 복사 카드) ── */
+.msg-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.msg-item{border:1px solid #e7eaf0;border-radius:14px;padding:12px 13px 11px;background:#fff;display:flex;flex-direction:column;gap:7px;min-width:0}
+.msg-item[hidden]{display:none}
+.msg-item.open{border-color:#c7d2fe;background:linear-gradient(#fbfdff,#fff)}
+.msg-top{display:flex;align-items:center;gap:7px;min-width:0}
+.msg-top h3{font-size:13px;font-weight:800;color:#1f2937;letter-spacing:-.03em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-when{font-size:10.5px;font-weight:700;color:#1d4ed8;background:#eff4ff;border-radius:999px;padding:3px 8px;white-space:nowrap;margin-left:auto;flex:none}
+.msg-sum{margin:0;font-size:12px;line-height:1.55;color:#5b6678;letter-spacing:-.02em;word-break:keep-all}
+.msg-foot{display:flex;align-items:center;gap:6px;margin-top:2px}
+/* 공용 .msg-copy/.msg-reset 은 Q&A 패널이 쓰는 원래 모양 그대로 두고, 카톡 카드만 가볍게 덮어 씁니다 */
 .msg-copy{
   flex:1;border:0;border-radius:10px;cursor:pointer;
   background:linear-gradient(135deg,#2f6bf0,#1d4ed8);color:#fff;font:inherit;
@@ -283,12 +283,38 @@
 .msg-copy:hover{filter:brightness(1.05)}
 .msg-copy:active{transform:translateY(1px)}
 .msg-copy.done{background:linear-gradient(135deg,#0f9d76,#047857)}
+#tool-kakao .msg-copy{
+  flex:1;border:0;border-radius:9px;box-shadow:none;
+  background:#eff4ff;color:#1d4ed8;
+  font-size:12px;padding:7px 10px;letter-spacing:-.02em;
+  transition:background .14s,color .14s;
+}
+#tool-kakao .msg-copy:hover{filter:none;background:#dbe8ff}
+#tool-kakao .msg-copy.done{background:linear-gradient(135deg,#0f9d76,#047857);color:#fff}
+.msg-open{
+  border:1px solid #e2e8f0;background:#fff;color:#64748b;font:inherit;font-size:11.5px;font-weight:700;
+  padding:7px 9px;border-radius:9px;cursor:pointer;white-space:nowrap;
+}
+.msg-open:hover{background:#f8fafc;color:#334155}
+.msg-open[aria-expanded="true"]{background:#f1f5ff;border-color:#c7d2fe;color:#1d4ed8}
+.msg-body{display:flex;flex-direction:column;gap:6px}
+.msg-body[hidden]{display:none}
+.msg-item textarea{
+  width:100%;min-height:96px;resize:vertical;
+  font:inherit;font-size:12px;line-height:1.65;color:#27313f;letter-spacing:-.02em;
+  border:1px solid #e7eaf0;border-radius:10px;background:#fbfcfe;padding:9px 10px;
+}
+.msg-item textarea:focus{outline:none;border-color:#2563eb;background:#fff;box-shadow:0 0 0 3px #eff4ff}
+.msg-body-foot{display:flex;align-items:center;gap:6px}
+.msg-edit-note{font-size:10.5px;color:#9aa3af;letter-spacing:-.02em;flex:1;min-width:0}
 .msg-reset{
   border:1px solid #e7eaf0;background:#fff;color:#8b95a5;font:inherit;font-size:11.5px;font-weight:700;
   padding:9px 10px;border-radius:10px;cursor:pointer;white-space:nowrap;
 }
 .msg-reset:hover{background:#f6f8fc;color:#475569}
+#tool-kakao .msg-reset{font-size:11px;padding:5px 8px;border-radius:8px}
 .msg-note{font-size:11px;color:#9aa3af;margin:0;letter-spacing:-.02em}
+.msg-chips{margin-top:-2px}
 
 /* ── 4) 1~5종 수술분류표 ─────────────────────────── */
 .sg-kind{
@@ -478,9 +504,12 @@
 .pdf-stage canvas{display:block;background:#fff;border-radius:3px;box-shadow:0 3px 14px rgba(15,23,42,.12)}
 
 /* ── 반응형 ───────────────────────────────────────── */
+@media (max-width:1080px){
+  .msg-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tool-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 @media (max-width:900px){
   .cut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .msg-list{grid-template-columns:1fr}
   .sil-head,.sil-row{grid-template-columns:150px minmax(0,1fr) 92px 104px}
 }
 @media (max-width:1000px){
@@ -515,7 +544,8 @@
   .sg-memo{font-size:11.5px}
   .pf-row p{font-size:11.8px}
   .tool-card{padding:14px 14px 16px;border-radius:14px}
-  .tool-tab{font-size:12.5px;padding:8px 12px}
+  .tool-tab{font-size:12.5px;padding:8px 8px}
+  .tool-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .tool-base{width:100%;margin-left:0}
   .tool-base input[type=date]{flex:1;width:auto}
   .tool-form{grid-template-columns:1fr}
@@ -531,7 +561,14 @@
   .sr-rule{grid-area:rule;font-size:11px}
   .sr-ded{grid-area:ded;font-size:11px}
   .sr-get b{font-size:13.5px}
-  .msg-item textarea{min-height:132px}
+  .msg-item textarea{min-height:112px}
+}
+@media (max-width:700px){
+  .msg-list{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .tool-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .tool-tab{font-size:12px;padding:8px 6px}
 }
 @media (max-width:350px){
   .cut-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -722,4 +759,62 @@
   .qa-p{padding:2px 11px 12px}
   .qa-no{display:none}
   .qa-bt .qa-edit-note{flex:1 1 100%;margin-left:0}
+}
+
+/* ══════════════════════════════════════════════════════════════
+   12) 고지 체크리스트 (2026-12-29)
+   ══════════════════════════════════════════════════════════════ */
+.dc-types{display:flex;flex-wrap:wrap;gap:6px}
+.dc-types button{
+  border:1px solid #dbe3ee;background:#fff;color:#64748b;font:inherit;font-size:12px;font-weight:700;
+  padding:6px 11px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;transition:background .14s,border-color .14s,color .14s;
+}
+.dc-types button:hover{border-color:#c7d2fe;background:#fafbff;color:#1d4ed8}
+.dc-types button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;box-shadow:0 6px 14px -10px rgba(29,78,216,.9)}
+.dc-notice{
+  margin:0;font-size:12px;line-height:1.6;color:#8a4b06;background:#fffbeb;border:1px solid #fde68a;
+  border-radius:11px;padding:9px 12px;letter-spacing:-.02em;word-break:keep-all;
+}
+.dc-notice b{color:#78350f;font-weight:800}
+.dc-list{display:flex;flex-direction:column;gap:8px}
+.dc-item{
+  position:relative;display:flex;align-items:flex-start;gap:11px;
+  background:#fff;border:1px solid #e7eaf0;border-radius:13px;padding:12px 14px;
+  cursor:pointer;transition:border-color .14s,background .14s;
+}
+.dc-item:hover{border-color:#c7d2fe}
+.dc-item .dc-chk{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.dc-box{
+  flex:none;width:21px;height:21px;margin-top:1px;border-radius:7px;border:1.5px solid #cbd5e1;background:#fff;
+  display:grid;place-items:center;transition:background .14s,border-color .14s;
+}
+.dc-box::after{
+  content:"";width:10px;height:6px;border-left:2.2px solid #fff;border-bottom:2.2px solid #fff;
+  transform:rotate(-45deg) translate(1px,-1px);opacity:0;
+}
+.dc-chk:focus-visible + .dc-box{box-shadow:0 0 0 3px #dbeafe;border-color:#2563eb}
+.dc-item.on{border-color:#f5c56b;background:#fffdf6}
+.dc-item.on .dc-box{background:#f59e0b;border-color:#f59e0b}
+.dc-item.on .dc-box::after{opacity:1}
+.dc-item.on::after{
+  content:"고지 필요";flex:none;margin-left:auto;align-self:center;
+  font-size:10.5px;font-weight:800;color:#b45309;background:#fef3c7;border-radius:999px;padding:3px 8px;white-space:nowrap;
+}
+.dc-item.off{opacity:.55;cursor:default;background:#fafbfc}
+.dc-item.off:hover{border-color:#e7eaf0}
+.dc-item.off .dc-box{background:#f1f5f9}
+.dc-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.dc-tt{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dc-tt b{font-size:13.5px;font-weight:800;color:#111827;letter-spacing:-.03em;word-break:keep-all}
+.dc-per{font-style:normal;font-size:10.5px;font-weight:800;color:#1d4ed8;background:#eff4ff;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.dc-item.on .dc-per{color:#92400e;background:#fef3c7}
+.dc-per.none{color:#94a3b8;background:#f1f5f9}
+.dc-sub{font-size:11.5px;line-height:1.5;color:#7b8698;letter-spacing:-.02em;word-break:keep-all}
+.dc-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dc-acts .ye-summary{padding:9px 14px;font-size:12px;border-radius:10px}
+.dc-acts .btn-tool{padding:9px 13px;font-size:12px}
+@media (max-width:640px){
+  .dc-item{padding:11px 12px;gap:9px}
+  .dc-tt b{font-size:13px}
+  .dc-item.on::after{align-self:flex-start;margin-top:1px}
 }

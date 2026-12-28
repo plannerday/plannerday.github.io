@@ -996,6 +996,19 @@
   var INS_GROUPS = ['손해보험', '생명보험', '기타'];
   var RECENT_INS_KEY = 'portal.recentInsurers';
   var RECENT_INS_MAX = 5;
+  /* 전산 바로가기(app.js)와 같은 즐겨찾기 목록을 씁니다 */
+  var FAV_KEY = 'ip.favs.v1';
+  function readFavs() {
+    try { var v = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function writeFavs(a) { try { localStorage.setItem(FAV_KEY, JSON.stringify(a)); } catch (e) {} }
+  function isFav(id) { return readFavs().indexOf(id) >= 0; }
+  function toggleFav(id) {
+    var cur = readFavs();
+    var has = cur.indexOf(id) >= 0;
+    writeFavs(has ? cur.filter(function (x) { return x !== id; }) : cur.concat([id]));
+    return !has;
+  }
   var CAT = 'all';          /* 전체 / 손해보험 / 생명보험 / 기타 */
   var Q = '';               /* 검색어 */
   var SUG = true;           /* 검색 드롭다운을 열어 둘지 (바깥을 누르면 닫힘) */
@@ -1090,6 +1103,27 @@
     box.hidden = !shown;
   }
 
+  function renderFavIns() {
+    var box = $('#claim-insFavBox'), list = $('#claim-insFav');
+    if (!box || !list) return;
+    var favs = readFavs();
+    var items = readyList().filter(function (f) {
+      return favs.indexOf(f.id) >= 0 &&
+        (CAT === 'all' || (f.group || '손해보험') === CAT) && matchIns(f, Q);
+    }).sort(sortKo);
+    list.innerHTML = '';
+    items.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ins-chip' + (FORM && FORM.id === f.id ? ' on' : '');
+      b.setAttribute('data-id', f.id);
+      b.textContent = f.short || f.name;
+      b.addEventListener('click', function () { selectInsurer(f.id); });
+      list.appendChild(b);
+    });
+    box.hidden = !items.length;
+  }
+
   function renderSuggest() {
     var box = $('#claim-insSuggest'), inp = $('#claim-insSearch');
     if (!box || !inp) return;
@@ -1130,13 +1164,31 @@
     var pills = document.createElement('div');
     pills.className = 'ins-pills';
     list.forEach(function (f) {
+      var fav = isFav(f.id);
+      var wrap = document.createElement('span');
+      wrap.className = 'ins-pill' + ((FORM && f.id === FORM.id) ? ' on' : '') + (fav ? ' fav' : '');
+      wrap.setAttribute('data-id', f.id);
+      var star = document.createElement('button');
+      star.type = 'button';
+      star.className = 'ins-star' + (fav ? ' on' : '');
+      star.setAttribute('aria-pressed', fav ? 'true' : 'false');
+      star.setAttribute('aria-label', f.name + ' 즐겨찾기');
+      star.title = '즐겨찾기';
+      star.textContent = '★';
+      star.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleFav(f.id);
+        renderInsurers();
+      });
       var b = document.createElement('button');
       b.type = 'button';
+      b.className = 'ins-pname';
       b.textContent = f.name;
       b.setAttribute('data-id', f.id);
-      b.className = (FORM && f.id === FORM.id) ? 'on' : '';
       b.addEventListener('click', function () { selectInsurer(f.id); });
-      pills.appendChild(b);
+      wrap.appendChild(star);
+      wrap.appendChild(b);
+      pills.appendChild(wrap);
     });
     row.appendChild(pills);
     return row;
@@ -1182,6 +1234,7 @@
       box.appendChild(p);
     }
 
+    renderFavIns();
     renderRecentIns();
     renderSuggest();
 
@@ -1220,6 +1273,7 @@
     pushRecentIns(id);
     if (f !== FORM) selectForm(id);
     else renderInsurers();
+    renderFavIns();
     renderRecentIns();
     return true;
   }
@@ -1279,6 +1333,30 @@
     b.textContent = FORM.name;
     h.appendChild(b);
     h.appendChild(document.createTextNode(' 보험금 청구서'));
+    /* 대표 고객센터 원터치 전화 — 휴대폰은 tel:, PC 는 번호 복사 */
+    var pi = null, pList = window.PORTAL_INSURERS || [];
+    for (var pi_i = 0; pi_i < pList.length; pi_i++) if (pList[pi_i].id === FORM.id) { pi = pList[pi_i]; break; }
+    if (pi && pi.tel) {
+      var telNum = String(pi.tel).replace(/\D/g, '');
+      if (telNum.length >= 8) {
+        var telA = document.createElement('a');
+        telA.className = 'claim-tel';
+        telA.href = 'tel:' + telNum;
+        telA.setAttribute('data-copy', pi.tel);
+        telA.setAttribute('aria-label', FORM.name + ' 고객센터 ' + pi.tel + '로 전화');
+        telA.innerHTML = '<span class="ct-ic" aria-hidden="true">☎</span><span class="ct-num">' + pi.tel + '</span>';
+        telA.addEventListener('click', function (e) {
+          if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            e.preventDefault();
+            var txt = String(this.getAttribute('data-copy') || '');
+            var done = function () { if (window.PORTAL_TOAST) window.PORTAL_TOAST('번호를 복사했습니다', '붙여넣기 해서 걸어 주세요'); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(function () {});
+            else done();
+          }
+        });
+        h.appendChild(telA);
+      }
+    }
     var sub = $('#claim-subline');
     if (sub) {
       sub.innerHTML = '<span>왼쪽에 입력하면 오른쪽 서류에 바로 찍힙니다</span>' +

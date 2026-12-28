@@ -52,7 +52,7 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['disclose', 'insage', 'silson', 'pitfall', 'surgery', 'pdf', 'kakao', 'yearend', 'newyear', 'issue', 'qa'].forEach((k) => {
+    ['disclose', 'insage', 'silson', 'pitfall', 'surgery', 'pdf', 'kakao', 'yearend', 'newyear', 'issue', 'qa', 'dcheck'].forEach((k) => {
       const p = $('#tool-' + k);
       if (p) p.hidden = k !== id;
     });
@@ -1381,10 +1381,11 @@
     pdfClearResults('약관 PDF를 올리면 찾은 곳이 여기에 나옵니다.');
   }
 
-  /* ══════════════════ 6) 카톡 안내 멘트 ══════════════════ */
+  /* ══════════════════ 6) 카톡 멘트 (2026-12-29 개편: 카드 + 원클릭 복사) ══════════════════ */
   const MSGS = [
     {
-      id: 'admit', icon: '🏥', title: '입원·수술 청구', when: '퇴원 후',
+      id: 'admit', icon: '🏥', title: '입원·수술 청구', when: '퇴원 후', cat: 'claim',
+      sum: '진단서·영수증·통장 사본을 사진으로 받아 제가 접수',
       text:
         '안녕하세요, 고객님. 입원하셨던 건으로 보험금 청구를 도와드리려고 연락드렸습니다.\n\n' +
         '퇴원하신 뒤에 아래 서류를 준비해 주시면 제가 청구까지 진행하겠습니다.\n' +
@@ -1395,7 +1396,8 @@
         '청구서는 제가 준비해서 보내 드릴게요. 서류는 사진으로 찍어 카톡에 보내 주셔도 됩니다. 글씨가 잘 보이게 한 장씩 찍어 주시면 좋습니다.'
     },
     {
-      id: 'visit', icon: '💊', title: '단순 통원 실손', when: '외래·약국',
+      id: 'visit', icon: '💊', title: '단순 통원 실손', when: '외래·약국', cat: 'claim',
+      sum: '통원은 영수증·세부내역서·약국 영수증 3가지',
       text:
         '안녕하세요, 고객님. 병원 다녀오셨다고 하셔서 청구 안내드립니다.\n\n' +
         '통원은 아래 세 가지만 있으면 됩니다.\n' +
@@ -1406,7 +1408,8 @@
         '사진으로 보내 주시면 제가 바로 접수하겠습니다.'
     },
     {
-      id: 'fracture', icon: '🦴', title: '골절 청구', when: '상해',
+      id: 'fracture', icon: '🦴', title: '골절 청구', when: '상해', cat: 'claim',
+      sum: '진단서 골절 코드와 X-ray 판독지까지 챙기기',
       text:
         '안녕하세요, 고객님. 골절로 다치셨다니 많이 놀라셨겠습니다.\n\n' +
         '골절은 진단비와 치료비를 함께 청구할 수 있어서 서류를 조금 더 챙기셔야 합니다.\n' +
@@ -1418,7 +1421,8 @@
         '서류가 나오는 대로 사진 보내 주시면 제가 확인해서 청구하겠습니다.'
     },
     {
-      id: 'cancer', icon: '🎗️', title: '암·조직검사 청구', when: '진단 후',
+      id: 'cancer', icon: '🎗️', title: '암·조직검사 청구', when: '진단 후', cat: 'claim',
+      sum: '조직검사 결과지를 먼저 받아 청구 담보를 계산',
       text:
         '안녕하세요, 고객님. 조직검사 결과가 나왔다고 하셔서 연락드렸습니다.\n\n' +
         '결과에 따라 청구할 수 있는 담보가 달라져서, 먼저 아래 서류를 봐야 합니다.\n' +
@@ -1429,7 +1433,8 @@
         '많이 걱정되시겠지만 청구는 제가 꼼꼼히 챙기겠습니다.'
     },
     {
-      id: 'daily', icon: '🚗', title: '일배책 사고 접수', when: '사고 당일',
+      id: 'daily', icon: '🚗', title: '일배책 사고 접수', when: '사고 당일', cat: 'claim',
+      sum: '일배책은 사고 당일 접수하고 접수번호부터 받기',
       text:
         '안녕하세요, 고객님. 일상생활배상책임(일배책) 사고 접수 안내드립니다.\n\n' +
         '사고는 시간이 지날수록 처리가 어려워지니 오늘 안에 접수를 해 두시는 게 좋습니다.\n' +
@@ -1439,7 +1444,8 @@
         '먼저 보험사 콜센터에 사고 접수를 해 주시고, 접수번호를 저에게 알려 주세요. 그 뒤 처리는 제가 맡겠습니다.'
     },
     {
-      id: 'exclusion', icon: '⚠️', title: '면책·감액 안내', when: '청구 전',
+      id: 'exclusion', icon: '⚠️', title: '면책·감액 안내', when: '청구 전', cat: 'claim',
+      sum: '면책·감액 가능성은 심사 전에 미리 안내',
       text:
         '안녕하세요, 고객님. 청구 건을 확인하다가 미리 말씀드릴 부분이 있어서 연락드렸습니다.\n\n' +
         '이번 건은 가입하신 상품의 면책·감액 조항이 적용될 수 있습니다.\n' +
@@ -1450,7 +1456,8 @@
         '이해가 안 되시는 부분은 편하게 물어봐 주세요.'
     },
     {
-      id: 'history', icon: '📄', title: '과거 병력·건보공단 내역 요청', when: '가입 심사',
+      id: 'history', icon: '📄', title: '과거 병력·건보공단 내역 요청', when: '가입 심사', cat: 'claim',
+      sum: '건보공단 진료내역·진료기록부를 요청',
       text:
         '안녕하세요, 고객님. 가입 심사 때 확인이 필요한 서류가 있어 연락드렸습니다.\n\n' +
         '최근 진료 이력을 확인해야 해서 아래 두 가지를 부탁드립니다.\n' +
@@ -1460,7 +1467,8 @@
         '발급이 어려우시면 방법을 하나씩 알려드릴 테니 편하게 말씀해 주세요.'
     },
     {
-      id: 'delegate', icon: '✍️', title: '청구 위임·신분증 요청', when: '대리 청구',
+      id: 'delegate', icon: '✍️', title: '청구 위임·신분증 요청', when: '대리 청구', cat: 'claim',
+      sum: '신분증 사본과 위임장 서명만 받으면 대리 청구',
       text:
         '안녕하세요, 고객님. 제가 대신 청구를 진행하려면 아래 두 가지가 필요합니다.\n\n' +
         '- 신분증 사본 (주민등록증 또는 운전면허증)\n' +
@@ -1468,7 +1476,65 @@
         '위임장은 카톡으로 보내 드릴게요. 서명해서 사진으로 회신해 주시면 접수부터 지급까지 제가 맡아서 진행하겠습니다.'
     },
     {
-      id: 'ny-greet', icon: '🎍', title: '새해 인사', when: '1월 초',
+      id: 'minor', icon: '🧒', title: '미성년자 자녀 청구', when: '자녀 청구', cat: 'claim',
+      sum: '법정대리인 서명·가족관계 증명서·부모 통장',
+      text:
+        '안녕하세요, 고객님. 자녀 보험금 청구라서 준비하실 게 조금 있어요.\n\n' +
+        '미성년 자녀는 부모님이 법정대리인으로 대신 청구하시면 됩니다.\n' +
+        '- 진단서 또는 입퇴원확인서, 진료비 영수증·세부내역서\n' +
+        '- 가족관계증명서(또는 주민등록등본)\n' +
+        '- 부모님(법정대리인) 신분증 사본\n' +
+        '- 부모님 명의 통장 사본\n\n' +
+        '청구서의 법정대리인(친권자) 칸에 부모님 성명과 서명을 해 주셔야 해요.\n' +
+        '서류는 사진으로 보내 주시면 제가 확인해서 청구까지 진행하겠습니다.'
+    },
+    {
+      id: 'papers', icon: '📎', title: '보완서류 요청', when: '서류 보완 요청 시', cat: 'claim',
+      sum: '필요한 서류 한 가지와 발급처를 안내',
+      text:
+        '고객님, 접수하신 청구 건에 보험사에서 보완서류 요청이 왔어요.\n\n' +
+        '추가로 필요한 서류는 [서류명] 하나예요. 발급처는 [병원 원무과 / 정부24 등]이고, 발급이 어려우시면 제가 방법부터 알려 드릴게요.\n\n' +
+        '서류를 사진으로 찍어 보내 주시면 제가 확인해서 바로 접수하겠습니다.'
+    },
+    {
+      id: 'disclose', icon: '⚖️', title: '고지의무 안내', when: '청약 전', cat: 'care',
+      sum: '3개월·1년·5년 문항을 질문표 그대로 함께 확인',
+      text:
+        '고객님, 청약 전에 꼭 확인해 주실 게 있어서 알려드려요.\n\n' +
+        '청약서 질문표에 적힌 기간 안의 진찰·검사·입원·수술·투약은 사실대로 알려 주셔야 해요. 기억나지 않는 병원 방문이 있으면 건보 진료내역으로 같이 확인해 드릴게요.\n\n' +
+        '- 3개월 이내 진찰·검사·치료·투약\n' +
+        '- 1년 이내 추가검사(재검사) 소견\n' +
+        '- 5년 이내 입원·수술, 7일 이상 치료·30일 이상 투약\n' +
+        '- 5년 이내 암 등 중대질병\n\n' +
+        '상품 유형(일반 / 간편)에 따라 기간이 달라요. 빠뜨리고 가입하면 나중에 계약이 해지되거나 보장이 줄어들 수 있으니, 질문표 그대로 하나씩 같이 확인해요.'
+    },
+    {
+      id: 'age', icon: '🎂', title: '상령일·보험나이 상승 안내', when: '상령일 6개월 전', cat: 'care',
+      sum: '상령일(생일 6개월 전)에 보험나이 한 살 올라가요',
+      text:
+        '고객님, 다가오는 상령일 미리 알려드려요.\n\n' +
+        '보험나이는 생일이 아니라 상령일(생일 6개월 전)에 한 살 올라가요. 같은 보장이라도 상령일 전에 가입하면 지금 나이로 계산됩니다.\n\n' +
+        '새로 챙기실 보장이 있거나 정리하고 싶은 보험이 있으면 상령일 전에 보험료 비교해 드릴게요. 서두르지 않으셔도 되니 편하게 말씀 주세요.'
+    },
+    {
+      id: 'car', icon: '🚙', title: '자동차보험 갱신 안내', when: '만기 1개월 전', cat: 'care',
+      sum: '운전자 범위·주행거리·할인할증까지 함께 비교',
+      text:
+        '고객님, 자동차보험 갱신 시기가 다가와서 연락드렸어요.\n\n' +
+        '갱신할 때는 보험료만 보지 말고 운전자 범위, 주행거리, 블랙박스·안전운전 할인, 할인할증 등급까지 같이 봐야 해요. 조건에 따라 차이가 꽤 납니다.\n\n' +
+        '갱신 안내문이나 지금 증권 사진을 보내 주시면, 지금 조건 그대로 비교해서 알려 드릴게요. 만기 전에 여유 있게 확인해 보세요.'
+    },
+    {
+      id: 'silson-renew', icon: '💧', title: '실손보험 갱신 안내', when: '갱신 1개월 전', cat: 'care',
+      sum: '갱신 안내문의 보험료·자기부담·한도 변화 확인',
+      text:
+        '고객님, 실손보험 갱신 시기가 다가와서 알려드려요.\n\n' +
+        '실손은 갱신할 때 보험료가 오르기도 하고, 자기부담금이나 보장 한도가 바뀌기도 해요. 갱신 안내문에 찍힌 조건을 꼭 확인해 보시는 게 좋아요.\n\n' +
+        '갱신 안내문 사진을 보내 주시면 지금 조건 그대로인지, 바뀌는 부분이 있는지 정리해서 알려 드릴게요. 다른 보험으로 갈아타기보다 지금 계약을 유지하는 게 나은 경우도 많으니 서두르지 않아도 됩니다.'
+    },
+    {
+      id: 'ny-greet', icon: '🎍', title: '새해 인사', when: '1월 초', cat: 'season',
+      sum: '새해 인사와 함께 연말 병원비 청구 안내',
       text:
         '안녕하세요, 고객님. 새해 인사드리려고 연락드렸어요.\n\n' +
         '작년 한 해 잘 마무리하셨는지요. 올해는 병원 갈 일 없이 편안하게 지내시면 좋겠습니다.\n\n' +
@@ -1476,7 +1542,8 @@
         '올해도 잘 부탁드립니다.'
     },
     {
-      id: 'ny-check', icon: '🔎', title: '새해 보장점검 제안', when: '1월',
+      id: 'ny-check', icon: '🔎', title: '새해 보장점검 제안', when: '1월', cat: 'care',
+      sum: '증권 사진 한 장으로 보장·보험료 정리표',
       text:
         '고객님, 새해 복 많이 받으세요.\n\n' +
         '새해에 보장 한 번 정리해 드리면 좋을 것 같아 연락드렸어요. 작년에 다니신 병원, 새로 태어난 가족, 바뀐 직장 같은 게 있으면 지금 보장이랑 맞는지 같이 봐 드리고 싶어서요.\n\n' +
@@ -1484,7 +1551,8 @@
         '바쁘시면 편하실 때 보내 주셔도 됩니다.'
     },
     {
-      id: 'ny-silson', icon: '💧', title: '실손 5세대 전환 할인 안내', when: '~2027.5.22',
+      id: 'ny-silson', icon: '💧', title: '실손 5세대 전환 할인 안내', when: '~2027.5.22', cat: 'care',
+      sum: '5세대 전환 5/22까지 3년 반값 — 보장 축소와 비교',
       text:
         '고객님, 실손보험 5세대 전환 할인 이야기가 있어서 연락드렸어요.\n\n' +
         '2013년 3월 전에 실손 드셨고 재가입 조건이 없으면, 5월 22일까지 5세대로 바꿨을 때 3년 동안 보험료를 반값으로 내요.\n\n' +
@@ -1492,7 +1560,8 @@
         '증권 있으시면 사진 한 장만 보내 주세요. 나이랑 지금 보험료 보고 얼마 차이 나는지 계산해 드릴게요.'
     },
     {
-      id: 'ny-tax', icon: '🧾', title: '연말정산 보장성보험료 안내', when: '1~2월',
+      id: 'ny-tax', icon: '🧾', title: '연말정산 보장성보험료 안내', when: '1~2월', cat: 'season',
+      sum: '보장성보험료 100만원까지 12% 세액공제 안내',
       text:
         '고객님, 연말정산 때 보장성보험료 100만원까지 12% 돌려받는 거 아시죠?\n\n' +
         '실손보험료랑 자동차보험료도 같은 100만원에 합쳐 계산돼서, 많이들 그걸로 한도를 다 채우세요.\n\n' +
@@ -1536,22 +1605,64 @@
     setTimeout(() => { btn.classList.remove('done'); btn.textContent = resetLabel || '문구 복사'; }, 1800);
   }
 
-  function renderMsgs() {
-    $('#msgList').innerHTML = MSGS.map((m) =>
-      '<div class="msg-item" data-id="' + m.id + '">' +
-        '<div class="msg-top"><h3>' + m.icon + ' ' + esc(m.title) + '</h3><span class="msg-when">' + esc(m.when) + '</span></div>' +
+  const MSG_CATS = [
+    ['all', '전체'],
+    ['claim', '청구·서류'],
+    ['care', '가입·갱신'],
+    ['season', '시즌 인사']
+  ];
+  let msgCat = 'all';
+
+  function msgCardHtml(m) {
+    return '<div class="msg-item" data-id="' + m.id + '" data-cat="' + m.cat + '">' +
+      '<div class="msg-top"><h3>' + m.icon + ' ' + esc(m.title) + '</h3><span class="msg-when">' + esc(m.when) + '</span></div>' +
+      '<p class="msg-sum">' + esc(m.sum) + '</p>' +
+      '<div class="msg-foot">' +
+        '<button type="button" class="msg-copy">복사하기</button>' +
+        '<button type="button" class="msg-open" aria-expanded="false">문구 보기</button>' +
+      '</div>' +
+      '<div class="msg-body" hidden>' +
         '<textarea rows="6" aria-label="' + esc(m.title) + ' 멘트">' + esc(stored(m.id) || m.text) + '</textarea>' +
-        '<div class="msg-foot">' +
-          '<button type="button" class="msg-copy">카톡 멘트 복사</button>' +
+        '<div class="msg-body-foot">' +
+          '<span class="msg-edit-note">고치면 이 브라우저에만 저장됩니다</span>' +
           '<button type="button" class="msg-reset" title="처음 문구로 되돌리기">되돌리기</button>' +
         '</div>' +
-      '</div>'
-    ).join('');
+      '</div>' +
+    '</div>';
+  }
+
+  function renderMsgs() {
+    $('#msgList').innerHTML = MSGS.map(msgCardHtml).join('');
+  }
+
+  function applyMsgFilter() {
+    $$('#msgList .msg-item').forEach((el) => {
+      el.hidden = !(msgCat === 'all' || el.dataset.cat === msgCat);
+    });
+    $$('#msgChips button').forEach((b) => {
+      const on = b.dataset.mcat === msgCat;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
   function initMsgs() {
     const cnt = $('#msgCount');
     if (cnt) cnt.textContent = MSGS.length + '종';
+    const chips = $('#msgChips');
+    if (chips) {
+      chips.innerHTML = MSG_CATS.map((c) => {
+        const n = MSGS.filter((m) => c[0] === 'all' || m.cat === c[0]).length;
+        return '<button type="button" data-mcat="' + c[0] + '" class="' + (c[0] === msgCat ? 'on' : '') + '" aria-pressed="' + (c[0] === msgCat ? 'true' : 'false') + '">' +
+          esc(c[1]) + '<em>' + n + '</em></button>';
+      }).join('');
+      chips.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-mcat]');
+        if (!b) return;
+        msgCat = b.dataset.mcat;
+        applyMsgFilter();
+      });
+    }
     renderMsgs();
     autosizeMsgs();
     window.addEventListener('resize', () => { if (!$('#tool-kakao').hidden) autosizeMsgs(); });
@@ -1563,6 +1674,7 @@
       autosize(ta);
       const id = ta.closest('.msg-item').dataset.id;
       const def = MSGS.filter((m) => m.id === id)[0];
+      if (!def) return;
       if (ta.value === def.text) { try { localStorage.removeItem(MSG_KEY(id)); } catch (err) {} }
       else store(id, ta.value);
     });
@@ -1571,30 +1683,35 @@
       const item = e.target.closest('.msg-item');
       if (!item) return;
       const id = item.dataset.id;
+      const def = MSGS.filter((m) => m.id === id)[0];
+      if (!def) return;
+      const ta = item.querySelector('textarea');
+
       const btn = e.target.closest('.msg-copy');
       if (btn) {
-        const ta = item.querySelector('textarea');
-        copyText(ta.value).then((ok) => {
-          if (!ok) { if (window.PORTAL_TOAST) window.PORTAL_TOAST('복사하지 못했습니다', '문구를 길게 눌러 직접 복사해 주세요'); return; }
-          btn.classList.add('done');
-          btn.textContent = '복사됨 ✓';
-          setTimeout(() => { btn.classList.remove('done'); btn.textContent = '카톡 멘트 복사'; }, 1800);
-        });
+        copyText(ta.value).then((ok) => copyFlash(btn, ok, '복사됨 ✓', '복사하기', '카톡 멘트를 복사했습니다', def.title));
+        return;
+      }
+      const openBtn = e.target.closest('.msg-open');
+      if (openBtn) {
+        const body = item.querySelector('.msg-body');
+        const show = body.hidden;
+        body.hidden = !show;
+        openBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+        openBtn.textContent = show ? '접기' : '문구 보기';
+        item.classList.toggle('open', show);
+        if (show) autosize(ta);
         return;
       }
       const rst = e.target.closest('.msg-reset');
       if (rst) {
-        const def = MSGS.filter((m) => m.id === id)[0];
-        const ta = item.querySelector('textarea');
         ta.value = def.text;
         autosize(ta);
         try { localStorage.removeItem(MSG_KEY(id)); } catch (err) {}
-        const cb = item.querySelector('.msg-copy');
-        cb.classList.remove('done');
-        cb.textContent = '카톡 멘트 복사';
         if (window.PORTAL_TOAST) window.PORTAL_TOAST('처음 문구로 되돌렸습니다', def.title);
       }
     });
+    applyMsgFilter();
   }
 
   /* ══════════════════ 7) 12월 마감·한시 체크 ══════════════════
@@ -2628,6 +2745,133 @@
     window.addEventListener('resize', () => { if (!$('#tool-qa').hidden) autosizeQa(); });
   }
 
+  /* ══════════════════ 12) 고지 체크리스트 ══════════════════
+     청약서 질문표(표준사업방법서·간편심사 표준형)를 상담 자리에서
+     빠뜨리지 않고 하나씩 확인하기 위한 체크리스트. */
+  const DC_KEY = 'tool.dcheck.v1';
+  const DC_TYPES = [
+    { id: 'std', label: '일반 3·1·5' },
+    { id: 's325', label: '간편 3·2·5' },
+    { id: 's335', label: '간편 3·3·5' },
+    { id: 's355', label: '간편 3·5·5' },
+    { id: 's3105', label: '간편 3·10·5' }
+  ];
+  const DC_ITEMS = [
+    { id: 'exam', name: '진찰·검사·치료·투약', sub: '병원에서 진찰·검사를 받았거나 진단·치료·투약을 받은 경우',
+      per: { std: '3개월 이내', simple: '3개월 이내' } },
+    { id: 'reexam', name: '추가검사(재검사) 소견', sub: '재검사·정밀검사가 필요하다는 소견을 들은 경우',
+      per: { std: '1년 이내', simple: '3개월 이내' } },
+    { id: 'admit', name: '입원·수술', sub: '같은 질환·상해로 입원했거나 수술을 받은 경우',
+      per: { std: '5년 이내', s325: '2년 이내', s335: '3년 이내', s355: '5년 이내', s3105: '10년 이내' } },
+    { id: 'treat', name: '계속 7일 이상 치료 · 30일 이상 투약', sub: '같은 질환으로 계속 통원 치료·처방약을 받은 경우',
+      per: { std: '5년 이내', simple: null } },
+    { id: 'major', name: '10대 중대질병 진단', sub: '암·백혈병·고혈압·협심증·심근경색·심장판막증·간경화·뇌졸중·당뇨·HIV',
+      per: { std: '5년 이내', simple: '5년 이내' } }
+  ];
+
+  function dcLoad() {
+    try {
+      const v = JSON.parse(localStorage.getItem(DC_KEY) || '{}');
+      return {
+        type: DC_TYPES.some((t) => t.id === v.type) ? v.type : 'std',
+        checked: Array.isArray(v.checked) ? v.checked : []
+      };
+    } catch (e) { return { type: 'std', checked: [] }; }
+  }
+  function dcSave(st) { try { localStorage.setItem(DC_KEY, JSON.stringify(st)); } catch (e) {} }
+  function dcPeriod(item, type) {
+    const p = item.per;
+    if (type === 'std') return p.std;
+    if (p[type] !== undefined) return p[type];
+    return p.simple !== undefined ? p.simple : p.std;
+  }
+
+  function initDcheck() {
+    const list = $('#dcList');
+    if (!list) return;
+    const state = dcLoad();
+    const typesEl = $('#dcTypes');
+    const cnt = $('#dcCount');
+    const today = fmtDot(today0());
+
+    function renderTypes() {
+      typesEl.innerHTML = DC_TYPES.map((t) =>
+        '<button type="button" data-dct="' + t.id + '" class="' + (t.id === state.type ? 'on' : '') + '" aria-pressed="' + (t.id === state.type ? 'true' : 'false') + '">' + esc(t.label) + '</button>'
+      ).join('');
+    }
+
+    function renderList() {
+      list.innerHTML = DC_ITEMS.map((it) => {
+        const per = dcPeriod(it, state.type);
+        const none = per == null;
+        const on = !none && state.checked.indexOf(it.id) >= 0;
+        return '<label class="dc-item' + (on ? ' on' : '') + (none ? ' off' : '') + '" data-id="' + it.id + '">' +
+          '<input type="checkbox" class="dc-chk"' + (on ? ' checked' : '') + (none ? ' disabled' : '') + ' aria-label="' + esc(it.name) + ' 해당">' +
+          '<span class="dc-box" aria-hidden="true"></span>' +
+          '<span class="dc-tx">' +
+            '<span class="dc-tt"><b>' + esc(it.name) + '</b>' +
+            '<em class="dc-per' + (none ? ' none' : '') + '">' + (none ? '간편심사 질문 없음' : esc(per)) + '</em></span>' +
+            '<span class="dc-sub">' + esc(it.sub) + '</span>' +
+          '</span>' +
+        '</label>';
+      }).join('');
+      const avail = DC_ITEMS.filter((it) => dcPeriod(it, state.type) != null);
+      const hits = avail.filter((it) => state.checked.indexOf(it.id) >= 0).length;
+      if (cnt) cnt.textContent = hits ? '해당 ' + hits + '건' : '해당 없음';
+    }
+
+    function summary() {
+      const ty = DC_TYPES.filter((t) => t.id === state.type)[0] || DC_TYPES[0];
+      const avail = DC_ITEMS.filter((it) => dcPeriod(it, state.type) != null);
+      const lines = avail.map((it) => {
+        const on = state.checked.indexOf(it.id) >= 0;
+        return '• ' + it.name + ' (' + dcPeriod(it, state.type) + '): ' + (on ? '해당' : '해당 없음');
+      });
+      const hits = avail.filter((it) => state.checked.indexOf(it.id) >= 0);
+      return '[고지 체크 결과] ' + today + '\n' +
+        '상품 유형: ' + ty.label + '\n\n' +
+        lines.join('\n') + '\n\n' +
+        (hits.length ? '→ 고지 필요 ' + hits.length + '건: ' + hits.map((it) => it.name).join(', ') : '→ 체크된 항목 없음 (모두 해당 없음으로 확인)') + '\n' +
+        '※ 상품 유형에 따라 세부 기간은 청약서 질문표를 최종 확인하세요.';
+    }
+
+    renderTypes();
+    renderList();
+
+    typesEl.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-dct]');
+      if (!b) return;
+      state.type = b.dataset.dct;
+      dcSave(state);
+      renderTypes();
+      renderList();
+    });
+
+    list.addEventListener('change', (e) => {
+      const cb = e.target.closest('.dc-chk');
+      if (!cb) return;
+      const item = cb.closest('.dc-item');
+      const id = item.dataset.id;
+      state.checked = state.checked.filter((x) => x !== id);
+      if (cb.checked) state.checked.push(id);
+      dcSave(state);
+      renderList();
+      const again = list.querySelector('.dc-item[data-id="' + id + '"] .dc-chk');
+      if (again) again.focus({ preventScroll: true });
+    });
+
+    $('#dcReset').addEventListener('click', () => {
+      state.checked = [];
+      dcSave(state);
+      renderList();
+      if (window.PORTAL_TOAST) window.PORTAL_TOAST('체크를 모두 지웠습니다', '상품 유형은 그대로 두었어요');
+    });
+
+    $('#dcCopy').addEventListener('click', () => {
+      copyText(summary()).then((ok) => copyFlash($('#dcCopy'), ok, '복사됨 ✓', '체크 결과 요약 복사', '고지 체크 요약을 복사했습니다', '카톡에 붙여넣어 보세요'));
+    });
+  }
+
   /* ---------------- 도구 ---------------- */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2647,6 +2891,7 @@
     initNewyear();
     initIssue();
     initQa();
+    initDcheck();
     showPanel('disclose');
   }
 

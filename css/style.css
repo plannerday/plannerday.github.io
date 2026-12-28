@@ -301,11 +301,28 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .ltile.star{border-color:#fde9c4;background:linear-gradient(#fffdf7,#fff)}
 .ltile.star:hover{border-color:#f6d9a5}
 .ltile-go{
-  position:absolute;right:9px;bottom:8px;font-size:10.5px;font-weight:700;color:#2563eb;
-  background:#eff4ff;border-radius:999px;padding:2px 7px;opacity:0;transform:translateY(3px);
+  position:absolute;left:9px;top:8px;font-size:10.5px;font-weight:700;color:#2563eb;
+  background:#eff4ff;border-radius:999px;padding:2px 7px;opacity:0;transform:translateY(-3px);
   transition:opacity .16s,transform .16s;pointer-events:none;
 }
 .ltile:hover .ltile-go{opacity:1;transform:translateY(0)}
+
+/* 고객센터 원터치 전화 — 카드 아래 작고 조용한 링크 */
+.ltile-tel{
+  display:inline-flex;align-items:center;gap:3px;margin-top:-5px;
+  font-size:10.5px;font-weight:700;letter-spacing:-.02em;color:#8792a4;
+  text-decoration:none;line-height:1.25;padding:2px 6px;border-radius:999px;
+  font-variant-numeric:tabular-nums;position:relative;z-index:1;
+  transition:background .14s,color .14s;
+}
+.ltile-tel:hover,.ltile-tel:focus-visible{background:#eef4ff;color:#1d4ed8;outline:none}
+.ltile-tel-ic{flex:none;display:block}
+
+/* ⭐ 즐겨찾기 묶음은 있을 때만 맨 위에 */
+.pgroup-fav .pgroup-head h3{color:#92400e}
+.pgroup-fav .pgroup-head h3::before{display:none}
+.pgroup-fav .fav-star{color:#f59e0b;font-size:14px;line-height:1;margin-right:-2px}
+.pgroup-fav .pgroup-head i{background:linear-gradient(90deg,#fde7b8,rgba(253,231,184,0))}
 
 /* ── 상세 시트(모달) ───────────────────────────────────── */
 dialog.sheet{
@@ -332,6 +349,11 @@ dialog.sheet[open]{animation:sheetIn .18s ease-out}
 .sheet-x{margin-left:auto;flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid #edf0f5;background:#fff;
   color:#6b7280;display:grid;place-items:center;cursor:pointer}
 .sheet-x:hover{background:#f4f6fa;color:#111827}
+.sheet-star{margin-left:auto;flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid #edf0f5;background:#fff;
+  color:#d6dbe4;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.sheet-star:hover{background:#fff7e6;color:#f59e0b}
+.sheet-star.on{color:#f59e0b;border-color:#fde2b0;background:#fffbef}
+.sheet-star + .sheet-x{margin-left:0}
 
 .sheet-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 18px 4px}
 .act{display:flex;align-items:center;justify-content:center;gap:7px;height:54px;border-radius:15px;
@@ -384,6 +406,8 @@ dialog.sheet[open]{animation:sheetIn .18s ease-out}
   .ltile-logo img{max-width:90%}
   .ltile-name{font-size:11.5px;letter-spacing:-.04em}
   .ltile-star{width:22px;height:22px;font-size:12px;top:3px;right:3px}
+  .ltile-tel{font-size:9.5px;gap:2px;padding:2px 3px;margin-top:-4px}
+  .ltile-tel-ic{width:10px;height:10px}
   .portal-bar{gap:8px}
   .portal-bar .head-right{width:100%;min-width:0}
   .portal-bar .search.sm{flex:1 1 0;min-width:0;width:auto}

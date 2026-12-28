@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>설계사데이 · 보험전산 바로가기 &amp; 청구서 자동입력</title>
-<meta name="description" content="설계사데이 — 34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 코드로 담보·구비서류를 찾는 담보 찾기, 진단코드 함정·분쟁 카드, 고지의무 날짜 계산기, 실손 1~5세대 환급 비교, 1~5종 수술분류표 참고 검색과 카톡 안내 멘트까지 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
-<meta name="keywords" content="설계사데이, 보험전산 바로가기, 보험금 청구서 자동입력, 보험설계사 포털, 보험사 전산, 보험금청구서 양식, KCD 코드, 담보 찾기, 보험금 청구 서류, 고지의무 계산기, 3.2.5 3.5.5, 실손 세대별 비교, 실비 계산기, 진단코드 함정, 제자리암 경계성종양, 뇌혈관 뇌졸중, 허혈성심장, 1~5종 수술분류표, 수술분류표 검색, 용종 절제 수술비, 치핵 수술비, 티눈 사마귀 수술비, 백내장 다초점, 카톡 안내 멘트">
+<meta name="description" content="설계사데이 — 34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 코드로 담보·구비서류를 찾는 담보 찾기, 진단코드 함정·분쟁 카드, 고지의무 날짜 계산기, 실손 1~5세대 환급 비교, 1~5종 수술분류표 참고 검색과 카톡 안내 멘트·고지 체크리스트·보험사 즐겨찾기·콜센터 원터치까지 한 화면에서. 회원가입·설치 없이 무료로 쓰는 보험설계사 업무 포털.">
+<meta name="keywords" content="설계사데이, 보험전산 바로가기, 보험금 청구서 자동입력, 보험설계사 포털, 보험사 전산, 보험금청구서 양식, KCD 코드, 담보 찾기, 보험금 청구 서류, 고지의무 계산기, 고지 체크리스트, 보험사 즐겨찾기, 보험사 콜센터 전화, 3.2.5 3.5.5, 실손 세대별 비교, 실비 계산기, 진단코드 함정, 제자리암 경계성종양, 뇌혈관 뇌졸중, 허혈성심장, 1~5종 수술분류표, 수술분류표 검색, 용종 절제 수술비, 치핵 수술비, 티눈 사마귀 수술비, 백내장 다초점, 카톡 안내 멘트">
 <meta name="robots" content="index,follow">
 <meta name="naver-site-verification" content="7ce9b6ea5f368dfdf3c48f9506f70631180d14a2" />
 <meta name="google-site-verification" content="BXnzhyfq-JFN70fqN6xQOhpnpm04lZ78xR-9Fpfe2Gg" />
@@ -29,10 +29,10 @@
   "description": "34개 보험사 전산 바로가기와 보험금 청구서 자동입력·인쇄, KCD 담보·구비서류 찾기, 고지의무·실손 계산기와 카톡 안내 멘트를 한 화면에서 쓰는 보험설계사 업무 포털"
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261221c">
-<link rel="stylesheet" href="css/claim.css?v=20261221c">
-<link rel="stylesheet" href="css/coverage.css?v=20261221c">
-<link rel="stylesheet" href="css/tools.css?v=20261221c">
+<link rel="stylesheet" href="css/style.css?v=20261229a">
+<link rel="stylesheet" href="css/claim.css?v=20261229a">
+<link rel="stylesheet" href="css/coverage.css?v=20261229a">
+<link rel="stylesheet" href="css/tools.css?v=20261229a">
 </head>
 <body>
 <header class="topbar">
@@ -82,6 +82,10 @@
             <input id="claim-insSearch" type="search" placeholder="보험사명 · 초성 검색 (예: ㅎㄷ)" autocomplete="off" aria-label="보험사 검색" aria-controls="claim-insSuggest" aria-expanded="false">
             <div class="ins-suggest" id="claim-insSuggest" hidden></div>
           </div>
+        </div>
+        <div class="ins-recent ins-fav" id="claim-insFavBox" hidden>
+          <span class="ins-recent-lb"><span class="ins-fav-star" aria-hidden="true">★</span> 즐겨찾기</span>
+          <div class="ins-recent-list" id="claim-insFav"></div>
         </div>
         <div class="ins-recent" id="claim-insRecentBox" hidden>
           <span class="ins-recent-lb">최근 사용</span>
@@ -459,7 +463,7 @@
   <section class="content">
     <div class="page-head">
       <h1>상담 도구</h1>
-      <p class="page-sub">상담 자리에서 바로 쓰는 열한 가지 — <b>고지의무 날짜 판별</b>, <b>보험나이·상령일 계산</b>, <b>실손 1~5세대 예상 환급</b>, <b>진단코드 함정·분쟁</b>, <b>1~5종 수술분류표 참고 검색</b>, <b>약관 PDF 키워드 검색</b>, <b>고객 카톡 안내 멘트</b>, <b>12월 마감·한시 체크</b>, <b>2027년 새해 변경점</b>, <b>실손 인상·비대면진료</b>, <b>고객 단골 질문 Q&amp;A</b>. 입력값은 이 브라우저에만 저장됩니다.</p>
+      <p class="page-sub">상담 자리에서 바로 쓰는 열두 가지 도구 — 계산·비교부터 <b>카톡 멘트</b>, <b>고지 체크</b>까지. 입력값은 이 브라우저에만 저장됩니다.</p>
     </div>
 
     <div class="tool-tabs" role="tablist" aria-label="상담 도구 선택">
@@ -469,11 +473,12 @@
       <button type="button" class="tool-tab" data-panel="pitfall" role="tab" aria-selected="false">⚠️ 진단코드 함정·분쟁</button>
       <button type="button" class="tool-tab" data-panel="surgery" role="tab" aria-selected="false">🔪 1~5종 수술분류표</button>
       <button type="button" class="tool-tab" data-panel="pdf" role="tab" aria-selected="false">📄 약관 PDF 검색</button>
-      <button type="button" class="tool-tab" data-panel="kakao" role="tab" aria-selected="false">💬 카톡 안내 멘트</button>
+      <button type="button" class="tool-tab" data-panel="kakao" role="tab" aria-selected="false">💬 카톡 멘트</button>
       <button type="button" class="tool-tab" data-panel="yearend" role="tab" aria-selected="false">📌 12월 마감·한시</button>
       <button type="button" class="tool-tab" data-panel="newyear" role="tab" aria-selected="false">🎍 2027년 새해 변경점</button>
       <button type="button" class="tool-tab" data-panel="issue" role="tab" aria-selected="false">🩺 실손 인상·비대면진료</button>
       <button type="button" class="tool-tab" data-panel="qa" role="tab" aria-selected="false">❓ 고객 단골 질문 Q&amp;A</button>
+      <button type="button" class="tool-tab" data-panel="dcheck" role="tab" aria-selected="false">✅ 고지 체크</button>
     </div>
 
     <!-- 1) 고지의무 날짜 계산기 -->
@@ -760,15 +765,17 @@
       </section>
     </div>
 
-    <!-- 6) 카톡 안내 멘트 -->
-    <div class="tool-panel" id="tool-kakao" role="tabpanel" aria-label="카톡 안내 멘트" hidden>
-      <section class="tool-card">
+    <!-- 6) 카톡 멘트 -->
+    <div class="tool-panel" id="tool-kakao" role="tabpanel" aria-label="카톡 멘트" hidden>
+      <section class="tool-card is-hero">
         <div class="tool-card-head">
-          <h2>상황별 안내 멘트 <span id="msgCount">12종</span></h2>
-          <span class="tool-hint-inline">문구는 그 자리에서 고쳐 쓰세요 · 고친 내용은 이 브라우저에 저장됩니다</span>
+          <h2>상황별 카톡 멘트</h2>
+          <span class="tool-chip" id="msgCount">18종</span>
         </div>
-        <div class="msg-list" id="msgList"></div>
+        <p class="ye-lead">상황을 고르고 <b>복사하기</b> 한 번이면 카톡에 그대로 붙여넣을 수 있어요. <b>문구 보기</b>를 누르면 전체 문구를 펼쳐 고칠 수 있고, 고친 문구는 이 브라우저에만 저장됩니다.</p>
+        <div class="ye-chips msg-chips" id="msgChips" role="group" aria-label="멘트 분류"></div>
       </section>
+      <div class="msg-list" id="msgList"></div>
     </div>
 
     <!-- 7) 12월 마감·한시 체크 -->
@@ -995,6 +1002,29 @@
         <p class="tool-fine">※ 이 Q&amp;A는 2026년 12월 21일까지 공표된 제도·약관·보도자료를 바탕으로 정리한 일반 정보입니다. 특정 상품의 모집·권유·광고가 아니며, 보장 여부와 지급 금액은 가입한 계약의 약관과 증권, 심사 결과에 따라 달라집니다.</p>
       </section>
     </div>
+
+    <!-- 12) 고지 체크리스트 (2026-12-29) -->
+    <div class="tool-panel" id="tool-dcheck" role="tabpanel" aria-label="고지 체크리스트" hidden>
+      <section class="tool-card is-hero">
+        <div class="tool-card-head">
+          <h2>고지의무 질문 체크리스트</h2>
+          <span class="tool-chip" id="dcCount">해당 없음</span>
+        </div>
+        <p class="ye-lead">상담 자리에서 고객에게 <b>하나씩 물어보고</b> 해당하는 항목을 체크하세요. 체크한 항목은 <b>고지 필요</b>로 표시되고, 체크 결과를 카톡 요약으로 바로 복사할 수 있어요.</p>
+        <div class="dc-types" id="dcTypes" role="group" aria-label="상품 유형 선택"></div>
+        <p class="dc-notice"><span aria-hidden="true">⚠️</span> 상품 유형(일반 / 간편 3·2·5, 3·5·5 등)에 따라 <b>세부 기간은 청약서 질문지를 최종 확인</b>하세요.</p>
+      </section>
+
+      <div class="dc-list" id="dcList"></div>
+
+      <section class="tool-card dc-foot-card">
+        <div class="dc-acts">
+          <button type="button" class="btn-tool" id="dcReset">초기화</button>
+          <button type="button" class="ye-summary" id="dcCopy">체크 결과 요약 복사</button>
+        </div>
+        <p class="tool-fine">체크하지 않은 항목은 <b>해당 없음</b>으로 기록됩니다. 고지 내용은 청약서 질문표에 적힌 그대로 사실만 확인하고, 기억나지 않는 병력은 건보 진료내역으로 함께 확인하세요.</p>
+      </section>
+    </div>
   </section>
 </main>
 
@@ -1007,6 +1037,7 @@
         <h3 id="sheetName">보험사</h3>
         <span class="sheet-badge" id="sheetBadge">손해보험</span>
       </div>
+      <button type="button" class="sheet-star" id="sheetStar" aria-pressed="false" aria-label="즐겨찾기" title="즐겨찾기">★</button>
       <button type="button" class="sheet-x" id="sheetClose" aria-label="닫기">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
@@ -1037,16 +1068,16 @@
   <span>설계사데이 · 정적 사이트(서버 없음) · 입력 정보는 이 브라우저에만 저장됩니다</span>
 </footer>
 
-<script src="js/insurers.js?v=20261221c"></script>
-<script src="js/claim-forms.js?v=20261221c"></script>
-<script src="js/claim-engine.js?v=20261221c"></script>
-<script src="js/coverage-data.js?v=20261221c"></script>
-<script src="js/kcd-all.js?v=20261221c"></script>
-<script src="js/app.js?v=20261221c"></script>
-<script src="js/coverage.js?v=20261221c"></script>
-<script src="vendor/pdf.min.js?v=20261221c"></script>
-<script src="vendor/pdf.worker.min.js?v=20261221c"></script>
-<script src="js/surgery-data.js?v=20261221c"></script>
-<script src="js/tools.js?v=20261221c"></script>
+<script src="js/insurers.js?v=20261229a"></script>
+<script src="js/claim-forms.js?v=20261229a"></script>
+<script src="js/claim-engine.js?v=20261229a"></script>
+<script src="js/coverage-data.js?v=20261229a"></script>
+<script src="js/kcd-all.js?v=20261229a"></script>
+<script src="js/app.js?v=20261229a"></script>
+<script src="js/coverage.js?v=20261229a"></script>
+<script src="vendor/pdf.min.js?v=20261229a"></script>
+<script src="vendor/pdf.worker.min.js?v=20261229a"></script>
+<script src="js/surgery-data.js?v=20261229a"></script>
+<script src="js/tools.js?v=20261229a"></script>
 </body>
 </html>

@@ -75,36 +75,53 @@
     return out;
   }
 
+  const PHONE_SVG = '<svg class="ltile-tel-ic" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6.6 3.5c.5 0 1 .3 1.2.8l1.5 3.2c.2.5.1 1-.3 1.4L7.7 10c1 2.2 2.5 3.7 4.7 4.7l1.1-1.3c.4-.4.9-.5 1.4-.3l3.2 1.5c.5.2.8.7.8 1.2v2.4c0 .9-.7 1.6-1.6 1.6C10.6 19.8 4.2 13.4 4.2 6.6c0-.9.7-1.6 1.6-1.6h.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+  /* 대표 고객센터 번호에서 전화 토막만 뽑아 tel: 링크 값으로 씁니다 */
+  function telOf(f) {
+    const tok = numToken(f && f.tel);
+    const num = digits(tok);
+    return num.length >= 8 ? { tok: tok, num: num } : null;
+  }
+  function toggleFav(id) {
+    const cur = load(LS.favs, []);
+    const has = cur.indexOf(id) >= 0;
+    save(LS.favs, has ? cur.filter((x) => x !== id) : cur.concat(id));
+    return !has;
+  }
+
   function buildTile(f, favs) {
     const on = favs.indexOf(f.id) >= 0;
+    const tel = telOf(f);
     const tile = document.createElement('article');
-    tile.className = 'ltile' + (on ? ' star' : '');
+    tile.className = 'ltile' + (on ? ' star' : '') + (tel ? '' : ' notel');
     tile.dataset.id = f.id;
     tile.tabIndex = 0;
     tile.setAttribute('role', 'button');
     tile.setAttribute('aria-label', f.name + ' 상세 열기');
     tile.innerHTML =
-      '<button class="ltile-star' + (on ? ' on' : '') + '" type="button" aria-pressed="' + (on ? 'true' : 'false') + '" title="즐겨찾기">★</button>' +
+      '<button class="ltile-star' + (on ? ' on' : '') + '" type="button" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(f.name) + ' 즐겨찾기" title="즐겨찾기">★</button>' +
       '<span class="ltile-logo"><img src="' + esc(logoOf(f)) + '" alt="' + esc(f.name) + ' 로고" loading="lazy" decoding="async"></span>' +
       '<span class="ltile-name">' + esc(f.short || f.name) + '</span>' +
+      (tel ? '<a class="ltile-tel" href="tel:' + tel.num + '" data-copy="' + esc(tel.tok) + '" aria-label="' + esc(f.name) + ' 고객센터 ' + esc(tel.tok) + '로 전화">' + PHONE_SVG + esc(tel.tok) + '</a>' : '') +
       '<span class="ltile-go" aria-hidden="true">전산 ↗</span>';
 
     const open = () => openSheet(f);
     tile.addEventListener('click', (e) => {
-      if (e.target.closest('.ltile-star')) return;
+      if (e.target.closest('.ltile-star, .ltile-tel')) return;
       open();
     });
     tile.addEventListener('keydown', (e) => {
+      if (e.target.closest('.ltile-star, .ltile-tel')) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });
 
     const star = tile.querySelector('.ltile-star');
     star.addEventListener('click', (e) => {
       e.stopPropagation();
-      const cur = load(LS.favs, []);
-      const has = cur.indexOf(f.id) >= 0;
-      save(LS.favs, has ? cur.filter((x) => x !== f.id) : cur.concat(f.id));
+      const added = toggleFav(f.id);
       renderPortal();
+      toast(added ? '즐겨찾기 추가' : '즐겨찾기 해제', f.name + (added ? ' · 목록 맨 위에 고정했어요' : ''));
     });
     const img = tile.querySelector('img');
     /* 로고 파일을 못 읽으면 회사 이름만 깔끔하게 남깁니다 */
@@ -122,22 +139,31 @@
     const hit = (f) => (!q || (f.name + ' ' + f.short + ' ' + f.id).toLowerCase().indexOf(q) >= 0 ||
       (choQ && choOf(f.name).indexOf(choQ) >= 0)) &&
       (!favOnly || favs.indexOf(f.id) >= 0);
+    const isFav = (f) => favs.indexOf(f.id) >= 0;
     let total = 0;
-    GROUPS.forEach((group) => {
-      const list = FORMS.filter((f) => (f.group || '손해보험') === group && hit(f)).sort(sortKo);
-      if (!list.length) return;      /* 검색·즐겨찾기로 비면 그 묶음은 숨김 */
+    const addGroup = (group, list, favGroup) => {
       total += list.length;
       const sec = document.createElement('section');
-      sec.className = 'pgroup';
+      sec.className = 'pgroup' + (favGroup ? ' pgroup-fav' : '');
       sec.setAttribute('data-group', group);
-      sec.innerHTML = '<div class="pgroup-head"><h3>' + esc(group) + '</h3><span class="cnt">' + list.length + '개사</span><i></i></div>';
+      sec.innerHTML = '<div class="pgroup-head"><h3>' + (favGroup ? '<span class="fav-star" aria-hidden="true">★</span>' : '') + esc(group) + '</h3><span class="cnt">' + list.length + '개사</span><i></i></div>';
       const inner = document.createElement('div');
       inner.className = 'logogrid';
       list.forEach((f) => inner.appendChild(buildTile(f, favs)));
       sec.appendChild(inner);
       grid.appendChild(sec);
-    });
-    if (!total) grid.innerHTML = '<p class="muted small portal-empty">해당하는 보험사가 없습니다.</p>';
+    };
+    /* ⭐ 즐겨찾기는 있을 때만 맨 위에 모아 보여 주고, 아래 분류 목록에서는 뺍니다 */
+    const favList = FORMS.filter((f) => isFav(f) && hit(f)).sort(sortKo);
+    if (favList.length) addGroup('즐겨찾기', favList, true);
+    if (!favOnly) {
+      GROUPS.forEach((group) => {
+        const list = FORMS.filter((f) => (f.group || '손해보험') === group && !isFav(f) && hit(f)).sort(sortKo);
+        if (!list.length) return;      /* 검색·즐겨찾기로 비면 그 묶음은 숨김 */
+        addGroup(group, list, false);
+      });
+    }
+    if (!total) grid.innerHTML = '<p class="muted small portal-empty">' + (favOnly && !favs.length ? '아직 즐겨찾기한 보험사가 없어요. 타일 오른쪽 ☆ 를 누르면 여기에 모입니다.' : '해당하는 보험사가 없습니다.') + '</p>';
     const tot = $('#portalTotal');
     if (tot) tot.textContent = (q || favOnly ? total + '개 표시' : FORMS.length + '개사');
   }
@@ -183,6 +209,14 @@
     const lg = $('#sheetLogo');
     lg.src = logoOf(f);
     lg.alt = f.name + ' 로고';
+
+    const sstar = $('#sheetStar');
+    if (sstar) {
+      const on = load(LS.favs, []).indexOf(f.id) >= 0;
+      sstar.classList.toggle('on', on);
+      sstar.setAttribute('aria-pressed', on ? 'true' : 'false');
+      sstar.setAttribute('aria-label', f.name + ' 즐겨찾기');
+    }
 
     const portal = $('#sheetPortal');
     if (f.portal) {
@@ -298,6 +332,28 @@
       e.preventDefault();
       showTab('tools');
       if (window.PORTAL_TOOLS) window.PORTAL_TOOLS.show('yearend');
+    });
+
+    /* 타일의 고객센터 번호 — 휴대폰은 tel: 로 바로 연결, PC 는 번호 복사 */
+    const gridEl = $('#portalGrid');
+    if (gridEl) gridEl.addEventListener('click', (e) => {
+      const tel = e.target.closest('.ltile-tel');
+      if (!tel) return;
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        e.preventDefault();
+        copyText(String(tel.dataset.copy || '').trim(), null);
+        toast('번호를 복사했습니다', '붙여넣기 해서 걸어 주세요');
+      }
+    });
+
+    const sstar = $('#sheetStar');
+    if (sstar) sstar.addEventListener('click', () => {
+      if (!current) return;
+      const on = toggleFav(current.id);
+      sstar.classList.toggle('on', on);
+      sstar.setAttribute('aria-pressed', on ? 'true' : 'false');
+      renderPortal();
+      toast(on ? '즐겨찾기 추가' : '즐겨찾기 해제', current.name + (on ? ' · 전산 목록 맨 위에 고정돼요' : ''));
     });
 
     const dlg = $('#insSheet');
